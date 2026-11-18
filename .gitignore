@@ -1,0 +1,11 @@
+node_modules
+dist
+.env
+.env.local
+coverage
+.scannerwork
+*.log
+.DS_Store
+
+out
+release
