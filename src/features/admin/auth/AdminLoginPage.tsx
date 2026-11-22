@@ -1,51 +1,58 @@
+import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import type { z } from 'zod';
 import { Button, TextField } from '@/design-system';
-import { env } from '@/configs/env';
 import { PATHS } from '@/configs/paths';
 import { useAuthStore } from '@/store/authStore';
-
-const schema = z.object({
-  email: z.string().min(1, 'أدخل البريد الإلكتروني').email('البريد الإلكتروني غير صالح'),
-  password: z.string().min(1, 'أدخل كلمة المرور'),
-});
+import { AdminAuthSplit } from './AdminAuthShell.tsx';
+import { AuthNotice } from './AuthNotice.tsx';
+import { loginAdmin } from './adminAuthApi.ts';
+import { noticeForError, readNotice, type AuthNoticeKey } from './authNotices.ts';
+import { loginSchema } from './schemas.ts';
 
 export function AdminLoginPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { token, role, login } = useAuthStore();
+  // الرسالة تأتي إمّا من تحويل سابق (خروج، انتهاء جلسة، تغيير كلمة المرور) أو من نتيجة محاولة الدخول
+  const [notice, setNotice] = useState<AuthNoticeKey | null>(() => readNotice(location.state));
   const { control, handleSubmit, formState: { isSubmitting } } = useForm({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(loginSchema),
     defaultValues: { email: '', password: '' },
   });
 
   if (token && role === 'admin') return <Navigate to={PATHS.admin.home} replace />;
 
-  // TODO(F5): استدعاء POST /admin/auth/login. الدخول التجريبي يعمل مع VITE_USE_MOCKS=true فقط
-  async function onSubmit(values) {
-    if (!env.useMocks) return;
-    login({
-      token: 'mock-admin-token',
-      role: 'admin',
-      user: { name: values.email.split('@')[0], roleLabel: 'مدير' },
-      permissions: ['shareholders.view', 'requests.view', 'audit.view'],
-    });
-    navigate(PATHS.admin.home, { replace: true });
+  async function onSubmit(values: z.infer<typeof loginSchema>) {
+    setNotice(null);
+    try {
+      const session = await loginAdmin(values.email.trim(), values.password);
+      login({ token: session.token, role: 'admin', user: session.user, permissions: session.permissions });
+      navigate(PATHS.admin.home, { replace: true });
+    } catch (error) {
+      setNotice(noticeForError(error));
+    }
   }
 
   return (
-    <main className="grid min-h-full place-items-center bg-bg p-6">
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex w-full max-w-[400px] flex-col gap-4 rounded-[12px] border border-border bg-surface p-6 shadow-[var(--shadow-card)]">
-        <h1 className="m-0 text-[24px] leading-8 font-semibold text-heading">ريملينك: لوحة التحكم</h1>
+    <AdminAuthSplit>
+      <div className="auth-head">
+        <h1 className="auth-title">تسجيل الدخول</h1>
+        <p className="auth-subtitle">ادخل بحساب الأدمن الذي وصلك في الدعوة.</p>
+      </div>
+      {notice && <AuthNotice notice={notice} />}
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="auth-fields">
         <Controller name="email" control={control} render={({ field, fieldState }) => (
-          <TextField id="email" label="البريد الإلكتروني" type="email" dir="ltr" value={field.value} onChange={field.onChange} error={fieldState.error?.message} />
+          <TextField id="email" name="email" label="البريد الإلكتروني" type="email" dir="ltr" autoComplete="username" value={field.value} onChange={field.onChange} error={fieldState.error?.message} />
         )} />
         <Controller name="password" control={control} render={({ field, fieldState }) => (
-          <TextField id="password" label="كلمة المرور" type="password" dir="ltr" value={field.value} onChange={field.onChange} error={fieldState.error?.message} />
+          <TextField id="password" name="password" label="كلمة المرور" type="password" dir="ltr" autoComplete="current-password" value={field.value} onChange={field.onChange} error={fieldState.error?.message} />
         )} />
-        <Button type="submit" loading={isSubmitting}>دخول</Button>
+        <Button type="submit" className="auth-submit" loading={isSubmitting} loadingText="جارٍ الدخول…">دخول</Button>
       </form>
-    </main>
+      <Link to={PATHS.admin.forgotPassword} className="auth-link">نسيت كلمة المرور؟</Link>
+    </AdminAuthSplit>
   );
 }

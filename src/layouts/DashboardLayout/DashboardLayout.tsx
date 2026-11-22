@@ -1,21 +1,37 @@
 import { useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Button, Header, Sidebar, useTheme } from '@/design-system';
+import { Button, ConfirmDialog, Header, Sidebar, useTheme } from '@/design-system';
 import { OfflineBanner } from '@/components';
+import { UserMenu } from './UserMenu.tsx';
 
 /**
  * الإطار المشترك (قائمة جانبية + رأس + محتوى). لا يعرف أدمن ولا مساهم:
  * AdminLayout و ShareholderLayout يمرّران له القائمة والمستخدم.
+ * - accountMenu: إن وُجدت، يظهر الاسم والدور أسفل القائمة، وتصير بيانات المستخدم قائمة منسدلة فيها الخروج (بتأكيد).
+ *   بدونها يبقى زر «تسجيل خروج» أسفل القائمة كما كان (واجهة المساهم).
+ * - عنصر القائمة قد يحمل title وbreadcrumb خاصين بالصفحة (مثل ترحيب الرئيسية).
  * تحت 1024px تختفي القائمة وتُفتح من زر (bp-md بالديزاين سيستم).
  */
-export function DashboardLayout({ nav, brand = 'ريملينك', subtitle, user, onLogout }) {
+export function DashboardLayout({ nav, brand = 'ريملينك', subtitle, user, onLogout = undefined, accountMenu = null }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { theme, setTheme } = useTheme();
   const [open, setOpen] = useState(false);
+  const [confirmLogout, setConfirmLogout] = useState(false);
 
   const active = nav.find((i) => pathname.startsWith(i.path));
   const items = nav.map(({ key, label, path }) => ({ key, label, href: `#${path}` }));
+
+  const legacyFooter = (
+    <button
+      type="button"
+      onClick={onLogout}
+      className="w-full cursor-pointer rounded-[8px] border-0 bg-transparent px-3 py-2 text-start text-[14px] text-[var(--on-sidebar)] hover:bg-[var(--sidebar-hover)]"
+    >
+      تسجيل خروج
+    </button>
+  );
+  const identity = user ? [user.name, user.roleLabel].filter(Boolean).join(' · ') : '';
 
   const sidebar = (
     <Sidebar
@@ -27,15 +43,7 @@ export function DashboardLayout({ nav, brand = 'ريملينك', subtitle, user,
         setOpen(false);
         navigate(nav.find((i) => i.key === key).path);
       }}
-      footer={
-        <button
-          type="button"
-          onClick={onLogout}
-          className="w-full cursor-pointer rounded-[8px] border-0 bg-transparent px-3 py-2 text-start text-[14px] text-[var(--on-sidebar)] hover:bg-[var(--sidebar-hover)]"
-        >
-          تسجيل خروج
-        </button>
-      }
+      footer={accountMenu ? identity : legacyFooter}
     />
   );
 
@@ -52,9 +60,23 @@ export function DashboardLayout({ nav, brand = 'ريملينك', subtitle, user,
         <OfflineBanner />
         <Header
           title={active?.title ?? brand}
-          actions={<Button className="lg:hidden" variant="secondary" size="sm" onClick={() => setOpen(true)}>القائمة</Button>}
+          breadcrumb={active?.breadcrumb}
+          crumbSeparator={active?.crumbSeparator}
+          actions={<span className="lg:hidden"><Button variant="secondary" size="sm" onClick={() => setOpen(true)}>القائمة</Button></span>}
           userName={user?.name}
           userRole={user?.roleLabel}
+          userMenu={
+            accountMenu && user ? (
+              <UserMenu
+                name={user.name}
+                email={user.email}
+                roleLabel={user.roleLabel}
+                onProfile={accountMenu.onProfile}
+                onChangePassword={accountMenu.onChangePassword}
+                onLogout={() => setConfirmLogout(true)}
+              />
+            ) : undefined
+          }
           theme={theme}
           onThemeChange={setTheme}
         />
@@ -62,6 +84,20 @@ export function DashboardLayout({ nav, brand = 'ريملينك', subtitle, user,
           <Outlet />
         </main>
       </div>
+      <ConfirmDialog
+        open={confirmLogout}
+        id="logout"
+        title="تسجيل الخروج؟"
+        confirmLabel="تسجيل الخروج"
+        cancelLabel="إلغاء"
+        onCancel={() => setConfirmLogout(false)}
+        onConfirm={() => {
+          setConfirmLogout(false);
+          (accountMenu?.onLogout ?? onLogout)();
+        }}
+      >
+        تخرج من هذا الجهاز فقط. للدخول من جديد تحتاج بريدك وكلمة المرور.
+      </ConfirmDialog>
     </div>
   );
 }

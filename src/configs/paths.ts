@@ -1,5 +1,18 @@
 // كل نظام له بادئة مسار خاصة فيه: /admin للأدمن، و/app للمساهم
 export const PATHS = {
-  admin: { base: '/admin', login: '/admin/login', home: '/admin/shareholders' },
+  admin: {
+    base: '/admin',
+    login: '/admin/login',
+    forgotPassword: '/admin/forgot-password',
+    resetPassword: '/admin/reset-password',
+    home: '/admin/home',
+    shareholders: '/admin/shareholders',
+    newShareholder: '/admin/shareholders/new',
+    statements: '/admin/statements',
+    profits: '/admin/profits',
+    security: '/admin/security',
+    auditLogs: '/admin/audit-logs',
+    profile: '/admin/profile',
+  },
   shareholder: { base: '/app', login: '/app/login', home: '/app/wallet' },
 };

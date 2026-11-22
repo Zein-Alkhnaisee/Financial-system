@@ -17,14 +17,18 @@ export function DropdownMenu(props) {
   var items = props.items || [];
   return h('div', { className: 'rl-menu', ref: ref },
     h('button', {
-      type: 'button', className: 'rl-menu-trigger', 'aria-haspopup': 'menu', 'aria-expanded': open ? 'true' : 'false',
+      type: 'button', className: props.triggerClassName || 'rl-menu-trigger', 'aria-haspopup': 'menu', 'aria-expanded': open ? 'true' : 'false',
       'aria-label': props.label || 'إجراءات', onClick: function () { setOpen(!open); }
     }, props.trigger || '⋯'),
-    open ? h('div', { className: 'rl-menu-list', role: 'menu' }, items.map(function (it) {
-      return h('button', {
-        key: it.key, type: 'button', role: 'menuitem', disabled: it.disabled,
-        className: cx('rl-menu-item', it.tone === 'danger' && 'rl-menu-danger'),
-        onClick: function () { setOpen(false); if (it.onSelect) it.onSelect(); }
-      }, it.label);
-    })) : null);
+    open ? h('div', { className: 'rl-menu-list', role: 'menu' },
+      props.header ? h('div', { className: 'rl-menu-head' }, props.header) : null,
+      items.map(function (it) {
+        return h(React.Fragment, { key: it.key },
+          it.separatorBefore ? h('div', { className: 'rl-menu-sep', role: 'separator' }) : null,
+          h('button', {
+            type: 'button', role: 'menuitem', disabled: it.disabled,
+            className: cx('rl-menu-item', it.tone === 'danger' && 'rl-menu-danger'),
+            onClick: function () { setOpen(false); if (it.onSelect) it.onSelect(); }
+          }, it.label));
+      })) : null);
 }

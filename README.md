@@ -77,3 +77,8 @@ vite.config.ts            # إعداد Vite للويب والاختبارات
 4. رأس المال `capital` والربح `success` لا يتبادلان الألوان.
 5. الواجهة عربية RTL، بينما الأرقام والمبالغ وأرقام الهواتف تبقى LTR.
 6. الواجهات الحالية ما زالت نماذج بداية، والربط الفعلي مع API والوظائف المالية يحتاج استكمالاً.
+
+## شاشات دخول الأدمن
+
+المسارات: `/admin/login` و`/admin/forgot-password` و`/admin/reset-password?token=...`. الكود في `src/features/admin/auth/` والهيكل في `src/layouts/AuthLayout/`.
+الربط الفعلي مع الـ API مؤجَّل (TODO(F5) في `adminAuthApi.ts`). في وضع `VITE_USE_MOCKS=true` تجرّب الحالات بهذه المدخلات: كلمة المرور `wrong-password` (بيانات خاطئة)، بريد يبدأ بـ `locked` (محاولات كثيرة)، بريد يبدأ بـ `suspended` (حساب موقوف)، والرابط `?token=expired` (رابط منتهٍ).

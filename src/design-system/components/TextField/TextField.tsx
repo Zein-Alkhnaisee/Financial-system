@@ -12,6 +12,7 @@ export function TextField(props) {
       id: id, className: 'rl-field-input', type: props.type || 'text', dir: props.dir,
       value: props.value, defaultValue: props.defaultValue, placeholder: props.placeholder,
       onChange: props.onChange, required: props.required, inputMode: props.inputMode,
+      name: props.name, autoComplete: props.autoComplete,
       'aria-invalid': props.error ? 'true' : undefined,
       'aria-describedby': message ? hintId : undefined
     }),

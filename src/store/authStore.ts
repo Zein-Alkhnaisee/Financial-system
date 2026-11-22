@@ -1,9 +1,12 @@
-import { create } from 'zustand';
+import { create, type StateCreator } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import { env } from '@/configs/env';
 
 export type UserRole = 'admin' | 'shareholder' | null;
 
 export interface AuthUser {
   name: string;
+  email?: string;
   roleLabel?: string;
   [key: string]: unknown;
 }
@@ -24,11 +27,25 @@ interface AuthState {
   logout: () => void;
 }
 
-// التوكن بالذاكرة فقط؛ لا localStorage ولا sessionStorage ولا cookie.
 const EMPTY = { token: null, role: null, user: null, permissions: [] };
 
-export const useAuthStore = create<AuthState>()((set) => ({
+export const MOCK_AUTH_STORAGE_KEY = 'reemlink-mock-auth';
+
+const createAuthState: StateCreator<AuthState> = (set) => ({
   ...EMPTY,
   login: ({ token, role, user, permissions = [] }) => set({ token, role, user, permissions }),
-  logout: () => set(EMPTY),
-}));
+  logout: () => {
+    set(EMPTY);
+    (useAuthStore as unknown as { persist?: { clearStorage: () => void } }).persist?.clearStorage();
+  },
+});
+
+export const useAuthStore = env.useMocks
+  ? create<AuthState>()(
+    persist(createAuthState, {
+      name: MOCK_AUTH_STORAGE_KEY,
+      storage: createJSONStorage(() => sessionStorage),
+      partialize: ({ token, role, user, permissions }) => ({ token, role, user, permissions }),
+    }),
+  )
+  : create<AuthState>()(createAuthState);

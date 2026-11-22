@@ -1,0 +1,19 @@
+/**
+ * مفاتيح الصلاحيات في مكان واحد. الشاشات والقوائم تسأل عنها من هنا ولا تكتب نصوصًا متفرقة.
+ * (أسماء مؤقتة حتى يثبّتها الـ Backend.)
+ */
+export const PERM = {
+  shareholdersView: 'shareholders.view',
+  shareholdersCreate: 'shareholders.create',
+  statementsView: 'statements.view',
+  profitsDistribute: 'profits.distribute',
+  invitesManage: 'invites.manage',
+  securityView: 'security.view',
+  auditView: 'audit.view',
+} as const;
+
+export type Permission = (typeof PERM)[keyof typeof PERM];
+
+export function can(permissions: readonly string[], permission?: string): boolean {
+  return !permission || permissions.includes(permission);
+}

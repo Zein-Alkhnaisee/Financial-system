@@ -250,3 +250,17 @@ body { margin: 0; font-family: var(--font-sans); background: var(--bg); color: v
 .rl-user-text { display: flex; flex-direction: column; line-height: 18px; }
 .rl-user-name { font-size: 13px; font-weight: 600; color: var(--text); }
 .rl-user-role { font-size: 12px; color: var(--text-muted); }
+
+/* ---- Dashboard / account menu additions (match the Home + Profile reference screens) ---- */
+.rl-stat-secondary { list-style: none; margin: var(--space-1) 0 0; padding: 0; display: flex; flex-direction: column; }
+.rl-stat-secondary li { border-top: 1px dotted var(--border); padding: var(--space-3) 0; display: flex; }
+.rl-stat-secondary li:last-child { padding-bottom: var(--space-1); }
+.rl-user-trigger { font: inherit; display: inline-flex; align-items: center; gap: var(--space-2); background: transparent; border: 1px solid transparent; border-radius: var(--radius-sm); padding: var(--space-1) var(--space-2); cursor: pointer; color: inherit; text-align: start; }
+.rl-user-trigger:hover, .rl-user-trigger[aria-expanded="true"] { background: var(--surface-2); border-color: var(--border); }
+.rl-user-trigger:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.rl-user-caret { font-size: 10px; color: var(--text-muted); }
+.rl-menu-head { padding: var(--space-2) var(--space-3); display: flex; flex-direction: column; gap: 2px; border-bottom: 1px solid var(--border); margin-bottom: var(--space-1); }
+.rl-menu-head-name { font-size: 13px; font-weight: 600; color: var(--text); }
+.rl-menu-head-sub { font-size: 12px; color: var(--text-muted); }
+.rl-menu-sep { height: 1px; background: var(--border); margin: var(--space-1) 0; }
+.rl-stat-secondary .rl-amount { font-weight: 600; }
