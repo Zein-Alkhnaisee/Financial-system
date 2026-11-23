@@ -4,8 +4,10 @@ import { Alert, Button, EmptyState, Skeleton } from '@/ui';
  * قاعدة الواجهة: كل شاشة تجلب بيانات لها 4 حالات:
  * تحميل (skeleton) · فارغة (رسالة + إجراء) · خطأ (إعادة المحاولة) · بيانات.
  */
-export function AsyncState({ isLoading, isError, isEmpty, onRetry, empty, children }) {
+/** الخصائص الاختيارية (loadingFallback, errorTitle, errorMessage) لشاشات تحتاج هيكل تحميل أو نص خطأ خاصًا بها */
+export function AsyncState({ isLoading, isError, isEmpty, onRetry, empty, loadingFallback, errorTitle, errorMessage, children }: any) {
   if (isLoading) {
+    if (loadingFallback) return loadingFallback;
     return (
       <div className="flex flex-col gap-3" aria-busy="true">
         <Skeleton height={40} />
@@ -18,10 +20,10 @@ export function AsyncState({ isLoading, isError, isEmpty, onRetry, empty, childr
     return (
       <Alert
         tone="danger"
-        title="تعذّر تحميل البيانات"
+        title={errorTitle ?? 'تعذّر تحميل البيانات'}
         action={onRetry ? <Button variant="secondary" size="sm" onClick={onRetry}>إعادة المحاولة</Button> : null}
       >
-        تحقق من الاتصال ثم أعد المحاولة.
+        {errorMessage ?? 'تحقق من الاتصال ثم أعد المحاولة.'}
       </Alert>
     );
   }

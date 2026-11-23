@@ -1,0 +1,16 @@
+/* الطباعة: تظهر ورقة الكشف فقط، وتُخفى بقية الشاشة (القائمة والرأس والنماذج) */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .statement-print,
+  .statement-print * {
+    visibility: visible;
+  }
+  .statement-print {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    padding: 24px;
+  }
+}

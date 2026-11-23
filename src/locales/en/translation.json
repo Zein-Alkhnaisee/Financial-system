@@ -159,5 +159,98 @@
         "description": "Inspect activity and change audit logs."
       }
     }
+  },
+  "statements": {
+    "title": "Account statement",
+    "intro": "Choose the shareholder and period, then print the statement or save it as PDF.",
+    "form": {
+      "title": "Statement details"
+    },
+    "steps": {
+      "shareholder": "Shareholder",
+      "period": "Period",
+      "currency": "Currency"
+    },
+    "shareholder": {
+      "searchLabel": "Search shareholders",
+      "searchPlaceholder": "Search by name, account number or phone",
+      "searching": "Searching…",
+      "noResults": "No matching shareholder",
+      "searchError": "Search failed. Try again.",
+      "accountNumber": "Account no.",
+      "change": "Change"
+    },
+    "period": {
+      "last30": "Last 30 days",
+      "last8Months": "Last 8 months",
+      "thisYear": "This year",
+      "sinceJoin": "Since joining",
+      "from": "From date",
+      "to": "To date",
+      "invalid": "The start date must not be after the end date"
+    },
+    "currency": {
+      "afterShareholder": "Appears after choosing a shareholder.",
+      "single": "{{name}} · this shareholder's only wallet",
+      "label": "Statement currency",
+      "placeholder": "Choose currency",
+      "multiHint": "This shareholder has more than one wallet. Each currency has its own statement.",
+      "names": {
+        "USD": "US dollar (USD)",
+        "EUR": "Euro (EUR)",
+        "GOLD": "Gold (grams)"
+      }
+    },
+    "summary": {
+      "title": "Statement summary",
+      "shareholder": "Shareholder",
+      "account": "Account no.",
+      "currency": "Currency",
+      "period": "Period",
+      "periodValue": "From {{from}} to {{to}}",
+      "opening": "Opening balance",
+      "count": "Movements",
+      "debit": "Debit (out)",
+      "credit": "Credit (in)",
+      "closing": "Closing balance",
+      "previewAsPrinted": "Preview as printed →",
+      "noMovementsTitle": "No movements in this period.",
+      "noMovementsBody": "The statement will only contain the opening and closing balances. Widen the period to see movements."
+    },
+    "empty": {
+      "shareholder": {
+        "title": "Choose a shareholder",
+        "body": "The statement summary appears here before printing or saving."
+      },
+      "currency": {
+        "title": "Choose a currency",
+        "bodyTwo": "{{name}} has two wallets: {{list}}",
+        "bodyMany": "{{name}} has {{count}} wallets: {{list}}"
+      },
+      "range": {
+        "title": "Check the period",
+        "body": "The start date must not be after the end date."
+      }
+    },
+    "error": {
+      "title": "Couldn't prepare the statement",
+      "body": "We couldn't load the movements for this period. Check your connection and try again. Print and download return once preparation succeeds."
+    },
+    "actions": {
+      "pdf": "Download PDF",
+      "preparing": "Preparing…",
+      "print": "Print"
+    },
+    "toast": {
+      "saved": "File downloaded: {{filename}}",
+      "exportFailed": "Couldn't prepare the PDF. Try again."
+    },
+    "print": {
+      "heading": "Account statement"
+    },
+    "guard": {
+      "title": "You don't have statement access",
+      "body": "Ask the super admin to grant you permission to issue account statements."
+    }
   }
 }

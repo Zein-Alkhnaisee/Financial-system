@@ -23,7 +23,7 @@ export const adminRoutes = [
           { path: 'shareholders', lazy: async () => ({ Component: (await import('@/features/admin/shareholders')).ShareholdersPage }) },
           // شاشات المراحل القادمة: واجهات مؤقتة حتى لا تنكسر الأزرار والقائمة
           { path: 'shareholders/new', element: <ComingSoon title="إضافة مساهم" task="مرحلة إضافة مساهم" /> },
-          { path: 'statements', element: <ComingSoon title="كشف حساب" task="مرحلة كشف الحساب" /> },
+          { path: 'statements', lazy: async () => ({ Component: (await import('@/features/admin/statements')).StatementsPage }) },
           { path: 'profits', element: <ComingSoon title="توزيع الأرباح" task="مرحلة لاحقة" /> },
           { path: 'security', lazy: async () => ({ Component: (await import('@/features/admin/admins')).AdminsInvitationsPage }) },
           { path: 'audit-logs', element: <ComingSoon title="سجل التدقيق" task="F14" /> },
