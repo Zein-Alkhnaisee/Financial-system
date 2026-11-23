@@ -1,0 +1,138 @@
+import { useMemo } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { Permission } from '@/configs/permissions';
+import {
+  cancelInvitation,
+  getAdminsAndInvitations,
+  inviteAdmin,
+  resendInvitation,
+  toggleAdminStatus,
+  updateAdminPermissions,
+} from '../services/adminsApi.ts';
+import type {
+  AdminInvitation,
+  AdminMember,
+  AdminsInvitationsData,
+  AdminsScenario,
+  InviteAdminInput,
+} from '../types/admins.types.ts';
+
+export interface ToastNotice {
+  tone: 'success' | 'danger' | 'info' | 'warning';
+  message: string;
+}
+
+interface UseAdminsInvitationsOptions {
+  enabled: boolean;
+  scenario?: AdminsScenario;
+  onNotify: (notice: ToastNotice) => void;
+  onInvited: () => void;
+  onPermissionsUpdated: () => void;
+  onStatusChanged: () => void;
+  onInvitationCanceled: () => void;
+}
+
+export function useAdminsInvitations({
+  enabled,
+  scenario,
+  onNotify,
+  onInvited,
+  onPermissionsUpdated,
+  onStatusChanged,
+  onInvitationCanceled,
+}: UseAdminsInvitationsOptions) {
+  const queryClient = useQueryClient();
+  const queryKey = useMemo(() => ['admin', 'admins-invitations', scenario ?? 'default'] as const, [scenario]);
+
+  const query = useQuery({
+    queryKey,
+    queryFn: () => getAdminsAndInvitations(scenario),
+    enabled,
+  });
+
+  const inviteMutation = useMutation({
+    mutationFn: (input: InviteAdminInput) => inviteAdmin(input),
+    onSuccess: (created) => {
+      queryClient.setQueryData<AdminsInvitationsData>(queryKey, (prev) =>
+        prev ? { ...prev, invitations: [created, ...prev.invitations] } : prev,
+      );
+      onInvited();
+      onNotify({ tone: 'success', message: `تم إرسال الدعوة إلى ${created.name} بنجاح.` });
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'admins-invitations'] });
+    },
+  });
+
+  const permissionsMutation = useMutation({
+    mutationFn: ({ adminId, permissions }: { adminId: string; permissions: Permission[] }) =>
+      updateAdminPermissions({ adminId, permissions }),
+    onSuccess: (updated) => {
+      queryClient.setQueryData<AdminsInvitationsData>(queryKey, (prev) =>
+        prev ? { ...prev, admins: prev.admins.map((a) => (a.id === updated.id ? updated : a)) } : prev,
+      );
+      onPermissionsUpdated();
+      onNotify({ tone: 'success', message: `تم تحديث صلاحيات ${updated.name}.` });
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'admins-invitations'] });
+    },
+  });
+
+  const statusMutation = useMutation({
+    mutationFn: ({ admin, nextStatus }: { admin: AdminMember; nextStatus: 'active' | 'suspended' }) =>
+      toggleAdminStatus({ adminId: admin.id, status: nextStatus }),
+    onSuccess: (updated) => {
+      queryClient.setQueryData<AdminsInvitationsData>(queryKey, (prev) =>
+        prev ? { ...prev, admins: prev.admins.map((a) => (a.id === updated.id ? updated : a)) } : prev,
+      );
+      onStatusChanged();
+      onNotify({
+        tone: 'success',
+        message: updated.status === 'suspended' ? `تم إيقاف حساب ${updated.name}.` : `تم إعادة تفعيل حساب ${updated.name}.`,
+      });
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'admins-invitations'] });
+    },
+    onError: (err: Error) => {
+      onStatusChanged();
+      onNotify({ tone: 'danger', message: err.message || 'تعذّر تحديث حالة الحساب.' });
+    },
+  });
+
+  const resendMutation = useMutation({
+    mutationFn: (inv: AdminInvitation) => resendInvitation(inv.id),
+    onSuccess: (updated) => {
+      queryClient.setQueryData<AdminsInvitationsData>(queryKey, (prev) =>
+        prev ? { ...prev, invitations: prev.invitations.map((i) => (i.id === updated.id ? updated : i)) } : prev,
+      );
+      onNotify({ tone: 'success', message: `تمت إعادة إرسال الدعوة إلى ${updated.email}.` });
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'admins-invitations'] });
+    },
+    onError: (err: Error) => {
+      onNotify({ tone: 'danger', message: err.message || 'تعذّر إعادة إرسال الدعوة.' });
+    },
+  });
+
+  const cancelMutation = useMutation({
+    mutationFn: (inv: AdminInvitation) => cancelInvitation(inv.id),
+    onSuccess: (_data, inv) => {
+      queryClient.setQueryData<AdminsInvitationsData>(queryKey, (prev) =>
+        prev ? { ...prev, invitations: prev.invitations.filter((i) => i.id !== inv.id) } : prev,
+      );
+      onInvitationCanceled();
+      onNotify({ tone: 'info', message: `تم إلغاء دعوة ${inv.name}.` });
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'admins-invitations'] });
+    },
+    onError: (err: Error) => {
+      onInvitationCanceled();
+      onNotify({ tone: 'danger', message: err.message || 'تعذّر إلغاء الدعوة.' });
+    },
+  });
+
+  return {
+    query,
+    admins: query.data?.admins ?? [],
+    invitations: query.data?.invitations ?? [],
+    inviteMutation,
+    permissionsMutation,
+    statusMutation,
+    resendMutation,
+    cancelMutation,
+  };
+}

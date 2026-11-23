@@ -1,0 +1,121 @@
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { AdminLayout } from '@/layouts/AdminLayout';
+import { mockAdminSession } from '@/mocks/adminSessions.mock';
+import { useAuthStore } from '@/store/authStore';
+import { resetAdminsMockState } from '../services/adminsApi.ts';
+import { AdminsInvitationsPage } from './AdminsInvitationsPage.tsx';
+
+vi.mock('@/configs/env', () => ({ env: { apiUrl: '', useMocks: true } }));
+
+function renderPage(email: string, search = '') {
+  const s = mockAdminSession(email);
+  useAuthStore.setState({ token: s.token, role: 'admin', user: s.user, permissions: s.permissions });
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter initialEntries={[`/admin/security${search}`]}>
+        <Routes>
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route path="home" element={<p>admin-home</p>} />
+            <Route path="security" element={<AdminsInvitationsPage />} />
+          </Route>
+        </Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
+
+describe('AdminsInvitationsPage', () => {
+  beforeEach(() => {
+    useAuthStore.getState().logout();
+    resetAdminsMockState();
+  });
+
+  it('سوبر أدمن: يعرض قائمة الأدمن والدعوات مع شارة السوبر أدمن دون قائمة إجراءات له', async () => {
+    renderPage('super-a@reemlink.test');
+
+    expect(screen.getByRole('heading', { name: 'الأدمن والدعوات' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'دعوة أدمن' })).toBeInTheDocument();
+    expect(await screen.findByText('super-a@reemlink.test')).toBeInTheDocument();
+
+    expect(screen.getByRole('tab', { name: /الأدمن.*4/ })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /الدعوات.*1/ })).toBeInTheDocument();
+    expect(screen.getByText('كل الصلاحيات')).toBeInTheDocument();
+    expect(screen.getByText('رنا الحسن')).toBeInTheDocument();
+    expect(screen.getByText('رامي عيسى')).toBeInTheDocument();
+    expect(screen.getByText('ديما سليمان')).toBeInTheDocument();
+    expect(screen.getByText('تسجيل إيداع رأس مال')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'إجراءات سامر خليل' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'إجراءات رنا الحسن' })).toBeInTheDocument();
+  });
+
+  it('أدمن عادي: يرى تنبيه أن الصفحة للسوبر أدمن فقط', () => {
+    renderPage('limited@reemlink.test');
+    expect(screen.getByText('هذه الصفحة للسوبر أدمن فقط')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'دعوة أدمن' })).toBeNull();
+  });
+
+  it('دعوة أدمن جديد: يتحقق من الحقول ثم يضيف الدعوة ويعرضها في تبويب الدعوات', async () => {
+    renderPage('super-a@reemlink.test');
+    await screen.findByText('super-a@reemlink.test');
+
+    fireEvent.click(screen.getByRole('button', { name: 'دعوة أدمن' }));
+    const dialog = screen.getByRole('dialog', { name: 'دعوة أدمن جديد' });
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'إرسال الدعوة' }));
+    expect(within(dialog).getByText('أدخل الاسم الكامل (حرفان على الأقل).')).toBeInTheDocument();
+    expect(within(dialog).getByText('اختر صلاحية واحدة على الأقل.')).toBeInTheDocument();
+
+    fireEvent.change(within(dialog).getByLabelText('الاسم الكامل'), { target: { value: 'سارة المنصور' } });
+    fireEvent.change(within(dialog).getByLabelText('البريد الإلكتروني'), { target: { value: 'sara@example.com' } });
+    fireEvent.click(within(dialog).getByLabelText(/عرض المساهمين/));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'إرسال الدعوة' }));
+
+    expect(await screen.findByText('سارة المنصور')).toBeInTheDocument();
+    expect(screen.getByText('sara@example.com')).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /الدعوات.*2/ })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('تعديل صلاحيات وإيقاف حساب أدمن عادي', async () => {
+    renderPage('super-a@reemlink.test');
+    await screen.findByText('رامي عيسى');
+
+    fireEvent.click(screen.getByRole('button', { name: 'إجراءات رامي عيسى' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'تعديل الصلاحيات' }));
+    const editDialog = screen.getByRole('dialog', { name: 'تعديل صلاحيات رامي عيسى' });
+    fireEvent.click(within(editDialog).getByLabelText(/توزيع الأرباح/));
+    fireEvent.click(within(editDialog).getByRole('button', { name: 'حفظ الصلاحيات' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'تعديل صلاحيات رامي عيسى' })).toBeNull());
+    const ramiRow = screen.getByText('رامي عيسى').closest('tr');
+    expect(ramiRow).not.toBeNull();
+    expect(within(ramiRow!).getByText('توزيع الأرباح')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'إجراءات رنا الحسن' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'إيقاف الحساب' }));
+    const confirmDialog = screen.getByRole('alertdialog', { name: 'إيقاف حساب رنا الحسن؟' });
+    fireEvent.click(within(confirmDialog).getByRole('button', { name: 'إيقاف الحساب' }));
+
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+    const ranaRow = screen.getByText('رنا الحسن').closest('tr');
+    expect(within(ranaRow!).getByText('موقوف')).toBeInTheDocument();
+  });
+
+  it('تبويب الدعوات: إلغاء الدعوة الوحيدة يعرض الحالة الفارغة', async () => {
+    renderPage('super-a@reemlink.test');
+    await screen.findByText('super-a@reemlink.test');
+
+    fireEvent.click(screen.getByRole('tab', { name: /الدعوات/ }));
+    expect(screen.getByText('عمر حداد')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'إجراءات دعوة عمر حداد' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'إلغاء الدعوة' }));
+    const confirm = screen.getByRole('alertdialog', { name: 'إلغاء دعوة عمر حداد؟' });
+    fireEvent.click(within(confirm).getByRole('button', { name: 'إلغاء الدعوة' }));
+
+    expect(await screen.findByText('لا توجد دعوات معلّقة')).toBeInTheDocument();
+  });
+});

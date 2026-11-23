@@ -44,7 +44,7 @@ electron/
 src/                      # واجهة React (كل ملفات JS/JSX حُوّلت إلى TS/TSX)
 ├─ components/
 ├─ configs/
-├─ design-system/
+├─ ui/
 ├─ features/
 ├─ layouts/
 ├─ routes/

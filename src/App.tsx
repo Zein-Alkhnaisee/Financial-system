@@ -1,6 +1,6 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from 'react-router-dom';
-import { ThemeProvider } from '@/design-system';
+import { ThemeProvider } from '@/ui';
 import { queryClient } from '@/configs/queryClient';
 import { router } from '@/routes';
 

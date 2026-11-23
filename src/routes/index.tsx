@@ -12,7 +12,7 @@ const routes = [
   ...(target !== 'shareholder' ? adminRoutes : []),
   ...(target !== 'admin' ? shareholderRoutes : []),
   ...(import.meta.env.DEV
-    ? [{ path: '/design-system', lazy: async () => ({ Component: (await import('@/features/design-system-preview/DesignSystemPage.tsx')).DesignSystemPage }) }]
+    ? [{ path: '/design-system', lazy: async () => ({ Component: (await import('@/features/design-system-preview')).DesignSystemPage }) }]
     : []),
   { path: '*', element: <RootRedirect target={target} /> },
 ];

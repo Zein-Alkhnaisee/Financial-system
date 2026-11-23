@@ -1,4 +1,4 @@
-import { Alert } from '@/design-system';
+import { Alert } from '@/ui';
 import { useOnline } from '@/hooks/useOnline';
 
 export function OfflineBanner() {

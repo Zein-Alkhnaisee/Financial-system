@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { DashboardLayout } from '@/layouts/DashboardLayout';
 import { ADMIN_NAV } from '@/configs/navigation';
@@ -7,25 +8,27 @@ import { useAuthStore } from '@/store/authStore';
 import { formatLongDate } from '@/utils';
 
 export function AdminLayout() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { user, permissions, logout } = useAuthStore();
   const firstName = user?.name?.trim().split(/\s+/)[0] ?? '';
-  const homeCrumb = { label: 'الرئيسية', href: `#${PATHS.admin.home}` };
+  const homeCrumb = { label: t('nav.home'), href: `#${PATHS.admin.home}` };
 
-  const nav = ADMIN_NAV.filter((i) => can(permissions, i.permission)).map((i) =>
-    i.greeting
-      ? { ...i, title: `أهلًا ${firstName}`, breadcrumb: [homeCrumb, { label: formatLongDate(new Date()) }], crumbSeparator: '·' }
-      : { ...i, breadcrumb: [homeCrumb, { label: i.title }] },
-  );
+  const nav = ADMIN_NAV.filter((i) => can(permissions, i.permission)).map((i) => {
+    const label = t(`nav.${i.key}`, { defaultValue: i.label });
+    return i.greeting
+      ? { ...i, label, title: t('common.hello', { name: firstName }), breadcrumb: [homeCrumb, { label: formatLongDate(new Date()) }], crumbSeparator: '·' }
+      : { ...i, label, title: label, breadcrumb: [homeCrumb, { label }] };
+  });
 
   return (
     <DashboardLayout
       nav={nav}
-      subtitle="لوحة الإدارة"
+      brand={t('common.appName')}
+      subtitle={t('common.adminPanel')}
       user={user}
       accountMenu={{
         onProfile: () => navigate(PATHS.admin.profile),
-        // نافذة تغيير كلمة المرور تُفتح فوق الملف الشخصي بواسطة ?action=change-password
         onChangePassword: () => navigate(`${PATHS.admin.profile}?action=change-password`),
         onLogout: () => {
           logout();

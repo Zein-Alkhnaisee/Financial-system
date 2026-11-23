@@ -4,8 +4,8 @@ import ar from '@/locales/ar/translation.json';
 import en from '@/locales/en/translation.json';
 
 export const LANGUAGES = {
-  ar: { dir: 'rtl' },
-  en: { dir: 'ltr' },
+  ar: { dir: 'rtl', label: 'العربية', shortLabel: 'AR' },
+  en: { dir: 'ltr', label: 'English', shortLabel: 'EN' },
 } as const;
 
 export type Language = keyof typeof LANGUAGES;
@@ -26,6 +26,7 @@ function readStoredLanguage(): Language {
 }
 
 function applyToDocument(lang: Language) {
+  if (typeof document === 'undefined') return;
   const root = document.documentElement;
   root.lang = lang;
   root.dir = LANGUAGES[lang].dir;
@@ -36,11 +37,12 @@ void i18n.use(initReactI18next).init({
   lng: readStoredLanguage(),
   fallbackLng: DEFAULT_LANGUAGE,
   supportedLngs: Object.keys(LANGUAGES),
-  interpolation: { escapeValue: false }, 
+  interpolation: { escapeValue: false },
   react: { useSuspense: false },
 });
 
-applyToDocument(i18n.language as Language);
+const initialLang = isLanguage(i18n.language) ? i18n.language : DEFAULT_LANGUAGE;
+applyToDocument(initialLang);
 
 i18n.on('languageChanged', (lng) => {
   if (!isLanguage(lng)) return;
@@ -48,8 +50,14 @@ i18n.on('languageChanged', (lng) => {
   try {
     localStorage.setItem(LANGUAGE_STORAGE_KEY, lng);
   } catch {
+    /* التخزين غير متاح: اللغة تبقى للجلسة الحالية فقط */
   }
 });
+
+export function getCurrentLanguage(): Language {
+  const current = i18n.resolvedLanguage ?? i18n.language;
+  return isLanguage(current) ? current : DEFAULT_LANGUAGE;
+}
 
 export async function changeLanguage(lang: Language): Promise<void> {
   if (!isLanguage(lang)) return;

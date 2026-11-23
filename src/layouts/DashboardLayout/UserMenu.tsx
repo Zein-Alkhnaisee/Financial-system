@@ -1,5 +1,6 @@
 import { ChevronDown, KeyRound, LogOut, UserRound } from 'lucide-react';
-import { DropdownMenu } from '@/design-system';
+import { useTranslation } from 'react-i18next';
+import { DropdownMenu } from '@/ui';
 
 const TRIGGER =
   'group inline-flex cursor-pointer items-center gap-2.5 rounded-full border border-border bg-surface-2 p-1 pe-3 text-start text-inherit transition duration-200 hover:border-primary-text hover:bg-surface hover:shadow-card aria-expanded:border-primary-text aria-expanded:bg-surface aria-expanded:shadow-card';
@@ -21,11 +22,12 @@ function getInitials(name: string): string {
 
 /** قائمة الحساب في الرأس: بيانات المستخدم، ثم الملف الشخصي وتغيير كلمة المرور، ثم الخروج (خطر، في الآخر) */
 export function UserMenu({ name, email, roleLabel, onProfile, onChangePassword, onLogout }: UserMenuProps) {
+  const { t } = useTranslation();
   const initial = getInitials(name);
 
   return (
     <DropdownMenu
-      label="قائمة الحساب"
+      label={t('userMenu.label')}
       triggerClassName={TRIGGER}
       trigger={
         <>
@@ -75,7 +77,7 @@ export function UserMenu({ name, email, roleLabel, onProfile, onChangePassword, 
           label: (
             <span className="inline-flex items-center gap-2">
               <UserRound size={15} strokeWidth={1.9} aria-hidden="true" />
-              <span>الملف الشخصي</span>
+              <span>{t('userMenu.profile')}</span>
             </span>
           ),
           onSelect: onProfile,
@@ -85,7 +87,7 @@ export function UserMenu({ name, email, roleLabel, onProfile, onChangePassword, 
           label: (
             <span className="inline-flex items-center gap-2">
               <KeyRound size={15} strokeWidth={1.9} aria-hidden="true" />
-              <span>تغيير كلمة المرور</span>
+              <span>{t('userMenu.changePassword')}</span>
             </span>
           ),
           onSelect: onChangePassword,
@@ -95,7 +97,7 @@ export function UserMenu({ name, email, roleLabel, onProfile, onChangePassword, 
           label: (
             <span className="inline-flex items-center gap-2">
               <LogOut size={15} strokeWidth={1.9} aria-hidden="true" />
-              <span>تسجيل الخروج</span>
+              <span>{t('userMenu.logout')}</span>
             </span>
           ),
           tone: 'danger',

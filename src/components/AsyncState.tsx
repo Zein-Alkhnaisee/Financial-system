@@ -1,4 +1,4 @@
-import { Alert, Button, EmptyState, Skeleton } from '@/design-system';
+import { Alert, Button, EmptyState, Skeleton } from '@/ui';
 
 /**
  * قاعدة الواجهة: كل شاشة تجلب بيانات لها 4 حالات:

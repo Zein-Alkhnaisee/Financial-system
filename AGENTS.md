@@ -58,35 +58,43 @@ npm run build:web     # Production shareholder build -> dist/web
 
 ---
 
-## 4. Design System (`src/design-system/`)
+## 4. UI Kit / Design System (`src/ui/`)
 
-Import all UI primitives from `@/design-system`:
-- **Tokens & CSS:** `tokens.css`, `tokens.json`, `ThemeProvider.tsx`, `components/_styles.ts` (all components use Tailwind CSS 4 utilities; global view-transition/sidebar rules live in `src/styles/base.css` and `src/styles/theme.css`).
-- **Components:** `Alert`, `Amount`, `Button` (`primary` | `secondary` | `accent` | `ghost` | `danger`), `Checkbox`, `ConfirmDialog`, `DataTable`, `DatePicker`, `DropdownMenu`, `EmptyState`, `FilterBar`, `FormDialog`, `Header`, `Pagination`, `PhoneInput`, `SearchInput`, `Select`, `Sidebar`, `Skeleton`, `StatCard`, `StatusBadge`, `Stepper`, `Switch`, `Tabs`, `Textarea`, `TextField`, `ThemeToggle`, `Toast`, `WalletCard`.
+Import all UI primitives from `@/ui`:
+- **Structure:** `components/` (primitives + `_styles.ts`), `theme/` (`ThemeProvider.tsx`), `tokens/` (`tokens.css`, `tokens.json`), `lib/` (`cx.ts`), and `index.ts` barrel. Global view-transition/sidebar rules live in `src/styles/base.css` and `src/styles/theme.css`.
+- **Components:** `Alert`, `Amount`, `Button` (`primary` | `secondary` | `accent` | `ghost` | `danger`), `Checkbox`, `ConfirmDialog`, `DataTable`, `DatePicker`, `DropdownMenu`, `EmptyState`, `FilterBar`, `FormDialog`, `Header`, `LanguageToggle`, `Pagination`, `PhoneInput`, `SearchInput`, `Select`, `Sidebar`, `Skeleton`, `StatCard`, `StatusBadge`, `Stepper`, `Switch`, `Tabs`, `Textarea`, `TextField`, `ThemeToggle`, `Toast`, `WalletCard`.
 - **Preview route:** `src/features/design-system-preview/DesignSystemPage.tsx`.
 
 ---
 
-## 5. Features & Route Status
+## 5. Features & Route Status (Feature-Based Architecture)
+
+Every feature under `src/features/` follows a self-contained folder structure (`index.ts`, `pages/`, `components/`, `hooks/`, `services/`, `schemas/`, `types/`, `utils/`, `mocks/` as needed). External code imports from the feature's public `index.ts`.
+
+### Shared Auth (`src/features/auth/`)
+| Route | Label | Status | Feature Folder |
+|---|---|---|---|
+| `/admin/login`, `/admin/forgot-password`, `/admin/reset-password`, `/app/login` | Admin & Shareholder Auth | Implemented (mock) | `src/features/auth/` (`index.ts`, `pages/`, `components/`, `services/` (`adminAuthService`, `shareholderAuthService`), `schemas/`, `types/`, `utils/`) |
 
 ### Admin (`/admin/*` — `src/routes/admin.routes.tsx`)
-| Route | Label | Status | Files |
+| Route | Label | Status | Feature Folder |
 |---|---|---|---|
-| `/admin/login`, `/admin/forgot-password`, `/admin/reset-password` | Auth | Implemented (mock) | `src/features/admin/auth/*` |
-| `/admin/home` | الرئيسية | Implemented (mock) | `src/features/admin/dashboard/*`, `src/types/dashboard.ts`, `src/mocks/dashboard.mock.ts` |
-| `/admin/shareholders` | المساهمون | Starter | `src/features/admin/shareholders/ShareholdersPage.tsx` |
+| `/admin/home` | الرئيسية | Implemented (mock) | `src/features/admin/dashboard/` (`index.ts`, `pages/`, `components/`, `services/`, `types/`, `mocks/`) |
+| `/admin/shareholders` | المساهمون | Starter | `src/features/admin/shareholders/` (`index.ts`, `pages/`) |
 | `/admin/shareholders/new` | إضافة مساهم | `ComingSoon` | `src/routes/admin.routes.tsx` |
 | `/admin/statements` | كشف حساب | `ComingSoon` | `src/routes/admin.routes.tsx` |
 | `/admin/profits` | توزيع الأرباح | `ComingSoon` | `src/routes/admin.routes.tsx` |
-| `/admin/security` | الأدمن والدعوات | Implemented (mock) | `src/features/admin/admins/*` (`AdminsInvitationsPage`, `InviteAdminDialog`, `EditPermissionsDialog`, `PermissionChips`, `adminsApi`, `schemas`), `src/types/admins.ts`, `src/mocks/admins.mock.ts` |
+| `/admin/security` | الأدمن والدعوات | Implemented (mock) | `src/features/admin/admins/` (`index.ts`, `pages/`, `components/`, `hooks/`, `services/`, `schemas/`, `types/`, `mocks/`) |
 | `/admin/audit-logs` | سجل التدقيق | `ComingSoon` | `src/routes/admin.routes.tsx` |
-| `/admin/profile` | الملف الشخصي | Implemented (mock) | `src/features/admin/profile/*` (`ProfilePage`, `ChangePasswordDialog`, `profileApi`, `schemas`), `src/mocks/profile.mock.ts` |
+| `/admin/profile` | الملف الشخصي | Implemented (mock) | `src/features/admin/profile/` (`index.ts`, `pages/`, `components/`, `services/`, `schemas/`, `mocks/`) |
 
 ### Shareholder (`/app/*` — `src/routes/shareholder.routes.tsx`)
-| Route | Status | Files |
+| Route | Status | Feature Folder |
 |---|---|---|
-| `/app/login` | Starter | `src/features/shareholder/auth/ShareholderLoginPage.tsx` |
-| `/app/wallet` | Starter | `src/features/shareholder/wallet/WalletPage.tsx` |
+| `/app/wallet` | Starter | `src/features/shareholder/wallet/` (`index.ts`, `pages/`) |
+
+### Dev Preview
+- `/design-system` → `src/features/design-system-preview/` (`index.ts`, `pages/`).
 
 ---
 
@@ -101,6 +109,9 @@ Defined in `src/mocks/adminSessions.mock.ts`:
 
 ## 7. Recent Change Log (Keep Last ~10 Entries)
 
+- **2026-11-23 (`feat/admins-invitations`):** Fixed `src/i18n/index.ts`, added `LanguageToggle` in `Header` (`src/ui/components/LanguageToggle/`), expanded `ar/en` JSON locales (`src/locales/{ar,en}/translation.json`), and wired live AR/EN + RTL/LTR switching across layouts, `UserMenu`, `Pagination`, `ThemeToggle`, and `AdminsInvitationsPage`.
+- **2026-11-23 (`feat/admins-invitations`):** Renamed `src/design-system/` to `src/ui/` (`@/ui`) and unified Admin & Shareholder auth into `src/features/auth/`.
+- **2026-11-23 (`feat/admins-invitations`):** Applied Feature-Based Architecture (`index.ts`, `pages/`, `components/`, `hooks/`, `services/`, `schemas/`, `types/`, `utils/`, `mocks/`) across all features under `src/features/` and updated all routes to import from feature barrels.
 - **2026-11-23 (`feat/admins-invitations`):** Merged `origin/main` (`d50a0fe` — i18n foundation, Tailwind-only design system, and `ProfilePage`), migrating custom `ThemeToggle`, `Pagination`, `UserMenu`, `Tabs`, and dark `Sidebar` polish to Tailwind CSS 4.
 - **2026-11-23 (`feat/admins-invitations`):** Refined dark-mode sidebar palette (`tokens.css`, `tokens.json`, `components.css`) and embedded shared `Pagination` (`Pagination.tsx`, `usePagination.ts`) as an integrated bottom footer for Admins & Invitations on `/admin/security`.
 - **2026-11-23 (`feat/admins-invitations`):** Redesigned header profile pill & dropdown (`UserMenu.tsx`, `components.css`) with branded avatar, online dot, animated chevron, role pill, and Lucide menu icons.

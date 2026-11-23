@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Button, ConfirmDialog, Header, Sidebar, useTheme } from '@/design-system';
+import { Button, ConfirmDialog, Header, Sidebar, useTheme } from '@/ui';
 import { OfflineBanner } from '@/components';
 import { HeaderActionsContext } from './HeaderActionsContext.tsx';
 import { UserMenu } from './UserMenu.tsx';
@@ -10,7 +11,9 @@ export interface DashboardOutletContext {
   requestLogout: () => void;
 }
 
-export function DashboardLayout({ nav, brand = 'ريملينك', subtitle, user, onLogout = undefined, accountMenu = null }) {
+export function DashboardLayout({ nav, brand, subtitle, user, onLogout = undefined, accountMenu = null }) {
+  const { t } = useTranslation();
+  const resolvedBrand = brand ?? t('common.appName');
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { theme, setTheme } = useTheme();
@@ -27,14 +30,14 @@ export function DashboardLayout({ nav, brand = 'ريملينك', subtitle, user,
       onClick={onLogout}
       className="w-full cursor-pointer rounded-sm border-0 bg-transparent px-3 py-2 text-start text-sm/5.5 text-on-sidebar hover:bg-sidebar-hover"
     >
-      تسجيل خروج
+      {t('userMenu.logoutShort')}
     </button>
   );
   const identity = user ? [user.name, user.roleLabel].filter(Boolean).join(' · ') : '';
 
   const sidebar = (
     <Sidebar
-      brand={brand}
+      brand={resolvedBrand}
       subtitle={subtitle}
       items={items}
       activeKey={active?.key}
@@ -52,19 +55,19 @@ export function DashboardLayout({ nav, brand = 'ريملينك', subtitle, user,
       {open && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div className="h-full w-60 overflow-y-auto">{sidebar}</div>
-          <button type="button" aria-label="إغلاق القائمة" className="flex-1 border-0 bg-black/50" onClick={() => setOpen(false)} />
+          <button type="button" aria-label={t('common.closeMenu')} className="flex-1 border-0 bg-black/50" onClick={() => setOpen(false)} />
         </div>
       )}
       <div className="flex min-w-0 flex-1 flex-col">
         <OfflineBanner />
         <Header
-          title={active?.title ?? brand}
+          title={active?.title ?? resolvedBrand}
           breadcrumb={active?.breadcrumb}
           crumbSeparator={active?.crumbSeparator}
           actions={
             <div className="flex items-center gap-2">
               {pageActions}
-              <span className="lg:hidden"><Button variant="secondary" size="sm" onClick={() => setOpen(true)}>القائمة</Button></span>
+              <span className="lg:hidden"><Button variant="secondary" size="sm" onClick={() => setOpen(true)}>{t('common.menu')}</Button></span>
             </div>
           }
           userName={user?.name}
@@ -93,16 +96,16 @@ export function DashboardLayout({ nav, brand = 'ريملينك', subtitle, user,
       <ConfirmDialog
         open={confirmLogout}
         id="logout"
-        title="تسجيل الخروج؟"
-        confirmLabel="تسجيل الخروج"
-        cancelLabel="إلغاء"
+        title={t('userMenu.logoutConfirmTitle')}
+        confirmLabel={t('userMenu.logout')}
+        cancelLabel={t('common.cancel')}
         onCancel={() => setConfirmLogout(false)}
         onConfirm={() => {
           setConfirmLogout(false);
           (accountMenu?.onLogout ?? onLogout)();
         }}
       >
-        تخرج من هذا الجهاز فقط. للدخول من جديد تحتاج بريدك وكلمة المرور.
+        {t('userMenu.logoutConfirmBody')}
       </ConfirmDialog>
     </div>
   );

@@ -28,7 +28,7 @@ export default [
     },
   },
   {
-    files: ['src/design-system/**'],
+    files: ['src/ui/**'],
     rules: {
       'no-var': 'off',
       'no-redeclare': 'off',

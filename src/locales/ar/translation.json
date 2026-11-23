@@ -1,10 +1,163 @@
 {
   "common": {
     "appName": "ريملينك",
-    "language": "اللغة"
+    "language": "اللغة",
+    "switchToEn": "التبديل إلى الإنجليزية",
+    "switchToAr": "التبديل إلى العربية",
+    "adminPanel": "لوحة الإدارة",
+    "shareholderPortal": "حساب المساهم",
+    "menu": "القائمة",
+    "closeMenu": "إغلاق القائمة",
+    "cancel": "إلغاء",
+    "back": "تراجع",
+    "save": "حفظ",
+    "confirm": "تأكيد",
+    "backToHome": "العودة للرئيسية",
+    "hello": "أهلًا {{name}}"
   },
   "languages": {
     "ar": "العربية",
     "en": "English"
+  },
+  "theme": {
+    "toLight": "التبديل إلى الوضع الفاتح",
+    "toDark": "التبديل إلى الوضع الداكن"
+  },
+  "nav": {
+    "home": "الرئيسية",
+    "shareholders": "المساهمون",
+    "statements": "كشف حساب",
+    "profits": "توزيع الأرباح",
+    "security": "الأدمن والدعوات",
+    "audit-logs": "سجل التدقيق",
+    "profile": "الملف الشخصي",
+    "wallet": "المحفظة",
+    "requests": "طلباتي",
+    "transactions": "سجل الحركات",
+    "notifications": "الإشعارات"
+  },
+  "userMenu": {
+    "label": "قائمة الحساب",
+    "profile": "الملف الشخصي",
+    "changePassword": "تغيير كلمة المرور",
+    "logout": "تسجيل الخروج",
+    "logoutShort": "تسجيل خروج",
+    "logoutConfirmTitle": "تسجيل الخروج؟",
+    "logoutConfirmBody": "تخرج من هذا الجهاز فقط. للدخول من جديد تحتاج بريدك وكلمة المرور."
+  },
+  "pagination": {
+    "ariaLabel": "الصفحات",
+    "showing": "عرض",
+    "of": "من",
+    "perPage": "لكل صفحة",
+    "perPageAria": "عدد العناصر في الصفحة",
+    "previous": "السابق",
+    "next": "التالي",
+    "pageAria": "صفحة {{page}}"
+  },
+  "status": {
+    "active": "نشط",
+    "suspended": "موقوف",
+    "pending": "معلّق",
+    "expired": "منتهية",
+    "approved": "معتمد",
+    "completed": "مكتمل",
+    "processing": "قيد المعالجة",
+    "rejected": "مرفوض",
+    "invited": "تمت الدعوة",
+    "closed": "مغلق"
+  },
+  "admins": {
+    "title": "الأدمن والدعوات",
+    "notice": "هذه الصفحة للسوبر أدمن فقط. في كل شركة سوبر أدمن واحد، يملك كل الصلاحيات، ولا يمكن إيقافه أو تعديل صلاحياته. لنقل الدور إلى أدمن آخر تواصل مع إدارة المنصة.",
+    "inviteButton": "دعوة أدمن",
+    "superAdminBadge": "سوبر أدمن",
+    "allPermissions": "كل الصلاحيات",
+    "noPermissions": "بلا صلاحيات",
+    "tabs": {
+      "admins": "الأدمن",
+      "invitations": "الدعوات"
+    },
+    "columns": {
+      "admin": "الأدمن",
+      "invitee": "المدعو",
+      "permissions": "الصلاحيات",
+      "lastLogin": "آخر دخول",
+      "sentAt": "تاريخ الإرسال",
+      "status": "الحالة"
+    },
+    "actions": {
+      "adminMenuAria": "إجراءات {{name}}",
+      "inviteMenuAria": "إجراءات دعوة {{name}}",
+      "editPermissions": "تعديل الصلاحيات",
+      "suspend": "إيقاف الحساب",
+      "reactivate": "إعادة تفعيل الحساب",
+      "resendInvite": "إعادة إرسال الدعوة",
+      "cancelInvite": "إلغاء الدعوة"
+    },
+    "empty": {
+      "admins": "لا يوجد أدمن مسجّلون بعد.",
+      "invitationsTitle": "لا توجد دعوات معلّقة",
+      "invitationsDesc": "عند إرسال دعوة لأدمن جديد ستظهر هنا حتى يتم قبولها أو إلغاؤها."
+    },
+    "guard": {
+      "title": "هذه الصفحة للسوبر أدمن فقط",
+      "body": "لا تملك صلاحية إدارة الأدمن والدعوات. تواصل مع السوبر أدمن في شركتك عند الحاجة."
+    },
+    "inviteDialog": {
+      "title": "دعوة أدمن جديد",
+      "description": "أرسل دعوة بالبريد الإلكتروني وحدد الصلاحيات التي سيملكها الأدمن بعد قبول الدعوة.",
+      "submit": "إرسال الدعوة",
+      "nameLabel": "الاسم الكامل",
+      "namePlaceholder": "مثال: سارة المنصور",
+      "emailLabel": "البريد الإلكتروني",
+      "permissionsLegend": "الصلاحيات"
+    },
+    "editDialog": {
+      "title": "تعديل صلاحيات {{name}}",
+      "description": "التغييرات تنطبق فورًا على حساب {{email}}.",
+      "submit": "حفظ الصلاحيات",
+      "permissionsLegend": "الصلاحيات الممنوحة"
+    },
+    "statusDialog": {
+      "suspendTitle": "إيقاف حساب {{name}}؟",
+      "reactivateTitle": "إعادة تفعيل حساب {{name}}؟",
+      "suspendConfirm": "إيقاف الحساب",
+      "reactivateConfirm": "إعادة التفعيل",
+      "suspendBody": "لن يتمكّن هذا الأدمن من تسجيل الدخول إلى لوحة الإدارة حتى تعيد تفعيل حسابه.",
+      "reactivateBody": "سيتمكّن هذا الأدمن من تسجيل الدخول مجددًا بصلاحياته السابقة."
+    },
+    "cancelDialog": {
+      "title": "إلغاء دعوة {{name}}؟",
+      "confirm": "إلغاء الدعوة",
+      "bodyPrefix": "سيُبطل رابط الدعوة المرسل إلى",
+      "bodySuffix": "ولن يتمكّن من استخدامه."
+    },
+    "permissions": {
+      "shareholders.view": {
+        "label": "عرض المساهمين",
+        "description": "استعراض قائمة المساهمين وملفاتهم."
+      },
+      "shareholders.create": {
+        "label": "إضافة مساهم",
+        "description": "إنشاء حسابات مساهمين جدد وتعديل بياناتهم."
+      },
+      "capital.deposit": {
+        "label": "تسجيل إيداع رأس مال",
+        "description": "تسجيل إيداعات رأس المال في محافظ المساهمين."
+      },
+      "statements.view": {
+        "label": "إصدار كشف حساب",
+        "description": "عرض وإصدار كشوفات الحساب للمساهمين."
+      },
+      "profits.distribute": {
+        "label": "توزيع الأرباح",
+        "description": "إنشاء ومراجعة دورات توزيع الأرباح."
+      },
+      "audit.view": {
+        "label": "عرض سجل التدقيق",
+        "description": "الاطلاع على سجل العمليات والتعديلات."
+      }
+    }
   }
 }
