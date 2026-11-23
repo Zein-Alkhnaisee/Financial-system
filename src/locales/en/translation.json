@@ -1,0 +1,10 @@
+{
+  "common": {
+    "appName": "REEMLINK",
+    "language": "Language"
+  },
+  "languages": {
+    "ar": "العربية",
+    "en": "English"
+  }
+}

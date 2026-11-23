@@ -5,14 +5,11 @@ import { OfflineBanner } from '@/components';
 import { HeaderActionsContext } from './HeaderActionsContext.tsx';
 import { UserMenu } from './UserMenu.tsx';
 
-/**
- * الإطار المشترك (قائمة جانبية + رأس + محتوى). لا يعرف أدمن ولا مساهم:
- * AdminLayout و ShareholderLayout يمرّران له القائمة والمستخدم.
- * - accountMenu: إن وُجدت، يظهر الاسم والدور أسفل القائمة، وتصير بيانات المستخدم قائمة منسدلة فيها الخروج (بتأكيد).
- *   بدونها يبقى زر «تسجيل خروج» أسفل القائمة كما كان (واجهة المساهم).
- * - عنصر القائمة قد يحمل title وbreadcrumb خاصين بالصفحة (مثل ترحيب الرئيسية).
- * تحت 1024px تختفي القائمة وتُفتح من زر (bp-md بالديزاين سيستم).
- */
+/** يمرّره الإطار لكل صفحة داخله (useOutletContext) لتفتح نافذة تأكيد الخروج الموجودة فيه بدل تكرارها */
+export interface DashboardOutletContext {
+  requestLogout: () => void;
+}
+
 export function DashboardLayout({ nav, brand = 'ريملينك', subtitle, user, onLogout = undefined, accountMenu = null }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -22,13 +19,13 @@ export function DashboardLayout({ nav, brand = 'ريملينك', subtitle, user,
   const [pageActions, setPageActions] = useState<ReactNode>(null);
 
   const active = nav.find((i) => pathname.startsWith(i.path));
-  const items = nav.map(({ key, label, path }) => ({ key, label, href: `#${path}` }));
+  const items = nav.filter((i) => !i.hidden).map(({ key, label, path }) => ({ key, label, href: `#${path}` }));
 
   const legacyFooter = (
     <button
       type="button"
       onClick={onLogout}
-      className="w-full cursor-pointer rounded-[8px] border-0 bg-transparent px-3 py-2 text-start text-[14px] text-[var(--on-sidebar)] hover:bg-[var(--sidebar-hover)]"
+      className="w-full cursor-pointer rounded-sm border-0 bg-transparent px-3 py-2 text-start text-sm/5.5 text-on-sidebar hover:bg-sidebar-hover"
     >
       تسجيل خروج
     </button>
@@ -89,7 +86,7 @@ export function DashboardLayout({ nav, brand = 'ريملينك', subtitle, user,
         />
         <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col p-6">
           <HeaderActionsContext.Provider value={setPageActions}>
-            <Outlet />
+            <Outlet context={{ requestLogout: () => setConfirmLogout(true) } satisfies DashboardOutletContext} />
           </HeaderActionsContext.Provider>
         </main>
       </div>

@@ -10,6 +10,7 @@ export interface PaginationProps {
   pageSizeOptions?: readonly number[];
   onPerPageChange?: (perPage: number) => void;
   hideOnSinglePage?: boolean;
+  embedded?: boolean;
   className?: string;
 }
 
@@ -29,6 +30,14 @@ function pageList(page: number, last: number): Array<number | '…'> {
   return out;
 }
 
+const BTN_BASE =
+  'inline-flex h-8.5 min-w-8.5 cursor-pointer items-center justify-center gap-1 rounded-sm border px-2 text-[13px] font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:text-text-muted disabled:opacity-50';
+const BTN_NAV =
+  'border-border bg-surface-2 px-2.5 text-text enabled:hover:border-primary-text enabled:hover:bg-primary-soft enabled:hover:text-primary-text';
+const BTN_PAGE =
+  'border-transparent bg-transparent text-text enabled:hover:border-primary-soft enabled:hover:bg-primary-soft enabled:hover:text-primary-text';
+const BTN_ACTIVE = 'border-primary bg-primary font-semibold text-on-primary';
+
 export function Pagination({
   page = 1,
   lastPage = 1,
@@ -38,6 +47,7 @@ export function Pagination({
   pageSizeOptions,
   onPerPageChange,
   hideOnSinglePage = false,
+  embedded = false,
   className,
 }: PaginationProps) {
   const safeLast = Math.max(1, lastPage);
@@ -57,27 +67,36 @@ export function Pagination({
   }
 
   return (
-    <nav className={cx('rl-pager', className)} aria-label="الصفحات">
-      <div className="rl-pager-meta">
-        <span className="rl-pager-info">
+    <nav
+      className={cx(
+        'flex flex-wrap items-center justify-between gap-3',
+        embedded
+          ? 'border-t border-border px-5 py-3'
+          : 'rounded-md border border-border bg-surface px-4 py-2.5 shadow-card',
+        className,
+      )}
+      aria-label="الصفحات"
+    >
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="text-[13px] text-text-muted">
           عرض{' '}
-          <bdi dir="ltr" className="rl-num rl-pager-strong">
+          <bdi dir="ltr" className="font-semibold text-heading tabular-nums">
             {from}–{to}
           </bdi>{' '}
           من{' '}
-          <bdi dir="ltr" className="rl-num rl-pager-strong">
+          <bdi dir="ltr" className="font-semibold text-heading tabular-nums">
             {total}
           </bdi>
         </span>
 
         {pageSizeOptions && pageSizeOptions.length > 0 && onPerPageChange && (
           <>
-            <span className="rl-pager-sep" aria-hidden="true" />
-            <label className="rl-pager-size">
+            <span className="h-4.5 w-px shrink-0 bg-border" aria-hidden="true" />
+            <label className="inline-flex items-center gap-2 text-[13px] text-text-muted">
               <span>لكل صفحة</span>
-              <span className="rl-pager-select-wrap">
+              <span className="relative inline-flex items-center">
                 <select
-                  className="rl-pager-select rl-num"
+                  className="h-8 min-w-15 cursor-pointer appearance-none rounded-sm border border-border bg-surface-2 ps-2.5 pe-6.5 text-[13px] font-semibold text-heading tabular-nums transition-colors hover:border-primary-text hover:bg-surface"
                   aria-label="عدد العناصر في الصفحة"
                   value={perPage}
                   onChange={(e) => onPerPageChange(Number(e.target.value))}
@@ -88,17 +107,17 @@ export function Pagination({
                     </option>
                   ))}
                 </select>
-                <ChevronDown size={14} strokeWidth={2} className="rl-pager-select-icon" aria-hidden="true" />
+                <ChevronDown size={14} strokeWidth={2} className="pointer-events-none absolute end-2 text-text-muted" aria-hidden="true" />
               </span>
             </label>
           </>
         )}
       </div>
 
-      <div className="rl-pager-pages">
+      <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
-          className="rl-pager-btn rl-pager-nav"
+          className={cx(BTN_BASE, BTN_NAV)}
           disabled={safePage <= 1}
           onClick={() => go(safePage - 1)}
         >
@@ -106,17 +125,17 @@ export function Pagination({
           <span>السابق</span>
         </button>
 
-        <div className="rl-pager-nums">
+        <div className="inline-flex items-center gap-1">
           {pageList(safePage, safeLast).map((p, i) =>
             p === '…' ? (
-              <span key={`g-${i}`} className="rl-pager-gap" aria-hidden="true">
+              <span key={`g-${i}`} className="select-none px-1 text-text-muted" aria-hidden="true">
                 …
               </span>
             ) : (
               <button
                 key={p}
                 type="button"
-                className={cx('rl-pager-btn rl-num', p === safePage && 'rl-pager-current')}
+                className={cx(BTN_BASE, 'tabular-nums', p === safePage ? BTN_ACTIVE : BTN_PAGE)}
                 aria-current={p === safePage ? 'page' : undefined}
                 aria-label={`صفحة ${p}`}
                 onClick={() => go(p)}
@@ -129,7 +148,7 @@ export function Pagination({
 
         <button
           type="button"
-          className="rl-pager-btn rl-pager-nav"
+          className={cx(BTN_BASE, BTN_NAV)}
           disabled={safePage >= safeLast}
           onClick={() => go(safePage + 1)}
         >

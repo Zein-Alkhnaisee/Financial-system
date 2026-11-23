@@ -1,6 +1,9 @@
 import { ChevronDown, KeyRound, LogOut, UserRound } from 'lucide-react';
 import { DropdownMenu } from '@/design-system';
 
+const TRIGGER =
+  'group inline-flex cursor-pointer items-center gap-2.5 rounded-full border border-border bg-surface-2 p-1 pe-3 text-start text-inherit transition duration-200 hover:border-primary-text hover:bg-surface hover:shadow-card aria-expanded:border-primary-text aria-expanded:bg-surface aria-expanded:shadow-card';
+
 interface UserMenuProps {
   name: string;
   email?: string;
@@ -23,31 +26,46 @@ export function UserMenu({ name, email, roleLabel, onProfile, onChangePassword, 
   return (
     <DropdownMenu
       label="قائمة الحساب"
-      triggerClassName="rl-user-trigger"
+      triggerClassName={TRIGGER}
       trigger={
         <>
-          <span className="rl-user-avatar rl-user-avatar-brand" aria-hidden="true">
+          <span
+            className="relative inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary-hover text-[13px] font-semibold text-on-primary shadow-sm"
+            aria-hidden="true"
+          >
             {initial}
-            <span className="rl-user-status" />
+            <span className="absolute end-0 bottom-0 size-2.25 rounded-full border-2 border-surface bg-success" />
           </span>
-          <span className="rl-user-text">
-            <span className="rl-user-name">{name}</span>
-            {roleLabel && <span className="rl-user-role">{roleLabel}</span>}
+          <span className="flex flex-col leading-tight">
+            <span className="text-[13px] font-semibold text-heading">{name}</span>
+            {roleLabel && <span className="text-[11px] font-medium text-text-muted">{roleLabel}</span>}
           </span>
-          <ChevronDown size={15} strokeWidth={2} className="rl-user-caret" aria-hidden="true" />
+          <ChevronDown
+            size={15}
+            strokeWidth={2}
+            className="shrink-0 text-text-muted transition-transform duration-200 group-aria-expanded:rotate-180 group-aria-expanded:text-primary-text"
+            aria-hidden="true"
+          />
         </>
       }
       header={
-        <div className="rl-menu-profile">
-          <span className="rl-user-avatar rl-user-avatar-brand rl-user-avatar-lg" aria-hidden="true">
+        <div className="flex min-w-52 items-center gap-2.5 py-0.5">
+          <span
+            className="inline-flex size-9.5 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary-hover text-[15px] font-semibold text-on-primary shadow-sm"
+            aria-hidden="true"
+          >
             {initial}
           </span>
-          <div className="rl-menu-profile-info">
-            <div className="rl-menu-profile-top">
-              <span className="rl-menu-head-name">{name}</span>
-              {roleLabel && <span className="rl-menu-role-pill">{roleLabel}</span>}
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[13px] font-semibold text-heading">{name}</span>
+              {roleLabel && (
+                <span className="rounded-full bg-primary-soft px-2 py-0.5 text-[11px] leading-4 font-semibold text-primary-text">
+                  {roleLabel}
+                </span>
+              )}
             </div>
-            {email && <bdi dir="ltr" className="rl-menu-head-sub">{email}</bdi>}
+            {email && <bdi dir="ltr" className="text-xs text-text-muted">{email}</bdi>}
           </div>
         </div>
       }
@@ -55,7 +73,7 @@ export function UserMenu({ name, email, roleLabel, onProfile, onChangePassword, 
         {
           key: 'profile',
           label: (
-            <span className="rl-menu-item-row">
+            <span className="inline-flex items-center gap-2">
               <UserRound size={15} strokeWidth={1.9} aria-hidden="true" />
               <span>الملف الشخصي</span>
             </span>
@@ -65,7 +83,7 @@ export function UserMenu({ name, email, roleLabel, onProfile, onChangePassword, 
         {
           key: 'password',
           label: (
-            <span className="rl-menu-item-row">
+            <span className="inline-flex items-center gap-2">
               <KeyRound size={15} strokeWidth={1.9} aria-hidden="true" />
               <span>تغيير كلمة المرور</span>
             </span>
@@ -75,7 +93,7 @@ export function UserMenu({ name, email, roleLabel, onProfile, onChangePassword, 
         {
           key: 'logout',
           label: (
-            <span className="rl-menu-item-row">
+            <span className="inline-flex items-center gap-2">
               <LogOut size={15} strokeWidth={1.9} aria-hidden="true" />
               <span>تسجيل الخروج</span>
             </span>

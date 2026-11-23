@@ -12,7 +12,6 @@ export function AdminLayout() {
   const firstName = user?.name?.trim().split(/\s+/)[0] ?? '';
   const homeCrumb = { label: 'الرئيسية', href: `#${PATHS.admin.home}` };
 
-  // القائمة تعرض فقط ما يملك الأدمن صلاحيته. الرئيسية: ترحيب وتاريخ اليوم، وغيرها: مسار «الرئيسية ‹ الصفحة»
   const nav = ADMIN_NAV.filter((i) => can(permissions, i.permission)).map((i) =>
     i.greeting
       ? { ...i, title: `أهلًا ${firstName}`, breadcrumb: [homeCrumb, { label: formatLongDate(new Date()) }], crumbSeparator: '·' }
@@ -26,8 +25,8 @@ export function AdminLayout() {
       user={user}
       accountMenu={{
         onProfile: () => navigate(PATHS.admin.profile),
-        // شاشة تغيير كلمة المرور (نافذة فوق الملف الشخصي) في مرحلة الملف الشخصي
-        onChangePassword: () => navigate(PATHS.admin.profile),
+        // نافذة تغيير كلمة المرور تُفتح فوق الملف الشخصي بواسطة ?action=change-password
+        onChangePassword: () => navigate(`${PATHS.admin.profile}?action=change-password`),
         onLogout: () => {
           logout();
           navigate(PATHS.admin.login, { state: { notice: 'logged-out' } });

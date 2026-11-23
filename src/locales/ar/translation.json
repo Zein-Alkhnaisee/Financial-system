@@ -1,0 +1,10 @@
+{
+  "common": {
+    "appName": "ريملينك",
+    "language": "اللغة"
+  },
+  "languages": {
+    "ar": "العربية",
+    "en": "English"
+  }
+}

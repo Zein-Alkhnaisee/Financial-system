@@ -11,6 +11,7 @@ import { AuthNotice } from './AuthNotice.tsx';
 import { loginAdmin } from './adminAuthApi.ts';
 import { noticeForError, readNotice, type AuthNoticeKey } from './authNotices.ts';
 import { loginSchema } from './schemas.ts';
+import { AUTH_FIELDS, AUTH_HEAD, AUTH_LINK, AUTH_SUBMIT, AUTH_SUBTITLE, AUTH_TITLE } from '@/layouts/AuthLayout';
 
 export function AdminLoginPage() {
   const navigate = useNavigate();
@@ -38,21 +39,21 @@ export function AdminLoginPage() {
 
   return (
     <AdminAuthSplit>
-      <div className="auth-head">
-        <h1 className="auth-title">تسجيل الدخول</h1>
-        <p className="auth-subtitle">ادخل بحساب الأدمن الذي وصلك في الدعوة.</p>
+      <div className={AUTH_HEAD}>
+        <h1 className={AUTH_TITLE}>تسجيل الدخول</h1>
+        <p className={AUTH_SUBTITLE}>ادخل بحساب الأدمن الذي وصلك في الدعوة.</p>
       </div>
       {notice && <AuthNotice notice={notice} />}
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="auth-fields">
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className={AUTH_FIELDS}>
         <Controller name="email" control={control} render={({ field, fieldState }) => (
           <TextField id="email" name="email" label="البريد الإلكتروني" type="email" dir="ltr" autoComplete="username" value={field.value} onChange={field.onChange} error={fieldState.error?.message} />
         )} />
         <Controller name="password" control={control} render={({ field, fieldState }) => (
           <TextField id="password" name="password" label="كلمة المرور" type="password" dir="ltr" autoComplete="current-password" value={field.value} onChange={field.onChange} error={fieldState.error?.message} />
         )} />
-        <Button type="submit" className="auth-submit" loading={isSubmitting} loadingText="جارٍ الدخول…">دخول</Button>
+        <Button type="submit" className={AUTH_SUBMIT} loading={isSubmitting} loadingText="جارٍ الدخول…">دخول</Button>
       </form>
-      <Link to={PATHS.admin.forgotPassword} className="auth-link">نسيت كلمة المرور؟</Link>
+      <Link to={PATHS.admin.forgotPassword} className={AUTH_LINK}>نسيت كلمة المرور؟</Link>
     </AdminAuthSplit>
   );
 }

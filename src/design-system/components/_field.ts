@@ -1,14 +1,14 @@
 import { createElement as h } from 'react';
 
-import { cx } from '../utils.ts';
+import { FIELD, FIELD_LABEL, fieldHint } from './_styles.ts';
 
 
 export function fieldShell(props, control) {
   var message = props.error || props.hint;
-  return h('div', { className: cx('rl-field', props.error && 'rl-field-error') },
-    h('label', { className: 'rl-field-label', htmlFor: props.id }, props.label),
+  return h('div', { className: FIELD, 'data-rl-field': '' },
+    h('label', { className: FIELD_LABEL, htmlFor: props.id }, props.label),
     control,
-    message ? h('span', { id: props.id + '-hint', className: 'rl-field-hint' }, message) : null);
+    message ? h('span', { id: props.id + '-hint', className: fieldHint(props.error) }, message) : null);
 }
 export function describe(props) {
   return {

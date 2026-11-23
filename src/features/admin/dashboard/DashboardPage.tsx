@@ -19,8 +19,9 @@ import { PANEL, PANEL_HEAD, PANEL_LINK, PANEL_TITLE } from './panelStyles.ts';
 
 type Tone = 'capital' | 'profit';
 
-// المبلغ الكبير يصغر مع عرض البطاقة نفسها ولا يُقطع. «!» لأن css المكوّن غير مطبّق في layer فيغلب فئات Tailwind العادية
-const MONEY_CARD = '@container [&_.rl-amount-xl]:text-[clamp(1.25rem,12.5cqi,1.875rem)]!';
+// المبلغ الكبير يصغر مع عرض البطاقة نفسها ولا يُقطع. «!» ليغلب حجم الخط الثابت لـ Amount xl
+const MONEY_CARD = '@container';
+const FLUID_AMOUNT = 'text-[clamp(1.25rem,12.5cqi,1.875rem)]!';
 
 /** مبلغ لكل عملة على حدة: الأولى كبيرة والباقي تحتها. لا جمع بين العملات أبدًا */
 function moneyCard(label: string, items: Money[], tone: Tone, hint: string) {
@@ -28,7 +29,7 @@ function moneyCard(label: string, items: Money[], tone: Tone, hint: string) {
   return (
     <StatCard
       label={label}
-      value={first ? <Amount value={first.amount} currency={currencyLabel(first.currency)} tone={tone} size="xl" /> : <Amount value="0.00" tone="neutral" size="xl" />}
+      value={first ? <Amount value={first.amount} currency={currencyLabel(first.currency)} tone={tone} size="xl" className={FLUID_AMOUNT} /> : <Amount value="0.00" tone="neutral" size="xl" className={FLUID_AMOUNT} />}
       secondary={rest.map((m) => <Amount key={m.currency} value={m.amount} currency={currencyLabel(m.currency)} tone={tone} size="sm" />)}
       hint={hint}
       className={MONEY_CARD}

@@ -12,6 +12,7 @@ import { AuthNotice } from './AuthNotice.tsx';
 import { resetPassword, validateResetToken } from './adminAuthApi.ts';
 import { noticeForError, type AuthNoticeKey } from './authNotices.ts';
 import { PASSWORD_HINT, resetPasswordSchema } from './schemas.ts';
+import { AUTH_ACCOUNT, AUTH_FIELDS, AUTH_FOOTNOTE, AUTH_HEAD, AUTH_LINK, AUTH_SUBMIT, AUTH_SUBTITLE, AUTH_TITLE } from '@/layouts/AuthLayout';
 
 /** الرابط: #/admin/reset-password?token=... (التوكن من رسالة البريد) */
 export function AdminResetPasswordPage() {
@@ -48,34 +49,34 @@ export function AdminResetPasswordPage() {
 
   return (
     <AdminAuthCard>
-      <div className="auth-head">
-        <h1 className="auth-title">تعيين كلمة مرور جديدة</h1>
+      <div className={AUTH_HEAD}>
+        <h1 className={AUTH_TITLE}>تعيين كلمة مرور جديدة</h1>
         {account.data && (
-          <p className="auth-subtitle">للحساب <bdi dir="ltr" className="auth-account">{account.data.email}</bdi></p>
+          <p className={AUTH_SUBTITLE}>للحساب <bdi dir="ltr" className={AUTH_ACCOUNT}>{account.data.email}</bdi></p>
         )}
-        {!linkInvalid && account.isPending && <p className="auth-subtitle">جارٍ التحقق من الرابط…</p>}
+        {!linkInvalid && account.isPending && <p className={AUTH_SUBTITLE}>جارٍ التحقق من الرابط…</p>}
       </div>
 
       {linkInvalid && (
         <>
           <AuthNotice notice="reset-link-invalid" />
-          <Link to={PATHS.admin.forgotPassword} className="auth-link">طلب رابط جديد</Link>
+          <Link to={PATHS.admin.forgotPassword} className={AUTH_LINK}>طلب رابط جديد</Link>
         </>
       )}
 
       {account.data && (
         <>
           {notice && <AuthNotice notice={notice} />}
-          <form onSubmit={handleSubmit(onSubmit)} noValidate className="auth-fields">
+          <form onSubmit={handleSubmit(onSubmit)} noValidate className={AUTH_FIELDS}>
             <Controller name="password" control={control} render={({ field, fieldState }) => (
               <TextField id="password" name="password" label="كلمة المرور الجديدة" type="password" dir="ltr" autoComplete="new-password" hint={PASSWORD_HINT} value={field.value} onChange={field.onChange} error={fieldState.error?.message} />
             )} />
             <Controller name="confirm" control={control} render={({ field, fieldState }) => (
               <TextField id="confirm" name="confirm" label="تأكيد كلمة المرور" type="password" dir="ltr" autoComplete="new-password" value={field.value} onChange={field.onChange} error={fieldState.error?.message} />
             )} />
-            <Button type="submit" className="auth-submit" loading={isSubmitting} loadingText="جارٍ الحفظ…">حفظ كلمة المرور</Button>
+            <Button type="submit" className={AUTH_SUBMIT} loading={isSubmitting} loadingText="جارٍ الحفظ…">حفظ كلمة المرور</Button>
           </form>
-          <p className="auth-footnote">بعد الحفظ تُغلق كل جلساتك المفتوحة، وتدخل من جديد بكلمة المرور الجديدة.</p>
+          <p className={AUTH_FOOTNOTE}>بعد الحفظ تُغلق كل جلساتك المفتوحة، وتدخل من جديد بكلمة المرور الجديدة.</p>
         </>
       )}
     </AdminAuthCard>

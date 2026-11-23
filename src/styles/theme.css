@@ -25,4 +25,29 @@
   --color-info-soft: var(--info-soft);
   --color-capital: var(--capital);
   --color-capital-soft: var(--capital-soft);
+  --color-accent-hover: var(--accent-hover);
+  --color-focus-ring: var(--focus-ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-hover: var(--sidebar-hover);
+  --color-on-sidebar: var(--on-sidebar);
+  --color-on-sidebar-muted: var(--on-sidebar-muted);
+  /* مقياس المسافات: وحدة Tailwind = --space-1 (4px)، فتطابق p-1 p-2 p-3 p-4 p-6 p-8 p-12 مقياس الديزاين سيستم */
+  --spacing: var(--space-1);
+  /* أسماء مطابقة لتوكنات tokens.css عن قصد (rounded-sm، shadow-card ...). تعريف tokens.css غير مُطبّق في layer فيغلب دائمًا على هذا التعريف داخل layer theme، فتبقى القيم من الديزاين سيستم (وتتبدّل مع الثيم الداكن) */
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --shadow-card: var(--shadow-card);
+  --shadow-overlay: var(--shadow-overlay);
+  --font-sans: var(--font-sans);
+}
+
+/* حجم الخط في الديزاين سيستم (tokens.json > type) يطابق مقياس Tailwind الافتراضي:
+   text-xs/4.5 = caption، text-sm/5 = label، text-sm/5.5 = body، text-base/6.5 = body-lg،
+   text-lg/7 = heading، text-2xl/8 = title، text-3xl/9.5 = amount-xl */
+@theme {
+  --color-scrim: rgba(12, 11, 20, 0.55);
+  --animate-skeleton: skeleton-pulse 1.4s ease-in-out infinite;
+  @keyframes skeleton-pulse {
+    50% { opacity: 0.5; }
+  }
 }

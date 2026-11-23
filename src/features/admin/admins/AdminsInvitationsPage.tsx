@@ -360,7 +360,8 @@ export function AdminsInvitationsPage() {
 
         {!isLoading && !query.isError && activePager.total > 0 && (
           <Pagination
-            className="rl-pager-embedded mt-auto"
+            embedded
+            className="mt-auto"
             page={activePager.page}
             lastPage={activePager.lastPage}
             perPage={activePager.perPage}

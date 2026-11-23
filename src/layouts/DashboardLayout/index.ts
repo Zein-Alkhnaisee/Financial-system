@@ -1,1 +1,1 @@
-export { DashboardLayout } from './DashboardLayout.tsx';
+export { DashboardLayout, type DashboardOutletContext } from './DashboardLayout.tsx';

@@ -95,16 +95,31 @@ export function ThemeToggle(props: ThemeToggleProps) {
   return (
     <button
       type="button"
-      className={cx('rl-theme-btn', isDark && 'rl-theme-btn-dark', props.className)}
+      className={cx(
+        'relative inline-flex size-9.5 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-border bg-surface-2 p-0 text-heading transition duration-200 hover:border-primary-text hover:bg-primary-soft active:scale-95',
+        props.className,
+      )}
       aria-label={label}
       aria-pressed={isDark}
       title={label}
       onClick={handleClick}
     >
-      <span className="rl-theme-icon rl-theme-sun" aria-hidden="true">
+      <span
+        aria-hidden="true"
+        className={cx(
+          'absolute inset-0 inline-flex items-center justify-center text-capital transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
+          isDark ? 'rotate-90 scale-50 opacity-0' : 'rotate-0 scale-100 opacity-100',
+        )}
+      >
         <Sun size={18} strokeWidth={2} />
       </span>
-      <span className="rl-theme-icon rl-theme-moon" aria-hidden="true">
+      <span
+        aria-hidden="true"
+        className={cx(
+          'absolute inset-0 inline-flex items-center justify-center text-primary-text transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
+          isDark ? 'rotate-0 scale-100 opacity-100' : '-rotate-90 scale-50 opacity-0',
+        )}
+      >
         <Moon size={18} strokeWidth={2} />
       </span>
     </button>

@@ -1,6 +1,21 @@
-html, body, #root { height: 100%; }
-body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 14px; line-height: 22px; }
-:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+@layer base {
+  html, body, #root { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 14px; line-height: 22px; }
+  /* حلقة التركيز الافتراضية لكل العناصر. المكوّنات تغيّر لونها أو إزاحتها بفئات focus-visible عند الحاجة */
+  :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+}
+
+/* انتقال دائري ناعم عند تبديل الوضع الفاتح/الداكن من زر ThemeToggle */
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-old(root) { z-index: 1; }
+::view-transition-new(root) { z-index: 9999; }
+
+/* تدرّج وحد فاصل هادئ للشريط الجانبي في الوضع الداكن */
+:root[data-theme="dark"] .rl-sidebar-surface { background: linear-gradient(180deg, #211632 0%, #170F23 100%); border-inline-end: 1px solid var(--border); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([data-theme="dark"]) .rl-sidebar-surface { background: linear-gradient(180deg, #211632 0%, #170F23 100%); border-inline-end: 1px solid var(--border); }
 }

@@ -53,6 +53,7 @@ npm run build:web     # Production shareholder build -> dist/web
 | Utils | `src/utils/amount.ts`, `currency.ts`, `date.ts` | Money formatting, currency labels, Arabic date & `hoursLabel` helpers |
 | Layouts | `src/layouts/DashboardLayout/` (`DashboardLayout.tsx`, `HeaderActionsContext.tsx`, `UserMenu.tsx`) | Shared sidebar + sticky header + `useHeaderActions()` slot for page-level header buttons |
 | Role Layouts | `src/layouts/AdminLayout/`, `ShareholderLayout/`, `AuthLayout/` | Role-specific wrappers around `DashboardLayout` and auth shell |
+| i18n & Locales | `src/i18n/index.ts`, `src/locales/ar/translation.json`, `src/locales/en/translation.json` | Arabic/English i18next setup |
 | Routes | `src/routes/index.tsx`, `admin.routes.tsx`, `shareholder.routes.tsx`, `RoleRoute.tsx`, `RootRedirect.tsx` | Lazy-loaded route trees and role guards |
 
 ---
@@ -60,7 +61,7 @@ npm run build:web     # Production shareholder build -> dist/web
 ## 4. Design System (`src/design-system/`)
 
 Import all UI primitives from `@/design-system`:
-- **Tokens & CSS:** `tokens.css`, `tokens.json`, `components.css`, `ThemeProvider.tsx`.
+- **Tokens & CSS:** `tokens.css`, `tokens.json`, `ThemeProvider.tsx`, `components/_styles.ts` (all components use Tailwind CSS 4 utilities; global view-transition/sidebar rules live in `src/styles/base.css` and `src/styles/theme.css`).
 - **Components:** `Alert`, `Amount`, `Button` (`primary` | `secondary` | `accent` | `ghost` | `danger`), `Checkbox`, `ConfirmDialog`, `DataTable`, `DatePicker`, `DropdownMenu`, `EmptyState`, `FilterBar`, `FormDialog`, `Header`, `Pagination`, `PhoneInput`, `SearchInput`, `Select`, `Sidebar`, `Skeleton`, `StatCard`, `StatusBadge`, `Stepper`, `Switch`, `Tabs`, `Textarea`, `TextField`, `ThemeToggle`, `Toast`, `WalletCard`.
 - **Preview route:** `src/features/design-system-preview/DesignSystemPage.tsx`.
 
@@ -79,7 +80,7 @@ Import all UI primitives from `@/design-system`:
 | `/admin/profits` | توزيع الأرباح | `ComingSoon` | `src/routes/admin.routes.tsx` |
 | `/admin/security` | الأدمن والدعوات | Implemented (mock) | `src/features/admin/admins/*` (`AdminsInvitationsPage`, `InviteAdminDialog`, `EditPermissionsDialog`, `PermissionChips`, `adminsApi`, `schemas`), `src/types/admins.ts`, `src/mocks/admins.mock.ts` |
 | `/admin/audit-logs` | سجل التدقيق | `ComingSoon` | `src/routes/admin.routes.tsx` |
-| `/admin/profile` | الملف الشخصي | `ComingSoon` | `src/routes/admin.routes.tsx` |
+| `/admin/profile` | الملف الشخصي | Implemented (mock) | `src/features/admin/profile/*` (`ProfilePage`, `ChangePasswordDialog`, `profileApi`, `schemas`), `src/mocks/profile.mock.ts` |
 
 ### Shareholder (`/app/*` — `src/routes/shareholder.routes.tsx`)
 | Route | Status | Files |
@@ -100,6 +101,7 @@ Defined in `src/mocks/adminSessions.mock.ts`:
 
 ## 7. Recent Change Log (Keep Last ~10 Entries)
 
+- **2026-11-23 (`feat/admins-invitations`):** Merged `origin/main` (`d50a0fe` — i18n foundation, Tailwind-only design system, and `ProfilePage`), migrating custom `ThemeToggle`, `Pagination`, `UserMenu`, `Tabs`, and dark `Sidebar` polish to Tailwind CSS 4.
 - **2026-11-23 (`feat/admins-invitations`):** Refined dark-mode sidebar palette (`tokens.css`, `tokens.json`, `components.css`) and embedded shared `Pagination` (`Pagination.tsx`, `usePagination.ts`) as an integrated bottom footer for Admins & Invitations on `/admin/security`.
 - **2026-11-23 (`feat/admins-invitations`):** Redesigned header profile pill & dropdown (`UserMenu.tsx`, `components.css`) with branded avatar, online dot, animated chevron, role pill, and Lucide menu icons.
 - **2026-11-23 (`feat/admins-invitations`):** Upgraded `ThemeToggle` (`ThemeToggle.tsx`) to an animated Sun/Moon button with an 850ms circular View Transitions API reveal expanding from the button across the viewport.

@@ -22,7 +22,7 @@ export function OnboardingChecklist() {
   return (
     <div className="flex flex-col gap-3">
       <p className="m-0 text-[13px] text-text-muted">شركتك جاهزة. ثلاث خطوات لتبدأ:</p>
-      <ol className="m-0 list-none overflow-hidden rounded-[var(--radius-md)] border border-border bg-surface p-0 shadow-[var(--shadow-card)]">
+      <ol className="m-0 list-none overflow-hidden rounded-md border border-border bg-surface p-0 shadow-card">
         {steps.map((s, i) => (
           <li key={s.key} className="flex items-center gap-4 border-t border-border px-6 py-3 first:border-t-0">
             <span className="inline-flex size-8 flex-none items-center justify-center rounded-full bg-primary-soft font-semibold text-primary-text tabular-nums" aria-hidden="true">{i + 1}</span>
