@@ -35,8 +35,8 @@ export function ShareholderLoginPage() {
 
   return (
     <main className="grid min-h-full place-items-center bg-bg p-6">
-      <form onSubmit={step === 'phone' ? sendCode : verify} noValidate className="flex w-full max-w-[400px] flex-col gap-4 rounded-[12px] border border-border bg-surface p-6 shadow-[var(--shadow-card)]">
-        <h1 className="m-0 text-[24px] leading-8 font-semibold text-heading">ريملينك</h1>
+      <form onSubmit={step === 'phone' ? sendCode : verify} noValidate className="flex w-full max-w-[400px] flex-col gap-4 rounded-md border border-border bg-surface p-6 shadow-card">
+        <h1 className="m-0 text-2xl/8 font-semibold text-heading">ريملينك</h1>
         {step === 'phone' ? (
           <>
             <PhoneInput id="phone" label="رقم الهاتف" value={phone} onChange={(e) => setPhone(e.target.value)} error={error} />

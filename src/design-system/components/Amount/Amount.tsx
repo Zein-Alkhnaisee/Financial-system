@@ -17,6 +17,19 @@ export function formatAmount(value) {
 }
 
 
+var SIZE = {
+  sm: 'text-[13px]',
+  md: 'text-[14px] font-medium',
+  lg: 'text-[18px] font-semibold',
+  xl: 'text-3xl/9.5 font-semibold'
+};
+var TONE = {
+  positive: 'text-success',
+  negative: 'text-danger',
+  capital: 'text-capital',
+  profit: 'text-success',
+  neutral: 'text-text'
+};
 export function Amount(props) {
   var f = formatAmount(props.value);
   var tone = props.tone || 'auto';
@@ -24,7 +37,7 @@ export function Amount(props) {
   if (tone === 'auto') cls = f.zero ? 'neutral' : f.negative ? 'negative' : (props.showSign ? 'positive' : 'neutral');
   else cls = tone;
   var sign = f.negative ? '−' : (props.showSign && !f.zero ? '+' : '');
-  return h('bdi', { dir: 'ltr', className: cx('rl-amount', 'rl-amount-' + (props.size || 'md'), 'rl-amount-' + cls) },
+  return h('bdi', { dir: 'ltr', className: cx('whitespace-nowrap tabular-nums [unicode-bidi:isolate]', SIZE[props.size || 'md'], TONE[cls], props.className) },
     sign + f.text,
-    props.currency ? h('span', { className: 'rl-amount-cur' }, props.currency) : null);
+    props.currency ? h('span', { className: 'ms-1 text-[0.8em] font-normal text-text-muted' }, props.currency) : null);
 }

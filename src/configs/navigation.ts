@@ -1,8 +1,6 @@
 import { PATHS } from './paths.ts';
 import { PERM } from './permissions.ts';
 
-// permission = الصلاحية المطلوبة لظهور العنصر. بدونها يظهر للجميع.
-// الترتيب والأسماء كما في قائمة التصاميم المرجعية (الطلبات ليست فيها فلا تظهر)
 export const ADMIN_NAV = [
   { key: 'home', label: 'الرئيسية', title: 'الرئيسية', path: PATHS.admin.home, greeting: true },
   { key: 'shareholders', label: 'المساهمون', title: 'المساهمون', path: PATHS.admin.shareholders, permission: PERM.shareholdersView },
@@ -10,6 +8,7 @@ export const ADMIN_NAV = [
   { key: 'profits', label: 'توزيع الأرباح', title: 'توزيع الأرباح', path: PATHS.admin.profits, permission: PERM.profitsDistribute },
   { key: 'security', label: 'الأمن والدعوات', title: 'الأمن والدعوات', path: PATHS.admin.security, permission: PERM.securityView },
   { key: 'audit-logs', label: 'سجل التدقيق', title: 'سجل التدقيق', path: PATHS.admin.auditLogs, permission: PERM.auditView },
+  { key: 'profile', label: 'الملف الشخصي', title: 'الملف الشخصي', path: PATHS.admin.profile, hidden: true },
 ];
 
 export const SHAREHOLDER_NAV = [

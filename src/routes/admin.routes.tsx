@@ -27,7 +27,7 @@ export const adminRoutes = [
           { path: 'profits', element: <ComingSoon title="توزيع الأرباح" task="مرحلة لاحقة" /> },
           { path: 'security', element: <ComingSoon title="الأمن والدعوات" task="مرحلة إدارة الأدمن والدعوات" /> },
           { path: 'audit-logs', element: <ComingSoon title="سجل التدقيق" task="F14" /> },
-          { path: 'profile', element: <ComingSoon title="الملف الشخصي" task="مرحلة الملف الشخصي" /> },
+          { path: 'profile', lazy: async () => ({ Component: (await import('@/features/admin/profile/ProfilePage.tsx')).ProfilePage }) },
         ],
       },
     ],

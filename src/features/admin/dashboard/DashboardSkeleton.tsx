@@ -21,7 +21,7 @@ export function DashboardSkeleton() {
     <div className="flex flex-col gap-6" aria-busy="true" aria-label="جارٍ التحميل">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="flex min-h-[82px] flex-col gap-3 rounded-[var(--radius-md)] border border-border bg-surface px-6 py-4 shadow-[var(--shadow-card)]">
+          <div key={i} className="flex min-h-20.5 flex-col gap-3 rounded-md border border-border bg-surface px-6 py-4 shadow-card">
             <Skeleton width="45%" height={12} />
             <Skeleton width="70%" height={24} />
           </div>
