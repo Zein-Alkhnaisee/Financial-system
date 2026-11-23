@@ -1,5 +1,8 @@
 @layer base {
   html, body, #root { height: 100%; }
+  /* التمرير داخل #root (لا النافذة) ليتبع اتجاه الصفحة: يسار في العربية، يمين في الإنجليزية */
+  html, body { overflow: hidden; }
+  #root { overflow-y: auto; overflow-x: hidden; }
   body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 14px; line-height: 22px; }
   /* حلقة التركيز الافتراضية لكل العناصر. المكوّنات تغيّر لونها أو إزاحتها بفئات focus-visible عند الحاجة */
   :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
@@ -18,4 +21,19 @@
 :root[data-theme="dark"] .rl-sidebar-surface { background: linear-gradient(180deg, #211632 0%, #170F23 100%); border-inline-end: 1px solid var(--border); }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]):not([data-theme="dark"]) .rl-sidebar-surface { background: linear-gradient(180deg, #211632 0%, #170F23 100%); border-inline-end: 1px solid var(--border); }
+}
+
+/* شريط تمرير بنفسجي بهوية النظام */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background-color: color-mix(in srgb, var(--primary) 55%, transparent);
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover { background-color: var(--primary); }
+::-webkit-scrollbar-corner { background: transparent; }
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-color: color-mix(in srgb, var(--primary) 55%, transparent) transparent; scrollbar-width: thin; }
 }

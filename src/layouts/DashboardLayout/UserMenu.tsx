@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { DropdownMenu } from '@/ui';
 
 const TRIGGER =
-  'group inline-flex cursor-pointer items-center gap-2.5 rounded-full border border-border bg-surface-2 p-1 pe-3 text-start text-inherit transition duration-200 hover:border-primary-text hover:bg-surface hover:shadow-card aria-expanded:border-primary-text aria-expanded:bg-surface aria-expanded:shadow-card';
+  'group inline-flex h-12 cursor-pointer items-center gap-3 rounded-xl border border-border bg-surface-2 ps-1.5 pe-2 text-start text-inherit transition duration-200 hover:border-primary-text/40 hover:shadow-card aria-expanded:border-primary-text/40 aria-expanded:shadow-card';
 
 interface UserMenuProps {
   name: string;
@@ -32,22 +32,24 @@ export function UserMenu({ name, email, roleLabel, onProfile, onChangePassword, 
       trigger={
         <>
           <span
-            className="relative inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary-hover text-[13px] font-semibold text-on-primary shadow-sm"
+            className="relative inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary-hover text-sm font-semibold text-on-primary shadow-sm ring-2 ring-primary-soft"
             aria-hidden="true"
           >
             {initial}
-            <span className="absolute end-0 bottom-0 size-2.25 rounded-full border-2 border-surface bg-success" />
+            <span className="absolute -end-0.5 -bottom-0.5 size-3 rounded-full border-2 border-surface-2 bg-success" />
           </span>
-          <span className="flex flex-col leading-tight">
-            <span className="text-[13px] font-semibold text-heading">{name}</span>
-            {roleLabel && <span className="text-[11px] font-medium text-text-muted">{roleLabel}</span>}
+          <span className="hidden min-w-0 flex-col gap-0.5 sm:flex">
+            <span className="max-w-36 truncate text-sm/5 font-semibold text-heading">{name}</span>
+            {roleLabel && <span className="max-w-36 truncate text-xs/4 text-text-muted">{roleLabel}</span>}
           </span>
-          <ChevronDown
-            size={15}
-            strokeWidth={2}
-            className="shrink-0 text-text-muted transition-transform duration-200 group-aria-expanded:rotate-180 group-aria-expanded:text-primary-text"
-            aria-hidden="true"
-          />
+          <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-md text-text-muted transition-colors duration-200 group-hover:text-heading group-aria-expanded:bg-primary-soft group-aria-expanded:text-primary-text">
+            <ChevronDown
+              size={15}
+              strokeWidth={2.2}
+              className="transition-transform duration-200 group-aria-expanded:rotate-180"
+              aria-hidden="true"
+            />
+          </span>
         </>
       }
       header={

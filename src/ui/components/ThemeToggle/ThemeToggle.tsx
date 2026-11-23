@@ -11,6 +11,8 @@ interface ThemeToggleProps {
   defaultValue?: ThemeValue;
   onChange?: (next: 'light' | 'dark') => void;
   className?: string;
+  /** 'sidebar' يلائم خلفية الشريط الجانبي الداكنة */
+  tone?: 'default' | 'sidebar';
 }
 
 type ViewTransitionDocument = Document & {
@@ -92,13 +94,40 @@ export function ThemeToggle(props: ThemeToggleProps) {
       });
   }
 
+  const icons = (
+    <>
+      <span
+        aria-hidden="true"
+        className={cx(
+          'absolute inset-0 inline-flex items-center justify-center transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
+          props.tone === 'sidebar' ? 'text-amber-300 drop-shadow-[0_0_6px_rgba(252,211,77,0.45)]' : 'text-capital',
+          isDark ? 'rotate-90 scale-50 opacity-0' : 'rotate-0 scale-100 opacity-100',
+        )}
+      >
+        <Sun size={props.tone === 'sidebar' ? 16 : 18} strokeWidth={2} />
+      </span>
+      <span
+        aria-hidden="true"
+        className={cx(
+          'absolute inset-0 inline-flex items-center justify-center transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
+          props.tone === 'sidebar' ? 'text-on-sidebar' : 'text-primary-text',
+          isDark ? 'rotate-0 scale-100 opacity-100' : '-rotate-90 scale-50 opacity-0',
+        )}
+      >
+        <Moon size={props.tone === 'sidebar' ? 16 : 18} strokeWidth={2} />
+      </span>
+    </>
+  );
+
   const label = isDark ? t('theme.toLight') : t('theme.toDark');
 
   return (
     <button
       type="button"
       className={cx(
-        'relative inline-flex size-9.5 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-border bg-surface-2 p-0 text-heading transition duration-200 hover:border-primary-text hover:bg-primary-soft active:scale-95',
+        props.tone === 'sidebar'
+          ? 'inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-sm border-0 bg-transparent px-3 text-xs font-semibold text-on-sidebar transition duration-200 hover:bg-sidebar-hover focus-visible:outline-on-sidebar active:scale-95'
+          : 'relative inline-flex size-9.5 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-border bg-surface-2 p-0 text-heading transition duration-200 hover:border-primary-text hover:bg-primary-soft active:scale-95',
         props.className,
       )}
       aria-label={label}
@@ -106,24 +135,14 @@ export function ThemeToggle(props: ThemeToggleProps) {
       title={label}
       onClick={handleClick}
     >
-      <span
-        aria-hidden="true"
-        className={cx(
-          'absolute inset-0 inline-flex items-center justify-center text-capital transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
-          isDark ? 'rotate-90 scale-50 opacity-0' : 'rotate-0 scale-100 opacity-100',
-        )}
-      >
-        <Sun size={18} strokeWidth={2} />
-      </span>
-      <span
-        aria-hidden="true"
-        className={cx(
-          'absolute inset-0 inline-flex items-center justify-center text-primary-text transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
-          isDark ? 'rotate-0 scale-100 opacity-100' : '-rotate-90 scale-50 opacity-0',
-        )}
-      >
-        <Moon size={18} strokeWidth={2} />
-      </span>
+      {props.tone === 'sidebar' ? (
+        <>
+          <span className="relative size-4 shrink-0" aria-hidden="true">{icons}</span>
+          <span>{isDark ? t('theme.dark') : t('theme.light')}</span>
+        </>
+      ) : (
+        icons
+      )}
     </button>
   );
 }

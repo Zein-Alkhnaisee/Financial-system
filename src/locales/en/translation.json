@@ -21,7 +21,9 @@
   },
   "theme": {
     "toLight": "Switch to Light Mode",
-    "toDark": "Switch to Dark Mode"
+    "toDark": "Switch to Dark Mode",
+    "light": "Light",
+    "dark": "Dark"
   },
   "nav": {
     "home": "Home",

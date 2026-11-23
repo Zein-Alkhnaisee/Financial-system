@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Button, ConfirmDialog, Header, Sidebar, useTheme } from '@/ui';
+import { Button, ConfirmDialog, Header, LanguageToggle, Sidebar, ThemeToggle, useTheme } from '@/ui';
 import { OfflineBanner } from '@/components';
 import { HeaderActionsContext } from './HeaderActionsContext.tsx';
 import { UserMenu } from './UserMenu.tsx';
@@ -33,7 +33,13 @@ export function DashboardLayout({ nav, brand, subtitle, user, onLogout = undefin
       {t('userMenu.logoutShort')}
     </button>
   );
-  const identity = user ? [user.name, user.roleLabel].filter(Boolean).join(' · ') : '';
+  const preferences = (
+    <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-1 rounded-md border border-on-sidebar/10 bg-on-sidebar/5 p-1">
+      <ThemeToggle tone="sidebar" className="w-full" value={theme} onChange={setTheme} />
+      <span className="h-5 w-px bg-on-sidebar/15" aria-hidden="true" />
+      <LanguageToggle tone="sidebar" className="w-full" />
+    </div>
+  );
 
   const sidebar = (
     <Sidebar
@@ -45,7 +51,14 @@ export function DashboardLayout({ nav, brand, subtitle, user, onLogout = undefin
         setOpen(false);
         navigate(nav.find((i) => i.key === key).path);
       }}
-      footer={accountMenu ? identity : legacyFooter}
+      footer={
+        accountMenu ? preferences : (
+          <div className="flex flex-col gap-2">
+            {legacyFooter}
+            {preferences}
+          </div>
+        )
+      }
     />
   );
 
@@ -84,8 +97,8 @@ export function DashboardLayout({ nav, brand, subtitle, user, onLogout = undefin
               />
             ) : undefined
           }
-          theme={theme}
-          onThemeChange={setTheme}
+          showThemeToggle={false}
+          showLanguageToggle={false}
         />
         <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col p-6">
           <HeaderActionsContext.Provider value={setPageActions}>
