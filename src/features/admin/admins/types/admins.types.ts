@@ -10,6 +10,10 @@ export interface AdminMember {
   permissions: Permission[];
   lastLoginAt: string | null;
   status: AdminStatus;
+  /** هل ربط تطبيق المصادقة الثنائية */
+  twoFactorEnabled: boolean;
+  /** تاريخ قبول الدعوة وإنشاء الحساب */
+  joinedAt: string;
 }
 
 export type AdminInvitationStatus = 'pending' | 'expired';

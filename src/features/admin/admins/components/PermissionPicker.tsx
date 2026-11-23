@@ -2,8 +2,24 @@ import { useTranslation } from 'react-i18next';
 import { Checkbox } from '@/ui';
 import { cx } from '@/ui/lib/cx';
 import type { Permission } from '@/configs/permissions';
-import { ASSIGNABLE_PERMISSIONS, PERMISSION_GROUPS } from '../mocks/admins.mock.ts';
+import { ASSIGNABLE_PERMISSIONS, PERMISSION_DEPENDENCIES, PERMISSION_GROUPS } from '../mocks/admins.mock.ts';
 import { usePermissionLabel } from './usePermissionLabel.ts';
+
+const DEPENDENCIES = Object.entries(PERMISSION_DEPENDENCIES) as Array<[Permission, readonly Permission[]]>;
+
+/** الصلاحيات المطلوبة حاليًا بسبب صلاحيات أخرى مختارة (تظهر مختارة ومقفلة) */
+function requiredBy(selected: readonly Permission[]): Set<Permission> {
+  return new Set(DEPENDENCIES.filter(([, deps]) => deps.some((d) => selected.includes(d))).map(([req]) => req));
+}
+
+/** يضيف الصلاحيات المطلوبة تلقائيًا لأي اختيار */
+function withRequiredPermissions(selected: readonly Permission[]): Permission[] {
+  const out = [...selected];
+  requiredBy(selected).forEach((req) => {
+    if (!out.includes(req)) out.push(req);
+  });
+  return out;
+}
 
 interface PermissionPickerProps {
   idPrefix: string;
@@ -33,12 +49,19 @@ export function PermissionPicker({
   const legendId = `${idPrefix}-legend`;
   const errorId = `${idPrefix}-error`;
 
+  const locked = requiredBy(value);
+
   function toggle(perm: Permission) {
-    onChange(value.includes(perm) ? value.filter((p) => p !== perm) : [...value, perm]);
+    if (locked.has(perm)) return;
+    onChange(withRequiredPermissions(value.includes(perm) ? value.filter((p) => p !== perm) : [...value, perm]));
   }
 
   function toggleGroup(keys: Permission[], allSelected: boolean) {
-    onChange(allSelected ? value.filter((p) => !keys.includes(p)) : [...value, ...keys.filter((k) => !value.includes(k))]);
+    onChange(
+      withRequiredPermissions(
+        allSelected ? value.filter((p) => !keys.includes(p)) : [...value, ...keys.filter((k) => !value.includes(k))],
+      ),
+    );
   }
 
   return (
@@ -97,8 +120,9 @@ export function PermissionPicker({
                     key={perm.key}
                     id={`${idPrefix}-${perm.key}`}
                     label={labelOf(perm.key)}
-                    checked={value.includes(perm.key)}
-                    disabled={disabled}
+                    description={locked.has(perm.key) ? t('admins.inviteDialog.requiredHint') : undefined}
+                    checked={value.includes(perm.key) || locked.has(perm.key)}
+                    disabled={disabled || locked.has(perm.key)}
                     onChange={() => toggle(perm.key)}
                   />
                 ))}

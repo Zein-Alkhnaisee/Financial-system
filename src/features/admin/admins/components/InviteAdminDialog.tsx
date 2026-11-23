@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent, type ReactNode } from 'react';
+import { useState, type ChangeEvent } from 'react';
 import { ShieldCheck, UserPlus, UserRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Button, PhoneInput, TextField } from '@/ui';
@@ -9,6 +9,7 @@ import { AdminsApiError } from '../services/adminsApi.ts';
 import type { AdminInvitation, AdminMember, InviteAdminInput } from '../types/admins.types.ts';
 import { DialogShell } from './DialogShell.tsx';
 import { PermissionPicker } from './PermissionPicker.tsx';
+import { SectionTitle } from './SectionTitle.tsx';
 
 interface InviteAdminDialogProps {
   open: boolean;
@@ -27,26 +28,6 @@ type FieldErrors = { name?: string; email?: string; phone?: string; permissions?
 /** ‎+963 944 552 100 */
 function formatPhone(code: string, digits: string): string {
   return `${code} ${digits.replace(/(\d{3})(?=\d)/g, '$1 ')}`;
-}
-
-function SectionTitle({ icon, title, hint, aside }: { icon: ReactNode; title: string; hint: string; aside?: ReactNode }) {
-  return (
-    <div className="mb-4 flex items-start gap-2.5">
-      <span
-        className="mt-0.5 inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary-text"
-        aria-hidden="true"
-      >
-        {icon}
-      </span>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex items-baseline justify-between gap-2">
-          <h3 className="m-0 text-sm/6 font-semibold text-heading">{title}</h3>
-          {aside}
-        </div>
-        <p className="m-0 text-xs/5 text-text-muted">{hint}</p>
-      </div>
-    </div>
-  );
 }
 
 export function InviteAdminDialog({

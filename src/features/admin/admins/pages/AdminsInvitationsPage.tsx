@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Alert, Button, ConfirmDialog, DataTable, DropdownMenu, EmptyState, Pagination, StatusBadge, Tabs, Toast } from '@/ui';
+import { Alert, Button, ConfirmDialog, DropdownMenu, ResponsiveDataTable, EmptyState, Pagination, StatusBadge, Tabs, Toast } from '@/ui';
 import { AsyncState } from '@/components';
 import { env } from '@/configs/env';
 import { PATHS } from '@/configs/paths';
@@ -10,6 +10,8 @@ import { PERM } from '@/configs/permissions';
 import { useCan } from '@/hooks/useCan';
 import { usePagination } from '@/hooks/usePagination';
 import { hoursLabel } from '@/utils';
+import { AdminStatusDialog, ResetTwoFactorDialog } from '../components/AdminConfirmDialogs.tsx';
+import { AdminDetailsDialog } from '../components/AdminDetailsDialog.tsx';
 import { EditPermissionsDialog } from '../components/EditPermissionsDialog.tsx';
 import { InviteAdminDialog } from '../components/InviteAdminDialog.tsx';
 import { InviteSentDialog } from '../components/InviteSentDialog.tsx';
@@ -34,6 +36,8 @@ export function AdminsInvitationsPage() {
   const [sentInvite, setSentInvite] = useState<InviteAdminResult | null>(null);
   const [editingAdmin, setEditingAdmin] = useState<AdminMember | null>(null);
   const [statusTarget, setStatusTarget] = useState<AdminMember | null>(null);
+  const [detailsTarget, setDetailsTarget] = useState<AdminMember | null>(null);
+  const [twoFactorTarget, setTwoFactorTarget] = useState<AdminMember | null>(null);
   const [cancelTarget, setCancelTarget] = useState<AdminInvitation | null>(null);
   const [toast, setToast] = useState<ToastNotice | null>(null);
 
@@ -52,6 +56,7 @@ export function AdminsInvitationsPage() {
     statusMutation,
     resendMutation,
     cancelMutation,
+    twoFactorMutation,
   } = useAdminsInvitations({
     enabled: canManage && preview !== 'loading',
     scenario,
@@ -64,6 +69,7 @@ export function AdminsInvitationsPage() {
     onPermissionsUpdated: () => setEditingAdmin(null),
     onStatusChanged: () => setStatusTarget(null),
     onInvitationCanceled: () => setCancelTarget(null),
+    onTwoFactorReset: () => setTwoFactorTarget(null),
   });
 
   const adminsPager = usePagination(admins, { initialPerPage: 5 });
@@ -144,12 +150,23 @@ export function AdminsInvitationsPage() {
             label={t('admins.actions.adminMenuAria', { name: row.name })}
             items={[
               {
+                key: 'details',
+                label: t('admins.actions.viewDetails'),
+                onSelect: () => setDetailsTarget(row),
+              },
+              {
                 key: 'edit-permissions',
                 label: t('admins.actions.editPermissions'),
                 onSelect: () => {
                   permissionsMutation.reset();
                   setEditingAdmin(row);
                 },
+              },
+              {
+                key: 'reset-2fa',
+                label: t('admins.actions.resetTwoFactor'),
+                disabled: !row.twoFactorEnabled,
+                onSelect: () => setTwoFactorTarget(row),
               },
               {
                 key: 'toggle-status',
@@ -233,10 +250,11 @@ export function AdminsInvitationsPage() {
 
   return (
     <div className="flex flex-1 flex-col gap-5">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
         <p className="m-0 max-w-2xl text-sm/6 text-text-muted">{t('admins.notice')}</p>
         <Button
           variant="accent"
+          className="justify-center max-sm:w-full"
           onClick={() => {
             inviteMutation.reset();
             setInviteOpen(true);
@@ -248,7 +266,7 @@ export function AdminsInvitationsPage() {
       </div>
 
       <section className="flex flex-1 flex-col rounded-[var(--radius-md)] border border-border bg-surface shadow-[var(--shadow-card)]">
-        <div className="px-4 pt-3">
+        <div className="px-2 pt-2 sm:px-4 sm:pt-3">
           <Tabs
             id="admins-invitations-tabs"
             label={t('admins.title')}
@@ -261,10 +279,10 @@ export function AdminsInvitationsPage() {
           />
         </div>
 
-        <div className="flex-1 p-5">
+        <div className="flex-1 p-3 sm:p-5">
           <AsyncState isLoading={isLoading} isError={query.isError} isEmpty={false} empty={undefined} onRetry={() => query.refetch()}>
             {activeTab === 'admins' ? (
-              <DataTable columns={adminColumns} rows={adminsPager.pageItems} emptyText={t('admins.empty.admins')} />
+              <ResponsiveDataTable columns={adminColumns} rows={adminsPager.pageItems} emptyText={t('admins.empty.admins')} />
             ) : invitations.length === 0 ? (
               <EmptyState
                 title={t('admins.empty.invitationsTitle')}
@@ -282,7 +300,7 @@ export function AdminsInvitationsPage() {
                 }
               />
             ) : (
-              <DataTable columns={invitationColumns} rows={invitationsPager.pageItems} />
+              <ResponsiveDataTable columns={invitationColumns} rows={invitationsPager.pageItems} />
             )}
           </AsyncState>
         </div>
@@ -334,33 +352,31 @@ export function AdminsInvitationsPage() {
         />
       )}
 
-      <ConfirmDialog
-        open={statusTarget !== null}
-        id="toggle-admin-status"
-        tone={statusTarget?.status === 'suspended' ? 'primary' : 'danger'}
-        title={
-          statusTarget?.status === 'suspended'
-            ? t('admins.statusDialog.reactivateTitle', { name: statusTarget.name })
-            : t('admins.statusDialog.suspendTitle', { name: statusTarget?.name ?? '' })
-        }
-        confirmLabel={
-          statusTarget?.status === 'suspended'
-            ? t('admins.statusDialog.reactivateConfirm')
-            : t('admins.statusDialog.suspendConfirm')
-        }
-        cancelLabel={t('common.cancel')}
+      <AdminStatusDialog
+        admin={statusTarget}
         loading={statusMutation.isPending}
         onCancel={() => setStatusTarget(null)}
-        onConfirm={() => {
-          if (!statusTarget) return;
-          const nextStatus = statusTarget.status === 'suspended' ? 'active' : 'suspended';
-          statusMutation.mutate({ admin: statusTarget, nextStatus });
+        onConfirm={(admin) =>
+          statusMutation.mutate({ admin, nextStatus: admin.status === 'suspended' ? 'active' : 'suspended' })
+        }
+      />
+
+      <ResetTwoFactorDialog
+        admin={twoFactorTarget}
+        loading={twoFactorMutation.isPending}
+        onCancel={() => setTwoFactorTarget(null)}
+        onConfirm={(admin) => twoFactorMutation.mutate(admin)}
+      />
+
+      <AdminDetailsDialog
+        admin={detailsTarget}
+        onClose={() => setDetailsTarget(null)}
+        onEditPermissions={(admin) => {
+          setDetailsTarget(null);
+          permissionsMutation.reset();
+          setEditingAdmin(admin);
         }}
-      >
-        {statusTarget?.status === 'suspended'
-          ? t('admins.statusDialog.reactivateBody')
-          : t('admins.statusDialog.suspendBody')}
-      </ConfirmDialog>
+      />
 
       <ConfirmDialog
         open={cancelTarget !== null}

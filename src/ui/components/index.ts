@@ -4,6 +4,7 @@ export * from './Button/Button.tsx';
 export * from './Checkbox/Checkbox.tsx';
 export * from './ConfirmDialog/ConfirmDialog.tsx';
 export * from './DataTable/DataTable.tsx';
+export * from './DataTable/ResponsiveDataTable.tsx';
 export * from './DatePicker/DatePicker.tsx';
 export * from './DropdownMenu/DropdownMenu.tsx';
 export * from './EmptyState/EmptyState.tsx';

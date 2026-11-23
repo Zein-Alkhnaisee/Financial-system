@@ -72,17 +72,17 @@ export function Pagination({
   return (
     <nav
       className={cx(
-        'flex flex-wrap items-center justify-between gap-3',
+        'flex items-center justify-between gap-2 sm:flex-wrap sm:gap-3',
         embedded
-          ? 'border-t border-border px-5 py-3'
+          ? 'border-t border-border px-3 py-3 sm:px-5'
           : 'rounded-md border border-border bg-surface px-4 py-2.5 shadow-card',
         className,
       )}
       aria-label={t('pagination.ariaLabel')}
     >
-      <div className="flex flex-wrap items-center gap-3">
-        <span className="text-[13px] text-text-muted">
-          {t('pagination.showing')}{' '}
+      <div className="flex min-w-0 items-center gap-2 sm:flex-wrap sm:gap-3">
+        <span className="whitespace-nowrap text-[13px] text-text-muted">
+          <span className="max-sm:hidden">{t('pagination.showing')} </span>
           <bdi dir="ltr" className="font-semibold text-heading tabular-nums">
             {from}–{to}
           </bdi>{' '}
@@ -96,7 +96,7 @@ export function Pagination({
           <>
             <span className="h-4.5 w-px shrink-0 bg-border" aria-hidden="true" />
             <label className="inline-flex items-center gap-2 text-[13px] text-text-muted">
-              <span>{t('pagination.perPage')}</span>
+              <span className="max-sm:hidden">{t('pagination.perPage')}</span>
               <span className="relative inline-flex items-center">
                 <select
                   className="h-8 min-w-15 cursor-pointer appearance-none rounded-sm border border-border bg-surface-2 ps-2.5 pe-6.5 text-[13px] font-semibold text-heading tabular-nums transition-colors hover:border-primary-text hover:bg-surface"
@@ -117,7 +117,7 @@ export function Pagination({
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex shrink-0 items-center gap-1.5 sm:flex-wrap sm:gap-2">
         <button
           type="button"
           className={cx(BTN_BASE, BTN_NAV)}
@@ -125,10 +125,16 @@ export function Pagination({
           onClick={() => go(safePage - 1)}
         >
           {isRtl ? <ChevronRight size={15} strokeWidth={2} aria-hidden="true" /> : <ChevronLeft size={15} strokeWidth={2} aria-hidden="true" />}
-          <span>{t('pagination.previous')}</span>
+          <span className="max-sm:sr-only">{t('pagination.previous')}</span>
         </button>
 
-        <div className="inline-flex items-center gap-1">
+        <span className="inline-flex h-8.5 min-w-14 items-center justify-center rounded-sm bg-surface-2 px-2.5 text-[13px] font-semibold text-heading tabular-nums sm:hidden" aria-live="polite">
+          <bdi dir="ltr">
+            {safePage} <span className="font-normal text-text-muted">/ {safeLast}</span>
+          </bdi>
+        </span>
+
+        <div className="hidden items-center gap-1 sm:inline-flex">
           {pageList(safePage, safeLast).map((p, i) =>
             p === '…' ? (
               <span key={`g-${i}`} className="select-none px-1 text-text-muted" aria-hidden="true">
@@ -155,7 +161,7 @@ export function Pagination({
           disabled={safePage >= safeLast}
           onClick={() => go(safePage + 1)}
         >
-          <span>{t('pagination.next')}</span>
+          <span className="max-sm:sr-only">{t('pagination.next')}</span>
           {isRtl ? <ChevronLeft size={15} strokeWidth={2} aria-hidden="true" /> : <ChevronRight size={15} strokeWidth={2} aria-hidden="true" />}
         </button>
       </div>

@@ -7,6 +7,19 @@ export function DropdownMenu(props) {
   var st = React.useState(!!props.defaultOpen);
   var open = st[0], setOpen = st[1];
   var ref = React.useRef(null);
+  var menuRef = React.useRef(null);
+  var up = React.useState(false);
+  var openUp = up[0], setOpenUp = up[1];
+  // يفتح للأعلى إذا لم تكفِ المساحة أسفل الزر (مثل آخر صفوف الجدول)
+  React.useLayoutEffect(function () {
+    if (!open) { setOpenUp(false); return; }
+    var trigger = ref.current, menu = menuRef.current;
+    if (!trigger || !menu) return;
+    var t = trigger.getBoundingClientRect();
+    var needed = menu.offsetHeight + 12;
+    var below = window.innerHeight - t.bottom;
+    setOpenUp(below < needed && t.top > below);
+  }, [open]);
   React.useEffect(function () {
     if (!open) return undefined;
     function onDoc(e) { if (ref.current && !ref.current.contains(e.target)) setOpen(false); }
@@ -21,7 +34,7 @@ export function DropdownMenu(props) {
       type: 'button', className: props.triggerClassName || TRIGGER, 'aria-haspopup': 'menu', 'aria-expanded': open ? 'true' : 'false',
       'aria-label': props.label || 'إجراءات', onClick: function () { setOpen(!open); }
     }, props.trigger || '⋯'),
-    open ? h('div', { className: 'absolute end-0 top-full z-(--z-dropdown) mt-1 flex min-w-45 flex-col rounded-sm border border-border bg-surface p-1 shadow-overlay', role: 'menu' },
+    open ? h('div', { ref: menuRef, className: cx('absolute end-0 z-(--z-dropdown) flex min-w-45 flex-col rounded-sm border border-border bg-surface p-1 shadow-overlay', openUp ? 'bottom-full mb-1' : 'top-full mt-1'), role: 'menu' },
       props.header ? h('div', { className: 'mb-1 flex flex-col gap-0.5 border-b border-border px-3 py-2' }, props.header) : null,
       items.map(function (it) {
         return h(React.Fragment, { key: it.key },

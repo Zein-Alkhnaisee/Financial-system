@@ -6,6 +6,7 @@ import {
   getAdminsAndInvitations,
   inviteAdmin,
   resendInvitation,
+  resetAdminTwoFactor,
   toggleAdminStatus,
   updateAdminPermissions,
 } from '../services/adminsApi.ts';
@@ -31,6 +32,7 @@ interface UseAdminsInvitationsOptions {
   onPermissionsUpdated: () => void;
   onStatusChanged: () => void;
   onInvitationCanceled: () => void;
+  onTwoFactorReset: () => void;
 }
 
 export function useAdminsInvitations({
@@ -41,6 +43,7 @@ export function useAdminsInvitations({
   onPermissionsUpdated,
   onStatusChanged,
   onInvitationCanceled,
+  onTwoFactorReset,
 }: UseAdminsInvitationsOptions) {
   const queryClient = useQueryClient();
   const queryKey = useMemo(() => ['admin', 'admins-invitations', scenario ?? 'default'] as const, [scenario]);
@@ -125,6 +128,22 @@ export function useAdminsInvitations({
     },
   });
 
+  const twoFactorMutation = useMutation({
+    mutationFn: (admin: AdminMember) => resetAdminTwoFactor(admin.id),
+    onSuccess: (updated) => {
+      queryClient.setQueryData<AdminsInvitationsData>(queryKey, (prev) =>
+        prev ? { ...prev, admins: prev.admins.map((a) => (a.id === updated.id ? updated : a)) } : prev,
+      );
+      onTwoFactorReset();
+      onNotify({ tone: 'success', message: `تمت إعادة تعيين التحقق الثنائي لحساب ${updated.name}.` });
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'admins-invitations'] });
+    },
+    onError: (err: Error) => {
+      onTwoFactorReset();
+      onNotify({ tone: 'danger', message: err.message || 'تعذّر إعادة تعيين التحقق الثنائي.' });
+    },
+  });
+
   return {
     query,
     admins: query.data?.admins ?? [],
@@ -134,5 +153,6 @@ export function useAdminsInvitations({
     statusMutation,
     resendMutation,
     cancelMutation,
+    twoFactorMutation,
   };
 }

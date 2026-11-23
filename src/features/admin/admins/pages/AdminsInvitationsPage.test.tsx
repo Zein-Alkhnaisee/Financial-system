@@ -124,6 +124,35 @@ describe('AdminsInvitationsPage', () => {
     expect(within(dialog).getByLabelText('البريد الإلكتروني')).toHaveAttribute('aria-invalid', 'true');
   });
 
+  it('قائمة الأدمن: عرض التفاصيل، وقفل «عرض المساهمين» عند اختيار ما يعتمد عليه، وإعادة تعيين التحقق الثنائي', async () => {
+    renderPage('super-a@reemlink.test');
+    await screen.findByText('rana@example.com');
+
+    fireEvent.click(screen.getByRole('button', { name: 'إجراءات رنا الحسن' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'عرض التفاصيل' }));
+    const details = screen.getByRole('dialog', { name: 'رنا الحسن' });
+    expect(within(details).getByText('مفعّل')).toBeInTheDocument();
+    fireEvent.click(within(details).getByRole('button', { name: 'تعديل الصلاحيات' }));
+
+    const edit = screen.getByRole('dialog', { name: 'تعديل صلاحيات رنا الحسن' });
+    const view = within(edit).getByLabelText(/عرض المساهمين/);
+    expect(view).toBeChecked();
+    expect(view).toBeDisabled();
+    expect(within(edit).getByText('مطلوبة لباقي صلاحيات المساهمين والإيداع.')).toBeInTheDocument();
+    expect(within(edit).getByText('يُطبَّق التغيير فورًا')).toBeInTheDocument();
+    fireEvent.click(within(edit).getByRole('button', { name: 'إلغاء' }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'إجراءات رامي عيسى' }));
+    expect(screen.getByRole('menuitem', { name: 'إعادة تعيين التحقق الثنائي' })).toBeDisabled();
+    fireEvent.keyDown(document, { key: 'Escape' });
+
+    fireEvent.click(screen.getByRole('button', { name: 'إجراءات رنا الحسن' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'إعادة تعيين التحقق الثنائي' }));
+    const reset = screen.getByRole('alertdialog', { name: 'إعادة تعيين التحقق الثنائي' });
+    fireEvent.click(within(reset).getByRole('button', { name: 'إعادة التعيين' }));
+    expect(await screen.findByText('تمت إعادة تعيين التحقق الثنائي لحساب رنا الحسن.')).toBeInTheDocument();
+  });
+
   it('تبويب الدعوات: إلغاء الدعوة الوحيدة يعرض الحالة الفارغة', async () => {
     renderPage('super-a@reemlink.test');
     await screen.findByText('super-a@reemlink.test');

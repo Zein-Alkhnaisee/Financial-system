@@ -9,7 +9,11 @@ interface DialogShellProps {
   description?: ReactNode;
   /** أيقونة رأس النافذة داخل دائرة ملوّنة */
   icon?: ReactNode;
-  tone?: 'primary' | 'success';
+  tone?: 'primary' | 'success' | 'danger';
+  /** لون الرأس: brand بلون الشريط الجانبي، danger أحمر للإجراءات الخطرة */
+  headerTone?: 'brand' | 'danger';
+  /** alertdialog لنوافذ التأكيد الحساسة */
+  role?: 'dialog' | 'alertdialog';
   /** عرض النافذة الأقصى */
   size?: 'md' | 'lg';
   /** يمنع الإغلاق أثناء الإرسال */
@@ -22,9 +26,26 @@ interface DialogShellProps {
 }
 
 /** أيقونة الرأس فوق الخلفية البنفسجية */
+/** أحمر ثابت في الوضعين ليبقى النص الأبيض مقروءًا (--danger فاتح في الوضع الداكن) */
+const HEADER = {
+  brand: {
+    bar: 'bg-sidebar text-on-sidebar',
+    title: 'text-on-sidebar',
+    desc: 'text-on-sidebar-muted',
+    close: 'text-on-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar focus-visible:outline-on-sidebar',
+  },
+  danger: {
+    bar: 'bg-gradient-to-br from-[#B91C1C] to-[#7F1D1D] text-white',
+    title: 'text-white',
+    desc: 'text-white/80',
+    close: 'text-white/80 hover:bg-white/15 hover:text-white focus-visible:outline-white',
+  },
+};
+
 const TONE = {
   primary: 'bg-sidebar-hover text-on-sidebar ring-white/10',
   success: 'bg-white text-success ring-white/40',
+  danger: 'bg-white text-danger ring-white/40',
 };
 
 /** إطار نافذة مشترك: رأس بأيقونة وعنوان ووصف وزر إغلاق، ثم محتوى قابل للتمرير، ثم شريط أزرار ثابت */
@@ -35,6 +56,8 @@ export function DialogShell({
   icon,
   tone = 'primary',
   size = 'md',
+  role = 'dialog',
+  headerTone = 'brand',
   busy = false,
   onClose,
   onSubmit,
@@ -56,14 +79,15 @@ export function DialogShell({
 
   if (!open) return null;
 
+  const hdr = HEADER[headerTone];
   const panelClass = cx(
-    'box-border flex max-h-[calc(100dvh-2rem)] w-full flex-col overflow-hidden rounded-xl bg-surface text-text shadow-overlay',
+    'box-border flex max-h-[calc(100dvh-1rem)] w-full flex-col overflow-hidden rounded-t-2xl bg-surface text-text shadow-overlay sm:max-h-[calc(100dvh-2rem)] sm:rounded-xl',
     size === 'lg' ? 'max-w-215' : 'max-w-115',
   );
 
   const content = (
     <>
-      <header className="relative flex items-start gap-4 overflow-hidden bg-sidebar px-6 pt-6 pb-5 text-on-sidebar">
+      <header className={cx('relative flex shrink-0 items-start gap-3 overflow-hidden px-4 pt-5 pb-4 sm:gap-4 sm:px-6 sm:pt-6 sm:pb-5', hdr.bar)}>
         <span
           aria-hidden="true"
           className="pointer-events-none absolute -end-10 -top-16 size-44 rounded-full bg-white/5 blur-2xl"
@@ -77,11 +101,11 @@ export function DialogShell({
           </span>
         )}
         <div className="relative flex min-w-0 flex-1 flex-col gap-1 pe-8">
-          <h2 id={titleId} className="m-0 text-lg/7 font-semibold text-on-sidebar">
+          <h2 id={titleId} className={cx('m-0 text-lg/7 font-semibold', hdr.title)}>
             {title}
           </h2>
           {description && (
-            <p id={descId} className="m-0 text-[13px]/5.5 text-on-sidebar-muted">
+            <p id={descId} className={cx('m-0 text-[13px]/5.5', hdr.desc)}>
               {description}
             </p>
           )}
@@ -91,18 +115,18 @@ export function DialogShell({
           onClick={onClose}
           disabled={busy}
           aria-label={t('common.close')}
-          className="absolute end-4 top-4 inline-flex size-8 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent text-on-sidebar-muted transition hover:bg-sidebar-hover hover:text-on-sidebar focus-visible:outline-on-sidebar disabled:cursor-not-allowed disabled:opacity-50"
+          className={cx('absolute end-4 top-4 inline-flex size-8 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent transition disabled:cursor-not-allowed disabled:opacity-50', hdr.close)}
         >
           <X size={18} strokeWidth={2} aria-hidden="true" />
         </button>
       </header>
-      <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">{children}</div>
-      <footer className="flex flex-wrap items-center gap-2 border-t border-border bg-surface-2/50 px-6 py-4">{footer}</footer>
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5">{children}</div>
+      <footer className="flex shrink-0 flex-wrap items-center gap-2 border-t border-border bg-surface-2/50 px-4 py-3 max-sm:[&>*]:flex-1 max-sm:[&>*]:justify-center sm:px-6 sm:py-4">{footer}</footer>
     </>
   );
 
   const a11y = {
-    role: 'dialog' as const,
+    role,
     'aria-modal': true,
     'aria-labelledby': titleId,
     'aria-describedby': description ? descId : undefined,
@@ -111,7 +135,7 @@ export function DialogShell({
 
   return (
     <div
-      className="fixed inset-0 z-(--z-overlay) flex items-center justify-center bg-scrim p-4"
+      className="fixed inset-0 z-(--z-overlay) flex items-end justify-center bg-scrim p-0 sm:items-center sm:p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget && !busy) onClose();
       }}

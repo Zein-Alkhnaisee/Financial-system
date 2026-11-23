@@ -22,6 +22,14 @@ export const ASSIGNABLE_PERMISSIONS: readonly AssignablePermissionOption[] = [
   { key: PERM.auditView, group: 'finance', label: 'عرض سجل التدقيق', description: 'الاطلاع على سجل العمليات والتعديلات.' },
 ];
 
+/**
+ * صلاحيات تتطلب غيرها: لا معنى لإضافة مساهم أو تسجيل إيداع دون رؤية المساهمين.
+ * المفتاح هو الصلاحية المطلوبة، والقيمة الصلاحيات التي تعتمد عليها.
+ */
+export const PERMISSION_DEPENDENCIES: Partial<Record<Permission, readonly Permission[]>> = {
+  [PERM.shareholdersView]: [PERM.shareholdersCreate, PERM.shareholdersEdit, PERM.shareholdersSuspend, PERM.capitalDeposit],
+};
+
 export const PERMISSION_GROUPS: readonly PermissionGroupKey[] = ['shareholders', 'finance'];
 
 export const PERMISSION_LABELS: Record<string, string> = Object.fromEntries(
@@ -37,6 +45,8 @@ export const INITIAL_MOCK_ADMINS: AdminMember[] = [
     permissions: [],
     lastLoginAt: '2026-11-18 09:41',
     status: 'active',
+    twoFactorEnabled: true,
+    joinedAt: '2025-01-10',
   },
   {
     id: 'adm-2',
@@ -46,6 +56,8 @@ export const INITIAL_MOCK_ADMINS: AdminMember[] = [
     permissions: [PERM.shareholdersView, PERM.shareholdersCreate, PERM.capitalDeposit],
     lastLoginAt: '2026-11-17 16:05',
     status: 'active',
+    twoFactorEnabled: true,
+    joinedAt: '2025-06-02',
   },
   {
     id: 'adm-3',
@@ -55,6 +67,8 @@ export const INITIAL_MOCK_ADMINS: AdminMember[] = [
     permissions: [PERM.shareholdersView, PERM.auditView],
     lastLoginAt: '2026-11-10 09:12',
     status: 'active',
+    twoFactorEnabled: false,
+    joinedAt: '2025-09-14',
   },
   {
     id: 'adm-4',
@@ -64,6 +78,8 @@ export const INITIAL_MOCK_ADMINS: AdminMember[] = [
     permissions: [PERM.shareholdersView],
     lastLoginAt: '2026-08-03 13:30',
     status: 'suspended',
+    twoFactorEnabled: true,
+    joinedAt: '2025-03-21',
   },
 ];
 

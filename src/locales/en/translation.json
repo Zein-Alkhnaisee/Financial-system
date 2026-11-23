@@ -96,7 +96,9 @@
       "suspend": "Suspend Account",
       "reactivate": "Reactivate Account",
       "resendInvite": "Resend Invitation",
-      "cancelInvite": "Cancel Invitation"
+      "cancelInvite": "Cancel Invitation",
+      "viewDetails": "View details",
+      "resetTwoFactor": "Reset two-factor authentication"
     },
     "empty": {
       "admins": "No admins registered yet.",
@@ -126,13 +128,26 @@
       "detailsSection": "Invitee details",
       "detailsSectionHint": "Who we're inviting and how to reach them.",
       "permissionsSection": "Permissions",
-      "permissionsSectionHint": "What they can do after accepting. These can't be changed after sending."
+      "permissionsSectionHint": "What they can do after accepting. These can't be changed after sending.",
+      "requiredHint": "Required by the other shareholder and deposit permissions."
     },
     "editDialog": {
       "title": "Edit permissions for {{name}}",
-      "description": "Changes apply immediately to {{email}}.",
+      "description": "Choose what they can do in the admin panel.",
       "submit": "Save Permissions",
-      "permissionsLegend": "Granted Permissions"
+      "permissionsLegend": "Granted Permissions",
+      "noticeTitle": "Changes apply immediately",
+      "noticeBody": "From their next request, without signing out and back in. If they're on a screen they no longer have access to, they'll see a “You don't have permission” message.",
+      "unchanged": "You haven't changed any permission yet.",
+      "accountSection": "Account",
+      "accountSectionHint": "The admin whose permissions you're editing.",
+      "permissionsHint": "Choose what they can do. They don't need to sign out and back in.",
+      "lastLogin": "Last sign-in",
+      "never": "Never signed in",
+      "changes": "Changes",
+      "added": "Will be added",
+      "removed": "Will be removed",
+      "noChanges": "No changes yet."
     },
     "statusDialog": {
       "suspendTitle": "Suspend {{name}}'s account?",
@@ -140,7 +155,19 @@
       "suspendConfirm": "Suspend Account",
       "reactivateConfirm": "Reactivate",
       "suspendBody": "This admin will not be able to sign in until you reactivate their account.",
-      "reactivateBody": "This admin will be able to sign in again with their previous permissions."
+      "reactivateBody": "This admin will be able to sign in again with their previous permissions.",
+      "suspendIntro": "What changes after suspending:",
+      "suspendPoints": [
+        "They can't sign in to the app.",
+        "All their open sessions are closed immediately.",
+        "Their past actions stay in the audit log under their name.",
+        "You can reactivate them at any time with the same permissions."
+      ],
+      "reactivateIntro": "They can sign in again with the same password and the permissions they had:",
+      "reactivateHint": "To change permissions before they sign in, use “Edit permissions” after reactivating.",
+      "suspendDescription": "Reversible: you can reactivate the account at any time.",
+      "reactivateDescription": "The account goes back to how it was before the suspension.",
+      "permissionsTitle": "Permissions they'll get back"
     },
     "cancelDialog": {
       "title": "Cancel invitation for {{name}}?",
@@ -200,7 +227,32 @@
       "shareholders": "Shareholders",
       "finance": "Finance & Reports"
     },
-    "superAdminHint": "Has every permission and cannot be suspended or edited. To transfer the role, contact platform support."
+    "superAdminHint": "Has every permission and cannot be suspended or edited. To transfer the role, contact platform support.",
+    "twoFactorDialog": {
+      "title": "Reset two-factor authentication",
+      "description": "For {{name}}'s account. Usually used when the admin lost or changed their phone.",
+      "intro": "What happens after the reset",
+      "points": [
+        "The authenticator app linked to their phone is unlinked.",
+        "All their open sessions are closed immediately.",
+        "They'll be asked to set up two-factor authentication again on their next sign-in."
+      ],
+      "warningTitle": "Verify their identity first",
+      "warning": "Contact them through a trusted channel before continuing: after the reset, anyone who signs in with their password can link their own phone.",
+      "confirm": "Reset"
+    },
+    "detailsDialog": {
+      "status": "Status",
+      "lastLogin": "Last sign-in",
+      "joinedAt": "Member since",
+      "twoFactor": "Two-factor authentication",
+      "twoFactorOn": "Enabled",
+      "twoFactorOff": "Not enabled",
+      "permissions": "Permissions",
+      "never": "Never signed in",
+      "editPermissions": "Edit Permissions",
+      "close": "Close"
+    }
   },
   "phone": {
     "country": "Country"

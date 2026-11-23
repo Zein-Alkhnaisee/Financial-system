@@ -1,7 +1,8 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Menu, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Button, ConfirmDialog, Header, LanguageToggle, Sidebar, ThemeToggle, useTheme } from '@/ui';
+import { ConfirmDialog, Header, LanguageToggle, Sidebar, ThemeToggle, useTheme } from '@/ui';
 import { OfflineBanner } from '@/components';
 import { HeaderActionsContext } from './HeaderActionsContext.tsx';
 import { UserMenu } from './UserMenu.tsx';
@@ -20,6 +21,22 @@ export function DashboardLayout({ nav, brand, subtitle, user, onLogout = undefin
   const [open, setOpen] = useState(false);
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [pageActions, setPageActions] = useState<ReactNode>(null);
+
+  // يغلق الدرج بزر Escape، ويوقف تمرير الصفحة خلفه أثناء فتحه (اختيار عنصر من القائمة يغلقه أيضًا)
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    const root = document.getElementById('root');
+    const prev = root?.style.overflowY ?? '';
+    if (root) root.style.overflowY = 'hidden';
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      if (root) root.style.overflowY = prev;
+    };
+  }, [open]);
 
   const active = nav.find((i) => pathname.startsWith(i.path));
   const items = nav.filter((i) => !i.hidden).map(({ key, label, path }) => ({ key, label, href: `#${path}` }));
@@ -65,24 +82,54 @@ export function DashboardLayout({ nav, brand, subtitle, user, onLogout = undefin
   return (
     <div className="flex min-h-full bg-bg">
       <div className="hidden lg:sticky lg:top-0 lg:block lg:h-screen">{sidebar}</div>
-      {open && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div className="h-full w-60 overflow-y-auto">{sidebar}</div>
-          <button type="button" aria-label={t('common.closeMenu')} className="flex-1 border-0 bg-black/50" onClick={() => setOpen(false)} />
+      <div
+        className={`fixed inset-0 z-50 lg:hidden ${open ? 'visible' : 'invisible'} transition-[visibility] duration-300`}
+        aria-hidden={!open}
+      >
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-label={t('common.closeMenu')}
+          className={`absolute inset-0 border-0 bg-scrim transition-opacity duration-300 ${open ? 'opacity-100' : 'opacity-0'}`}
+          onClick={() => setOpen(false)}
+        />
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={t('common.menu')}
+          className={`absolute inset-y-0 start-0 flex w-64 max-w-[85vw] overflow-y-auto shadow-overlay transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] [&>nav]:w-full ${
+            open ? 'translate-x-0' : 'ltr:-translate-x-full rtl:translate-x-full'
+          }`}
+        >
+          {sidebar}
+          <button
+            type="button"
+            aria-label={t('common.closeMenu')}
+            onClick={() => setOpen(false)}
+            className="absolute end-3 top-5 inline-flex size-8 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent text-on-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar"
+          >
+            <X size={18} strokeWidth={2} aria-hidden="true" />
+          </button>
         </div>
-      )}
+      </div>
       <div className="flex min-w-0 flex-1 flex-col">
         <OfflineBanner />
         <Header
           title={active?.title ?? resolvedBrand}
           breadcrumb={active?.breadcrumb}
           crumbSeparator={active?.crumbSeparator}
-          actions={
-            <div className="flex items-center gap-2">
-              {pageActions}
-              <span className="lg:hidden"><Button variant="secondary" size="sm" onClick={() => setOpen(true)}>{t('common.menu')}</Button></span>
-            </div>
+          leading={
+            <button
+              type="button"
+              aria-label={t('common.menu')}
+              aria-expanded={open}
+              onClick={() => setOpen(true)}
+              className="inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-md border border-border bg-surface-2 text-heading transition-colors hover:border-primary-text hover:text-primary-text lg:hidden"
+            >
+              <Menu size={20} strokeWidth={2} aria-hidden="true" />
+            </button>
           }
+          actions={pageActions ? <div className="flex items-center gap-2">{pageActions}</div> : null}
           userName={user?.name}
           userRole={user?.roleLabel}
           userMenu={
@@ -100,7 +147,7 @@ export function DashboardLayout({ nav, brand, subtitle, user, onLogout = undefin
           showThemeToggle={false}
           showLanguageToggle={false}
         />
-        <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col p-6">
+        <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col p-4 sm:p-6">
           <HeaderActionsContext.Provider value={setPageActions}>
             <Outlet context={{ requestLogout: () => setConfirmLogout(true) } satisfies DashboardOutletContext} />
           </HeaderActionsContext.Provider>

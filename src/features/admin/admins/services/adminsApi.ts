@@ -126,3 +126,15 @@ export async function cancelInvitation(invitationId: string): Promise<void> {
   await wait(250);
   mockInvitations = mockInvitations.filter((i) => i.id !== invitationId);
 }
+
+/** يلغي ربط تطبيق المصادقة؛ يُطلب من الأدمن إعداده من جديد عند دخوله التالي */
+export async function resetAdminTwoFactor(adminId: string): Promise<AdminMember> {
+  if (!env.useMocks) throw new Error('admins-api-not-connected');
+  await wait(250);
+  const target = mockAdmins.find((a) => a.id === adminId);
+  if (!target) throw new Error('تعذّر العثور على حساب الأدمن.');
+  if (target.isSuperAdmin) throw new Error('لا يمكن إعادة تعيين التحقق الثنائي للسوبر أدمن من هنا.');
+  const updated: AdminMember = { ...target, twoFactorEnabled: false };
+  mockAdmins = mockAdmins.map((a) => (a.id === adminId ? updated : a));
+  return { ...updated, permissions: [...updated.permissions] };
+}
