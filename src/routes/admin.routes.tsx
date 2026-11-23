@@ -25,7 +25,7 @@ export const adminRoutes = [
           { path: 'shareholders/new', element: <ComingSoon title="إضافة مساهم" task="مرحلة إضافة مساهم" /> },
           { path: 'statements', element: <ComingSoon title="كشف حساب" task="مرحلة كشف الحساب" /> },
           { path: 'profits', element: <ComingSoon title="توزيع الأرباح" task="مرحلة لاحقة" /> },
-          { path: 'security', element: <ComingSoon title="الأمن والدعوات" task="مرحلة إدارة الأدمن والدعوات" /> },
+          { path: 'security', lazy: async () => ({ Component: (await import('@/features/admin/admins/AdminsInvitationsPage.tsx')).AdminsInvitationsPage }) },
           { path: 'audit-logs', element: <ComingSoon title="سجل التدقيق" task="F14" /> },
           { path: 'profile', element: <ComingSoon title="الملف الشخصي" task="مرحلة الملف الشخصي" /> },
         ],

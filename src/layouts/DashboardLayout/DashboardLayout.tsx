@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Button, ConfirmDialog, Header, Sidebar, useTheme } from '@/design-system';
 import { OfflineBanner } from '@/components';
+import { HeaderActionsContext } from './HeaderActionsContext.tsx';
 import { UserMenu } from './UserMenu.tsx';
 
 /**
@@ -18,6 +19,7 @@ export function DashboardLayout({ nav, brand = 'ريملينك', subtitle, user,
   const { theme, setTheme } = useTheme();
   const [open, setOpen] = useState(false);
   const [confirmLogout, setConfirmLogout] = useState(false);
+  const [pageActions, setPageActions] = useState<ReactNode>(null);
 
   const active = nav.find((i) => pathname.startsWith(i.path));
   const items = nav.map(({ key, label, path }) => ({ key, label, href: `#${path}` }));
@@ -62,7 +64,12 @@ export function DashboardLayout({ nav, brand = 'ريملينك', subtitle, user,
           title={active?.title ?? brand}
           breadcrumb={active?.breadcrumb}
           crumbSeparator={active?.crumbSeparator}
-          actions={<span className="lg:hidden"><Button variant="secondary" size="sm" onClick={() => setOpen(true)}>القائمة</Button></span>}
+          actions={
+            <div className="flex items-center gap-2">
+              {pageActions}
+              <span className="lg:hidden"><Button variant="secondary" size="sm" onClick={() => setOpen(true)}>القائمة</Button></span>
+            </div>
+          }
           userName={user?.name}
           userRole={user?.roleLabel}
           userMenu={
@@ -80,8 +87,10 @@ export function DashboardLayout({ nav, brand = 'ريملينك', subtitle, user,
           theme={theme}
           onThemeChange={setTheme}
         />
-        <main className="mx-auto w-full max-w-[1200px] flex-1 p-6">
-          <Outlet />
+        <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col p-6">
+          <HeaderActionsContext.Provider value={setPageActions}>
+            <Outlet />
+          </HeaderActionsContext.Provider>
         </main>
       </div>
       <ConfirmDialog

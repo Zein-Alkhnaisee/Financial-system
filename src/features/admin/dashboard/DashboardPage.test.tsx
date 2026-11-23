@@ -41,7 +41,7 @@ describe('DashboardPage', () => {
     ['إضافة مساهم', 'كشف حساب', 'المساهمون', 'دعوة أدمن'].forEach((n) => expect(screen.getByRole('button', { name: new RegExp(n) })).toBeInTheDocument());
     expect(screen.getByText('دعوات بانتظار القبول')).toBeInTheDocument();
     expect(screen.getByText('تنتهي خلال 6 ساعات')).toBeInTheDocument();
-    ['الأمن والدعوات', 'توزيع الأرباح'].forEach((n) => expect(screen.getByRole('link', { name: n })).toBeInTheDocument());
+    ['الأدمن والدعوات', 'توزيع الأرباح'].forEach((n) => expect(screen.getByRole('link', { name: n })).toBeInTheDocument());
   });
 
   it('أدمن عرض فقط: بلا إضافة ودعوة ولا قسم الدعوات ولا عناصر الأمن والتوزيع', async () => {
@@ -51,7 +51,7 @@ describe('DashboardPage', () => {
     expect(screen.queryByRole('button', { name: /إضافة مساهم/ })).toBeNull();
     expect(screen.queryByRole('button', { name: /دعوة أدمن/ })).toBeNull();
     expect(screen.queryByText('دعوات بانتظار القبول')).toBeNull();
-    expect(screen.queryByRole('link', { name: 'الأمن والدعوات' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'الأدمن والدعوات' })).toBeNull();
     expect(screen.queryByRole('link', { name: 'توزيع الأرباح' })).toBeNull();
     expect(screen.getByText('آخر العمليات')).toBeInTheDocument();
   });
