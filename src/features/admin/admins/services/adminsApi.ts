@@ -6,9 +6,20 @@ import type {
   AdminsInvitationsData,
   AdminsScenario,
   InviteAdminInput,
+  InviteAdminResult,
   ToggleAdminStatusInput,
   UpdateAdminPermissionsInput,
 } from '../types/admins.types.ts';
+
+/** خطأ من الـ API مرتبط بحقل محدد في النموذج ليُعرض تحته بدل أعلى النافذة */
+export class AdminsApiError extends Error {
+  constructor(message: string, readonly field?: 'email') {
+    super(message);
+    this.name = 'AdminsApiError';
+  }
+}
+
+export const INVITE_VALID_HOURS = 48;
 
 const wait = (ms = 350) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -43,29 +54,34 @@ export async function getAdminsAndInvitations(scenario?: AdminsScenario): Promis
   };
 }
 
-export async function inviteAdmin(input: InviteAdminInput): Promise<AdminInvitation> {
+export async function inviteAdmin(input: InviteAdminInput): Promise<InviteAdminResult> {
   if (!env.useMocks) throw new Error('admins-api-not-connected');
   await wait(250);
   const normalizedEmail = input.email.trim().toLowerCase();
   const existsInAdmins = mockAdmins.some((a) => a.email.toLowerCase() === normalizedEmail);
   const existsInInvites = mockInvitations.some((i) => i.email.toLowerCase() === normalizedEmail);
   if (existsInAdmins) {
-    throw new Error('هذا البريد مسجّل مسبقًا كأدمن في الشركة.');
+    throw new AdminsApiError('هذا البريد مسجّل مسبقًا كأدمن في الشركة.', 'email');
   }
   if (existsInInvites) {
-    throw new Error('توجد دعوة قائمة بالفعل لهذا البريد الإلكتروني.');
+    throw new AdminsApiError('توجد دعوة قائمة بالفعل لهذا البريد الإلكتروني.', 'email');
   }
   const invitation: AdminInvitation = {
     id: `inv-${Date.now()}`,
     name: input.name.trim(),
     email: normalizedEmail,
+    phone: input.phone,
     permissions: [...input.permissions],
     sentAt: nowTimestamp(),
     status: 'pending',
-    expiresInHours: 24,
+    expiresInHours: INVITE_VALID_HOURS,
   };
   mockInvitations = [invitation, ...mockInvitations];
-  return { ...invitation, permissions: [...invitation.permissions] };
+  const token = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+  return {
+    invitation: { ...invitation, permissions: [...invitation.permissions] },
+    inviteUrl: `https://app.reemlink.com/invite/${token}`,
+  };
 }
 
 export async function updateAdminPermissions({ adminId, permissions }: UpdateAdminPermissionsInput): Promise<AdminMember> {
@@ -99,7 +115,7 @@ export async function resendInvitation(invitationId: string): Promise<AdminInvit
     ...target,
     sentAt: nowTimestamp(),
     status: 'pending',
-    expiresInHours: 24,
+    expiresInHours: INVITE_VALID_HOURS,
   };
   mockInvitations = mockInvitations.map((i) => (i.id === invitationId ? updated : i));
   return { ...updated, permissions: [...updated.permissions] };

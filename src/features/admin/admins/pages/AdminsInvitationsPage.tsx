@@ -12,9 +12,10 @@ import { usePagination } from '@/hooks/usePagination';
 import { hoursLabel } from '@/utils';
 import { EditPermissionsDialog } from '../components/EditPermissionsDialog.tsx';
 import { InviteAdminDialog } from '../components/InviteAdminDialog.tsx';
+import { InviteSentDialog } from '../components/InviteSentDialog.tsx';
 import { PermissionChips } from '../components/PermissionChips.tsx';
 import { useAdminsInvitations, type ToastNotice } from '../hooks/useAdminsInvitations.ts';
-import type { AdminInvitation, AdminMember, AdminsScenario } from '../types/admins.types.ts';
+import type { AdminInvitation, AdminMember, AdminsScenario, InviteAdminResult } from '../types/admins.types.ts';
 
 type ActiveTab = 'admins' | 'invitations';
 
@@ -30,6 +31,7 @@ export function AdminsInvitationsPage() {
 
   const [activeTab, setActiveTab] = useState<ActiveTab>('admins');
   const [inviteOpen, setInviteOpen] = useState(false);
+  const [sentInvite, setSentInvite] = useState<InviteAdminResult | null>(null);
   const [editingAdmin, setEditingAdmin] = useState<AdminMember | null>(null);
   const [statusTarget, setStatusTarget] = useState<AdminMember | null>(null);
   const [cancelTarget, setCancelTarget] = useState<AdminInvitation | null>(null);
@@ -54,9 +56,10 @@ export function AdminsInvitationsPage() {
     enabled: canManage && preview !== 'loading',
     scenario,
     onNotify: setToast,
-    onInvited: () => {
+    onInvited: (result) => {
       setInviteOpen(false);
       setActiveTab('invitations');
+      setSentInvite(result);
     },
     onPermissionsUpdated: () => setEditingAdmin(null),
     onStatusChanged: () => setStatusTarget(null),
@@ -93,7 +96,10 @@ export function AdminsInvitationsPage() {
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-semibold text-heading">{row.name}</span>
             {row.isSuperAdmin && (
-              <span className="inline-flex items-center rounded-full bg-[var(--accent)] px-2 py-0.5 text-[11px] leading-4 font-semibold text-[var(--on-accent)]">
+              <span
+                title={t('admins.superAdminHint')}
+                className="inline-flex cursor-help items-center rounded-full bg-[var(--accent)] px-2 py-0.5 text-[11px] leading-4 font-semibold text-[var(--on-accent)]"
+              >
                 {t('admins.superAdminBadge')}
               </span>
             )}
@@ -228,7 +234,7 @@ export function AdminsInvitationsPage() {
   return (
     <div className="flex flex-1 flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <p className="m-0 max-w-3xl text-sm text-text-muted">{t('admins.notice')}</p>
+        <p className="m-0 max-w-2xl text-sm/6 text-text-muted">{t('admins.notice')}</p>
         <Button
           variant="accent"
           onClick={() => {
@@ -300,7 +306,10 @@ export function AdminsInvitationsPage() {
         <InviteAdminDialog
           open={inviteOpen}
           loading={inviteMutation.isPending}
-          serverError={inviteMutation.error ? inviteMutation.error.message : null}
+          serverError={inviteMutation.error}
+          admins={admins}
+          invitations={invitations}
+          onClearServerError={() => inviteMutation.reset()}
           onCancel={() => {
             inviteMutation.reset();
             setInviteOpen(false);
@@ -308,6 +317,8 @@ export function AdminsInvitationsPage() {
           onSubmit={(values) => inviteMutation.mutate(values)}
         />
       )}
+
+      <InviteSentDialog result={sentInvite} onClose={() => setSentInvite(null)} />
 
       {editingAdmin && (
         <EditPermissionsDialog

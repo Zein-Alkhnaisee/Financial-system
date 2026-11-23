@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { Permission } from '@/configs/permissions';
-import { PERMISSION_LABELS } from '../mocks/admins.mock.ts';
+import { usePermissionLabel } from './usePermissionLabel.ts';
 
 interface PermissionChipsProps {
   permissions: readonly Permission[];
@@ -9,6 +9,7 @@ interface PermissionChipsProps {
 
 export function PermissionChips({ permissions, isSuperAdmin = false }: PermissionChipsProps) {
   const { t } = useTranslation();
+  const labelOf = usePermissionLabel();
 
   if (isSuperAdmin) {
     return <span className="text-sm text-text-muted">{t('admins.allPermissions')}</span>;
@@ -23,7 +24,7 @@ export function PermissionChips({ permissions, isSuperAdmin = false }: Permissio
           key={perm}
           className="inline-flex items-center rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-medium text-primary-text"
         >
-          {t(`admins.permissions.${perm}.label`, { defaultValue: PERMISSION_LABELS[perm] ?? perm })}
+          {labelOf(perm)}
         </span>
       ))}
     </div>

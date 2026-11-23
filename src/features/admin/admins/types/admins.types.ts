@@ -18,6 +18,7 @@ export interface AdminInvitation {
   id: string;
   name: string;
   email: string;
+  phone?: string;
   permissions: Permission[];
   sentAt: string;
   status: AdminInvitationStatus;
@@ -32,7 +33,15 @@ export interface AdminsInvitationsData {
 export interface InviteAdminInput {
   name: string;
   email: string;
+  /** بصيغة دولية كاملة، مثل ‎+963944552100 */
+  phone?: string;
   permissions: Permission[];
+}
+
+export interface InviteAdminResult {
+  invitation: AdminInvitation;
+  /** رابط القبول؛ يُعرض مرة واحدة فقط بعد الإرسال */
+  inviteUrl: string;
 }
 
 export interface UpdateAdminPermissionsInput {

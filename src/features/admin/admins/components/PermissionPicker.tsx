@@ -1,0 +1,118 @@
+import { useTranslation } from 'react-i18next';
+import { Checkbox } from '@/ui';
+import { cx } from '@/ui/lib/cx';
+import type { Permission } from '@/configs/permissions';
+import { ASSIGNABLE_PERMISSIONS, PERMISSION_GROUPS } from '../mocks/admins.mock.ts';
+import { usePermissionLabel } from './usePermissionLabel.ts';
+
+interface PermissionPickerProps {
+  idPrefix: string;
+  value: Permission[];
+  onChange: (next: Permission[]) => void;
+  disabled?: boolean;
+  error?: string;
+  /** columns: المجموعات جنبًا إلى جنب داخل لوحة واحدة. cards: كل مجموعة بطاقة مستقلة وخياراتها في عمودين */
+  layout?: 'columns' | 'cards';
+  /** إظهار عنوان «الصلاحيات» والعدّاد فوق القائمة (يبقى متاحًا لقارئ الشاشة دائمًا) */
+  showHeader?: boolean;
+}
+
+/** اختيار الصلاحيات مجمّعة حسب القسم، لكل مجموعة زر «تحديد الكل»، مع عدّاد المختار */
+export function PermissionPicker({
+  idPrefix,
+  value,
+  onChange,
+  disabled = false,
+  error,
+  layout = 'columns',
+  showHeader = true,
+}: PermissionPickerProps) {
+  const { t } = useTranslation();
+  const labelOf = usePermissionLabel();
+  const cards = layout === 'cards';
+  const legendId = `${idPrefix}-legend`;
+  const errorId = `${idPrefix}-error`;
+
+  function toggle(perm: Permission) {
+    onChange(value.includes(perm) ? value.filter((p) => p !== perm) : [...value, perm]);
+  }
+
+  function toggleGroup(keys: Permission[], allSelected: boolean) {
+    onChange(allSelected ? value.filter((p) => !keys.includes(p)) : [...value, ...keys.filter((k) => !value.includes(k))]);
+  }
+
+  return (
+    <div role="group" aria-labelledby={legendId} aria-describedby={error ? errorId : undefined} className="flex min-w-0 flex-col gap-2">
+      <div className={cx('flex items-baseline justify-between gap-3', !showHeader && 'sr-only')}>
+        <span id={legendId} className="text-sm font-medium text-text">
+          {t('admins.inviteDialog.permissionsLegend')}
+        </span>
+        <span className="text-xs text-text-muted tabular-nums">
+          {t('admins.inviteDialog.selectedCount', { count: value.length, total: ASSIGNABLE_PERMISSIONS.length })}
+        </span>
+      </div>
+
+      <div
+        className={
+          cards
+            ? 'flex flex-col gap-3'
+            : cx('grid gap-x-6 gap-y-4 rounded-md border bg-surface-2 p-4 sm:grid-cols-2', error ? 'border-danger' : 'border-transparent')
+        }
+      >
+        {PERMISSION_GROUPS.map((group) => {
+          const perms = ASSIGNABLE_PERMISSIONS.filter((p) => p.group === group);
+          const keys = perms.map((p) => p.key);
+          const picked = keys.filter((k) => value.includes(k)).length;
+          const allSelected = picked === keys.length;
+          return (
+            <div
+              key={group}
+              className={cx(
+                'flex min-w-0 flex-col gap-1.5',
+                cards && 'rounded-lg border bg-surface-2/60 p-3 transition-colors duration-200',
+                cards && (error ? 'border-danger' : picked > 0 ? 'border-primary/30' : 'border-border'),
+              )}
+            >
+              <div className={cx('flex items-center justify-between gap-2', cards && 'border-b border-border pb-2')}>
+                <span className="inline-flex items-center gap-2 text-[13px] font-semibold text-heading">
+                  {t(`admins.permissionGroups.${group}`)}
+                  {cards && (
+                    <span className="rounded-full bg-surface px-1.5 text-[11px]/4.5 font-medium text-text-muted tabular-nums">
+                      {picked}/{keys.length}
+                    </span>
+                  )}
+                </span>
+                <button
+                  type="button"
+                  disabled={disabled}
+                  onClick={() => toggleGroup(keys, allSelected)}
+                  className="cursor-pointer rounded-sm border-0 bg-transparent px-1 py-0.5 text-xs font-medium text-primary-text hover:underline disabled:cursor-not-allowed disabled:opacity-55"
+                >
+                  {allSelected ? t('admins.inviteDialog.clearAll') : t('admins.inviteDialog.selectAll')}
+                </button>
+              </div>
+              <div className={cards ? 'grid gap-x-3 sm:grid-cols-2' : 'flex flex-col'}>
+                {perms.map((perm) => (
+                  <Checkbox
+                    key={perm.key}
+                    id={`${idPrefix}-${perm.key}`}
+                    label={labelOf(perm.key)}
+                    checked={value.includes(perm.key)}
+                    disabled={disabled}
+                    onChange={() => toggle(perm.key)}
+                  />
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {error && (
+        <span id={errorId} className="text-xs text-danger">
+          {error}
+        </span>
+      )}
+    </div>
+  );
+}

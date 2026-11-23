@@ -5,9 +5,12 @@
 export const PERM = {
   shareholdersView: 'shareholders.view',
   shareholdersCreate: 'shareholders.create',
+  shareholdersEdit: 'shareholders.edit',
+  shareholdersSuspend: 'shareholders.suspend',
   capitalDeposit: 'capital.deposit',
   statementsView: 'statements.view',
   profitsDistribute: 'profits.distribute',
+  requestsProcess: 'requests.process',
   invitesManage: 'invites.manage',
   securityView: 'security.view',
   auditView: 'audit.view',

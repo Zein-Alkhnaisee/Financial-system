@@ -23,7 +23,7 @@ export const SELECT_ARROW =
   'appearance-none pe-8 bg-[linear-gradient(45deg,transparent_50%,var(--text-muted)_50%),linear-gradient(135deg,var(--text-muted)_50%,transparent_50%)] bg-[size:5px_5px] bg-no-repeat bg-[position:left_14px_center,left_19px_center] ltr:bg-[position:right_19px_center,right_14px_center]';
 
 export const OVERLAY = 'fixed inset-0 z-(--z-overlay) flex items-center justify-center bg-scrim p-4';
-export const DIALOG = 'box-border flex w-full flex-col gap-4 rounded-md border border-border bg-surface p-6 text-text shadow-overlay';
+export const DIALOG = 'box-border flex max-h-[calc(100dvh-2rem)] w-full flex-col gap-4 overflow-y-auto rounded-md border border-border bg-surface p-6 text-text shadow-overlay';
 export const DIALOG_TITLE = 'm-0 text-lg/7 font-semibold text-heading';
 export const DIALOG_BODY = 'text-text-muted';
 export const DIALOG_ACTIONS = 'flex flex-wrap gap-2';

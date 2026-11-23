@@ -1,45 +1,28 @@
 import { PERM, type Permission } from '@/configs/permissions';
 import type { AdminInvitation, AdminMember } from '../types/admins.types.ts';
 
+export type PermissionGroupKey = 'shareholders' | 'finance';
+
 export interface AssignablePermissionOption {
   key: Permission;
+  group: PermissionGroupKey;
   label: string;
   description: string;
 }
 
-/** الصلاحيات القابلة للتفويض لأدمن عادي (دون صلاحيات السوبر أدمن الحصرية) */
+/** الصلاحيات القابلة للتفويض لأدمن عادي (دون صلاحيات السوبر أدمن الحصرية)، مرتّبة حسب المجموعة */
 export const ASSIGNABLE_PERMISSIONS: readonly AssignablePermissionOption[] = [
-  {
-    key: PERM.shareholdersView,
-    label: 'عرض المساهمين',
-    description: 'استعراض قائمة المساهمين وملفاتهم.',
-  },
-  {
-    key: PERM.shareholdersCreate,
-    label: 'إضافة مساهم',
-    description: 'إنشاء حسابات مساهمين جدد وتعديل بياناتهم.',
-  },
-  {
-    key: PERM.capitalDeposit,
-    label: 'تسجيل إيداع رأس مال',
-    description: 'تسجيل إيداعات رأس المال في محافظ المساهمين.',
-  },
-  {
-    key: PERM.statementsView,
-    label: 'إصدار كشف حساب',
-    description: 'عرض وإصدار كشوفات الحساب للمساهمين.',
-  },
-  {
-    key: PERM.profitsDistribute,
-    label: 'توزيع الأرباح',
-    description: 'إنشاء ومراجعة دورات توزيع الأرباح.',
-  },
-  {
-    key: PERM.auditView,
-    label: 'عرض سجل التدقيق',
-    description: 'الاطلاع على سجل العمليات والتعديلات.',
-  },
+  { key: PERM.shareholdersView, group: 'shareholders', label: 'عرض المساهمين', description: 'استعراض قائمة المساهمين وملفاتهم.' },
+  { key: PERM.shareholdersCreate, group: 'shareholders', label: 'إضافة مساهم', description: 'إنشاء حسابات مساهمين جدد.' },
+  { key: PERM.shareholdersEdit, group: 'shareholders', label: 'تعديل بيانات مساهم', description: 'تعديل البيانات الشخصية وبيانات التواصل للمساهم.' },
+  { key: PERM.shareholdersSuspend, group: 'shareholders', label: 'إيقاف وتفعيل مساهم', description: 'إيقاف حساب مساهم أو إعادة تفعيله.' },
+  { key: PERM.capitalDeposit, group: 'finance', label: 'تسجيل إيداع رأس مال', description: 'تسجيل إيداعات رأس المال في محافظ المساهمين.' },
+  { key: PERM.profitsDistribute, group: 'finance', label: 'توزيع الأرباح', description: 'إنشاء ومراجعة دورات توزيع الأرباح.' },
+  { key: PERM.requestsProcess, group: 'finance', label: 'معالجة الطلبات', description: 'مراجعة طلبات المساهمين وقبولها أو رفضها.' },
+  { key: PERM.auditView, group: 'finance', label: 'عرض سجل التدقيق', description: 'الاطلاع على سجل العمليات والتعديلات.' },
 ];
+
+export const PERMISSION_GROUPS: readonly PermissionGroupKey[] = ['shareholders', 'finance'];
 
 export const PERMISSION_LABELS: Record<string, string> = Object.fromEntries(
   ASSIGNABLE_PERMISSIONS.map((p) => [p.key, p.label]),
@@ -89,7 +72,7 @@ export const INITIAL_MOCK_INVITATIONS: AdminInvitation[] = [
     id: 'inv-1',
     name: 'عمر حداد',
     email: 'omar@example.com',
-    permissions: [PERM.shareholdersView, PERM.statementsView],
+    permissions: [PERM.shareholdersView],
     sentAt: '2026-11-22 14:20',
     status: 'pending',
     expiresInHours: 6,

@@ -15,6 +15,7 @@ import type {
   AdminsInvitationsData,
   AdminsScenario,
   InviteAdminInput,
+  InviteAdminResult,
 } from '../types/admins.types.ts';
 
 export interface ToastNotice {
@@ -26,7 +27,7 @@ interface UseAdminsInvitationsOptions {
   enabled: boolean;
   scenario?: AdminsScenario;
   onNotify: (notice: ToastNotice) => void;
-  onInvited: () => void;
+  onInvited: (result: InviteAdminResult) => void;
   onPermissionsUpdated: () => void;
   onStatusChanged: () => void;
   onInvitationCanceled: () => void;
@@ -52,12 +53,11 @@ export function useAdminsInvitations({
 
   const inviteMutation = useMutation({
     mutationFn: (input: InviteAdminInput) => inviteAdmin(input),
-    onSuccess: (created) => {
+    onSuccess: (result) => {
       queryClient.setQueryData<AdminsInvitationsData>(queryKey, (prev) =>
-        prev ? { ...prev, invitations: [created, ...prev.invitations] } : prev,
+        prev ? { ...prev, invitations: [result.invitation, ...prev.invitations] } : prev,
       );
-      onInvited();
-      onNotify({ tone: 'success', message: `تم إرسال الدعوة إلى ${created.name} بنجاح.` });
+      onInvited(result);
       void queryClient.invalidateQueries({ queryKey: ['admin', 'admins-invitations'] });
     },
   });

@@ -13,7 +13,8 @@
     "save": "Save",
     "confirm": "Confirm",
     "backToHome": "Back to Home",
-    "hello": "Hello {{name}}"
+    "hello": "Hello {{name}}",
+    "close": "Close"
   },
   "languages": {
     "ar": "العربية",
@@ -71,7 +72,7 @@
   },
   "admins": {
     "title": "Admins & Invitations",
-    "notice": "This page is for the Super Admin only. Each company has one Super Admin with all permissions who cannot be suspended or edited. Contact platform support to transfer the role.",
+    "notice": "Invite new members to the admin team, choose what each one can do, and track sent invitations in one place.",
     "inviteButton": "Invite Admin",
     "superAdminBadge": "Super Admin",
     "allPermissions": "All permissions",
@@ -107,13 +108,25 @@
       "body": "You don't have permission to manage admins and invitations. Contact your company's Super Admin if needed."
     },
     "inviteDialog": {
-      "title": "Invite New Admin",
-      "description": "Send an email invitation and choose the permissions this admin will have after accepting.",
+      "title": "Invite Admin",
+      "description": "They get a link valid for 48 hours, usable once. They create a password from it and sign in from the desktop app.",
       "submit": "Send Invitation",
       "nameLabel": "Full Name",
       "namePlaceholder": "e.g. Sara Al-Mansour",
+      "nameHint": "The invitee can correct it when accepting.",
       "emailLabel": "Email Address",
-      "permissionsLegend": "Permissions"
+      "phoneLabel": "Phone Number (optional)",
+      "phoneHint": "We'll also send the link on WhatsApp.",
+      "permissionsLegend": "Permissions",
+      "selectedCount": "{{count}} of {{total}} selected",
+      "selectAll": "Select all",
+      "clearAll": "Clear all",
+      "emailPendingInvite": "This email has a pending invitation sent on {{date}}. To change its permissions, cancel it from the “Invitations” tab and send a new one.",
+      "emailExistingAdmin": "This email is already registered as an admin in the company.",
+      "detailsSection": "Invitee details",
+      "detailsSectionHint": "Who we're inviting and how to reach them.",
+      "permissionsSection": "Permissions",
+      "permissionsSectionHint": "What they can do after accepting. These can't be changed after sending."
     },
     "editDialog": {
       "title": "Edit permissions for {{name}}",
@@ -159,7 +172,37 @@
       "audit.view": {
         "label": "View Audit Logs",
         "description": "Inspect activity and change audit logs."
+      },
+      "shareholders.edit": {
+        "label": "Edit Shareholder Details",
+        "description": "Edit a shareholder's personal and contact details."
+      },
+      "shareholders.suspend": {
+        "label": "Suspend & Reactivate Shareholder",
+        "description": "Suspend a shareholder account or reactivate it."
+      },
+      "requests.process": {
+        "label": "Process Requests",
+        "description": "Review shareholder requests and approve or reject them."
       }
-    }
+    },
+    "sentDialog": {
+      "title": "Invitation Sent",
+      "bodyEmail": "We sent the invitation to <bdi>{{email}}</bdi>.",
+      "bodyEmailPhone": "We sent the invitation to <bdi>{{email}}</bdi> and on WhatsApp to <bdi>{{phone}}</bdi>.",
+      "linkLabel": "Invitation link",
+      "note": "If the email doesn't arrive, copy the link and send it yourself. Valid for 48 hours, usable once. The link won't be shown again after you close this window.",
+      "copy": "Copy Invitation Link",
+      "copied": "Copied",
+      "done": "Done"
+    },
+    "permissionGroups": {
+      "shareholders": "Shareholders",
+      "finance": "Finance & Reports"
+    },
+    "superAdminHint": "Has every permission and cannot be suspended or edited. To transfer the role, contact platform support."
+  },
+  "phone": {
+    "country": "Country"
   }
 }

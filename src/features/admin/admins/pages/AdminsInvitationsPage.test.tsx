@@ -63,7 +63,7 @@ describe('AdminsInvitationsPage', () => {
     await screen.findByText('super-a@reemlink.test');
 
     fireEvent.click(screen.getByRole('button', { name: 'دعوة أدمن' }));
-    const dialog = screen.getByRole('dialog', { name: 'دعوة أدمن جديد' });
+    const dialog = screen.getByRole('dialog', { name: 'دعوة أدمن' });
 
     fireEvent.click(within(dialog).getByRole('button', { name: 'إرسال الدعوة' }));
     expect(within(dialog).getByText('أدخل الاسم الكامل (حرفان على الأقل).')).toBeInTheDocument();
@@ -73,6 +73,11 @@ describe('AdminsInvitationsPage', () => {
     fireEvent.change(within(dialog).getByLabelText('البريد الإلكتروني'), { target: { value: 'sara@example.com' } });
     fireEvent.click(within(dialog).getByLabelText(/عرض المساهمين/));
     fireEvent.click(within(dialog).getByRole('button', { name: 'إرسال الدعوة' }));
+
+    const sent = await screen.findByRole('dialog', { name: 'أُرسلت الدعوة' });
+    expect((within(sent).getByLabelText('رابط الدعوة') as HTMLInputElement).value).toMatch(/^https:\/\/app\.reemlink\.com\/invite\//);
+    fireEvent.click(within(sent).getByRole('button', { name: 'تم' }));
+    expect(screen.queryByRole('dialog', { name: 'أُرسلت الدعوة' })).toBeNull();
 
     expect(await screen.findByText('سارة المنصور')).toBeInTheDocument();
     expect(screen.getByText('sara@example.com')).toBeInTheDocument();
@@ -102,6 +107,21 @@ describe('AdminsInvitationsPage', () => {
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
     const ranaRow = screen.getByText('رنا الحسن').closest('tr');
     expect(within(ranaRow!).getByText('موقوف')).toBeInTheDocument();
+  });
+
+  it('دعوة أدمن: يرفض بريدًا له دعوة بانتظار القبول ويعرض الخطأ تحت الحقل', async () => {
+    renderPage('super-a@reemlink.test');
+    await screen.findByText('super-a@reemlink.test');
+
+    fireEvent.click(screen.getByRole('button', { name: 'دعوة أدمن' }));
+    const dialog = screen.getByRole('dialog', { name: 'دعوة أدمن' });
+    fireEvent.change(within(dialog).getByLabelText('الاسم الكامل'), { target: { value: 'عمر حداد' } });
+    fireEvent.change(within(dialog).getByLabelText('البريد الإلكتروني'), { target: { value: 'omar@example.com' } });
+    fireEvent.click(within(dialog).getAllByRole('button', { name: 'تحديد الكل' })[0]);
+    fireEvent.click(within(dialog).getByRole('button', { name: 'إرسال الدعوة' }));
+
+    expect(within(dialog).getByText(/لهذا البريد دعوة بانتظار القبول/)).toBeInTheDocument();
+    expect(within(dialog).getByLabelText('البريد الإلكتروني')).toHaveAttribute('aria-invalid', 'true');
   });
 
   it('تبويب الدعوات: إلغاء الدعوة الوحيدة يعرض الحالة الفارغة', async () => {
