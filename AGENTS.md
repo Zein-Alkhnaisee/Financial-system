@@ -82,7 +82,7 @@ Every feature under `src/features/` follows a self-contained folder structure (`
 | `/admin/home` | الرئيسية | Implemented (mock) | `src/features/admin/dashboard/` (`index.ts`, `pages/`, `components/`, `services/`, `types/`, `mocks/`) |
 | `/admin/shareholders` | المساهمون | Starter | `src/features/admin/shareholders/` (`index.ts`, `pages/`) |
 | `/admin/shareholders/new` | إضافة مساهم | `ComingSoon` | `src/routes/admin.routes.tsx` |
-| `/admin/statements` | كشف حساب | `ComingSoon` | `src/routes/admin.routes.tsx` |
+| `/admin/statements` | كشف حساب | Implemented (mock) | `src/features/admin/statements/` (`index.ts`, `pages/`, `components/`, `hooks/`, `services/`, `types/`, `utils/`, `mocks/`) |
 | `/admin/profits`, `/admin/profits/new` | توزيع الأرباح | Implemented (4-step wizard, mock) | `src/features/admin/profits/` (`index.ts`, `pages/`, `components/`, `utils/`, `types/`, `mocks/`) |
 | `/admin/security` | الأدمن والدعوات | Implemented (mock) | `src/features/admin/admins/` (`index.ts`, `pages/`, `components/`, `hooks/`, `services/`, `schemas/`, `types/`, `mocks/`) |
 | `/admin/security/admins/:adminId` | تفاصيل الأدمن | Implemented (mock) | `src/features/admin/admins/pages/AdminDetailsPage.tsx` (`useAdminDetails`, `AdminDetailsSections.tsx`, `mocks/adminDetails.mock.ts`) |
