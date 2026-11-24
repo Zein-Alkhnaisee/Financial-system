@@ -49,7 +49,7 @@ export function Step3PreviewShares({
     formatAmount(amount).text.replace(/\.00$/, '');
 
   return (
-    <section className="flex flex-col gap-5 rounded-[12px] border border-border bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6">
+    <section className="flex flex-col gap-5 rounded-[12px] border border-border bg-surface p-4 shadow-[var(--shadow-card)] sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="m-0 text-base/6 font-semibold text-heading">{t('profits.step3.sectionTitle')}</h2>
         <p className="m-0 text-xs/5 text-text-muted">
@@ -113,7 +113,89 @@ export function Step3PreviewShares({
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-[10px] border border-border">
+      {/* عرض بطاقات متجاوبة في الموبايل (< md) بدون تمرير أفقي */}
+      <div className="flex flex-col divide-y divide-border overflow-hidden rounded-[10px] border border-border md:hidden">
+        {includedRows.map((row) => {
+          const subtext = formatBalancesSubtext(
+            row.shareholder.balances,
+            t('profits.units.goldGram'),
+          );
+
+          return (
+            <div key={row.shareholder.id} className="flex flex-col gap-3 bg-surface p-3.5">
+              {/* السطر العلوي: اسم المساهم وحصته */}
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex min-w-0 flex-col">
+                  <span className="truncate text-sm/5 font-semibold text-heading">
+                    {row.shareholder.name}
+                  </span>
+                  <bdi dir="ltr" className="text-xs/4.5 tabular-nums text-text-muted">
+                    {row.shareholder.accountNumber}
+                  </bdi>
+                </div>
+
+                <div className="flex shrink-0 flex-col items-end text-end">
+                  <span className="rounded-xs border border-success/25 bg-success-soft/60 px-2 py-0.5">
+                    <Amount value={row.shareAmount} currency="USD" tone="profit" />
+                  </span>
+                  {row.extraCent && (
+                    <span className="mt-0.5 text-[11px]/4 text-text-muted">
+                      {t('profits.step3.extraCentHint')}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* السطر الأوسط: رأس المال المعتمد والنسبة */}
+              <div className="grid grid-cols-2 gap-2 rounded-sm border border-border/70 bg-surface-2/60 px-3 py-2 text-xs/4.5">
+                <div className="flex flex-col gap-0.5">
+                  <span className="text-[11px]/4 text-text-muted">
+                    {t('profits.step3.columns.approvedCapital')}
+                  </span>
+                  <Amount value={row.capitalUsd} tone="capital" />
+                  {subtext && <span className="text-[11px]/4 text-text-muted">{subtext}</span>}
+                </div>
+
+                <div className="flex flex-col items-end gap-0.5 text-end">
+                  <span className="text-[11px]/4 text-text-muted">
+                    {t('profits.step3.columns.ratio')}
+                  </span>
+                  <bdi dir="ltr" className="font-semibold tabular-nums text-heading">
+                    {row.ratioPercentText}
+                  </bdi>
+                </div>
+              </div>
+
+              {/* السطر السفلي: البيان وزر التعديل */}
+              <div className="flex items-center justify-between gap-2 text-xs/5">
+                <div className="flex min-w-0 items-center gap-1.5">
+                  <span className="shrink-0 text-text-muted">{t('profits.step3.columns.note')}:</span>
+                  <span
+                    className={`truncate ${
+                      row.customNote ? 'font-medium text-heading' : 'text-text-muted'
+                    }`}
+                  >
+                    {row.customNote ?? t('profits.step3.generalNoteLabel')}
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setEditingRow(row)}
+                  aria-label={t('profits.step3.editNoteAria', { name: row.shareholder.name })}
+                  className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-xs border border-primary/20 bg-primary-soft/70 px-2 py-1 text-xs/4 font-semibold text-primary-text hover:bg-primary-soft"
+                >
+                  <Pencil size={12} aria-hidden="true" />
+                  <span>{t('profits.step3.columns.note')}</span>
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* عرض الجدول الكامل في الشاشات المتوسطة والكبيرة (>= md) */}
+      <div className="hidden overflow-x-auto rounded-[10px] border border-border md:block">
         <table className="w-full border-collapse text-sm">
           <thead>
             <tr className="border-b border-border bg-surface-2 text-xs/5 font-semibold text-text-muted">

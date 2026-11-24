@@ -81,31 +81,31 @@ export function DialogShell({
 
   const hdr = HEADER[headerTone];
   const panelClass = cx(
-    'box-border flex max-h-[calc(100dvh-1rem)] w-full flex-col overflow-hidden rounded-t-2xl bg-surface text-text shadow-overlay sm:max-h-[calc(100dvh-2rem)] sm:rounded-xl',
+    'box-border flex max-h-[calc(100dvh-1.5rem)] w-full flex-col overflow-hidden rounded-xl bg-surface text-text shadow-overlay sm:max-h-[calc(100dvh-2rem)]',
     size === 'lg' ? 'max-w-215' : 'max-w-115',
   );
 
   const content = (
     <>
-      <header className={cx('relative flex shrink-0 items-start gap-3 overflow-hidden px-4 pt-5 pb-4 sm:gap-4 sm:px-6 sm:pt-6 sm:pb-5', hdr.bar)}>
+      <header className={cx('relative flex shrink-0 items-start gap-3 overflow-hidden px-4 py-4 sm:gap-4 sm:px-6 sm:pt-6 sm:pb-5', hdr.bar)}>
         <span
           aria-hidden="true"
           className="pointer-events-none absolute -end-10 -top-16 size-44 rounded-full bg-white/5 blur-2xl"
         />
         {icon && (
           <span
-            className={cx('relative inline-flex size-11 shrink-0 items-center justify-center rounded-xl ring-1 backdrop-blur-sm', TONE[tone])}
+            className={cx('relative inline-flex size-10 shrink-0 items-center justify-center rounded-xl ring-1 backdrop-blur-sm sm:size-11', TONE[tone])}
             aria-hidden="true"
           >
             {icon}
           </span>
         )}
-        <div className="relative flex min-w-0 flex-1 flex-col gap-1 pe-8">
-          <h2 id={titleId} className={cx('m-0 text-lg/7 font-semibold', hdr.title)}>
+        <div className="relative flex min-w-0 flex-1 flex-col gap-0.5 pe-8 sm:gap-1">
+          <h2 id={titleId} className={cx('m-0 text-base/6 font-semibold sm:text-lg/7', hdr.title)}>
             {title}
           </h2>
           {description && (
-            <p id={descId} className={cx('m-0 text-[13px]/5.5', hdr.desc)}>
+            <p id={descId} className={cx('m-0 text-xs/5 sm:text-[13px]/5.5', hdr.desc)}>
               {description}
             </p>
           )}
@@ -115,13 +115,13 @@ export function DialogShell({
           onClick={onClose}
           disabled={busy}
           aria-label={t('common.close')}
-          className={cx('absolute end-4 top-4 inline-flex size-8 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent transition disabled:cursor-not-allowed disabled:opacity-50', hdr.close)}
+          className={cx('absolute end-3.5 top-3.5 inline-flex size-8 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent transition disabled:cursor-not-allowed disabled:opacity-50 sm:end-4 sm:top-4', hdr.close)}
         >
           <X size={18} strokeWidth={2} aria-hidden="true" />
         </button>
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5">{children}</div>
-      <footer className="flex shrink-0 flex-wrap items-center gap-2 border-t border-border bg-surface-2/50 px-4 py-3 max-sm:[&>*]:flex-1 max-sm:[&>*]:justify-center sm:px-6 sm:py-4">{footer}</footer>
+      <footer className="flex shrink-0 flex-wrap items-center gap-2 border-t border-border bg-surface-2/50 px-4 py-3 max-sm:[&>*]:flex-1 max-sm:[&>*]:justify-center max-sm:[&>button]:h-10 sm:px-6 sm:py-4">{footer}</footer>
     </>
   );
 
@@ -135,7 +135,7 @@ export function DialogShell({
 
   return (
     <div
-      className="fixed inset-0 z-(--z-overlay) flex items-end justify-center bg-scrim p-0 sm:items-center sm:p-4"
+      className="fixed inset-0 z-(--z-overlay) flex items-center justify-center bg-scrim p-3 sm:p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget && !busy) onClose();
       }}

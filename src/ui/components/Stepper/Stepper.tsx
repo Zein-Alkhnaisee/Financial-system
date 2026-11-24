@@ -3,21 +3,25 @@ import { createElement as h } from 'react';
 
 var STEP = {
   done: 'border-primary-text text-text',
-  current: 'border-primary text-text',
+  current: 'border-primary text-heading',
   todo: 'border-border text-text-muted'
 };
 var NUM = {
   done: 'border-primary-soft bg-primary-soft text-primary-text',
-  current: 'border-primary bg-primary text-on-primary',
-  todo: 'border-border-control bg-surface'
+  current: 'border-primary bg-primary text-on-primary shadow-2xs',
+  todo: 'border-border-control bg-surface text-text-muted'
 };
 export function Stepper(props) {
   var steps = props.steps || [];
   var current = props.current || 0;
-  return h('ol', { className: 'flex flex-wrap gap-2' }, steps.map(function (label, i) {
+  return h('ol', { className: 'm-0 flex list-none items-stretch gap-1.5 p-0 sm:gap-2.5' }, steps.map(function (label, i) {
     var state = i < current ? 'done' : i === current ? 'current' : 'todo';
-    return h('li', { key: i, className: 'flex min-w-0 flex-[1_1_140px] items-center gap-2 border-b-2 pb-2 ' + STEP[state], 'aria-current': state === 'current' ? 'step' : undefined },
-      h('span', { className: 'inline-flex size-7 flex-none items-center justify-center rounded-full border text-[13px] font-semibold tabular-nums ' + NUM[state] }, state === 'done' ? '✓' : String(i + 1)),
-      h('span', { className: 'text-sm/5.5 font-medium' }, label));
+    return h('li', {
+      key: i,
+      className: 'flex min-w-0 flex-1 flex-col items-center gap-1.5 border-b-2 pb-2 text-center sm:flex-row sm:items-center sm:gap-2 sm:pb-2.5 sm:text-start ' + STEP[state],
+      'aria-current': state === 'current' ? 'step' : undefined
+    },
+      h('span', { className: 'inline-flex size-6 flex-none items-center justify-center rounded-full border text-xs font-semibold tabular-nums sm:size-7 sm:text-[13px] ' + NUM[state] }, state === 'done' ? '✓' : String(i + 1)),
+      h('span', { className: 'w-full truncate text-xs/4.5 font-semibold sm:w-auto sm:text-sm/5.5 sm:font-medium' }, label));
   }));
 }

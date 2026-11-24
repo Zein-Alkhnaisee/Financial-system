@@ -61,16 +61,16 @@ export function ResendInvitationDialog({ invitation, loading, onCancel, onConfir
         </>
       }
     >
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3.5 sm:gap-4">
         <InviteeCard invitation={invitation} />
-        <p className="m-0 text-sm/6 text-text">{t(`${k}.body`)}</p>
-        <div className="rounded-lg border border-dashed border-border p-3">
+        <p className="m-0 text-[13px]/5.5 text-text sm:text-sm/6">{t(`${k}.body`)}</p>
+        <div className="rounded-lg border border-dashed border-border bg-surface-2/30 p-3">
           <h3 className="m-0 mb-2 text-xs font-semibold text-text-muted">{t(`${k}.permissionsTitle`)}</h3>
           <PermissionChips permissions={invitation.permissions} />
         </div>
-        <div className="flex items-start gap-2.5 rounded-lg bg-info-soft p-3">
+        <div className="flex items-start gap-2.5 rounded-lg border border-info/20 bg-info-soft p-3">
           <Info size={16} strokeWidth={2} className="mt-0.5 shrink-0 text-info" aria-hidden="true" />
-          <p className="m-0 text-[13px]/5 text-text">{t(`${k}.hint`)}</p>
+          <p className="m-0 text-xs/5 text-text sm:text-[13px]/5">{t(`${k}.hint`)}</p>
         </div>
       </div>
     </DialogShell>
@@ -112,19 +112,19 @@ export function CancelInvitationDialog({ invitation, loading, onCancel, onConfir
         </>
       }
     >
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3.5 sm:gap-4">
         <InviteeCard invitation={invitation} />
-        <section className="flex flex-col gap-2">
+        <section className="flex flex-col gap-2.5 rounded-lg border border-border/80 bg-surface-2/35 p-3">
           <h3 className="m-0 text-xs font-semibold text-text-muted">{t(`${k}.intro`)}</h3>
-          <ol className="m-0 flex list-none flex-col gap-2 p-0">
+          <ol className="m-0 flex list-none flex-col gap-2.5 p-0">
             {points.map((point, i) => {
               const Icon = CANCEL_ICONS[i] ?? Info;
               return (
-                <li key={point} className="flex items-start gap-3">
+                <li key={point} className="flex items-start gap-2.5">
                   <span className="mt-0.5 inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-danger-soft text-danger" aria-hidden="true">
                     <Icon size={15} strokeWidth={2} />
                   </span>
-                  <span className="pt-1 text-sm/5.5 text-text">{point}</span>
+                  <span className="pt-0.5 text-[13px]/5 text-text sm:text-sm/5.5">{point}</span>
                 </li>
               );
             })}

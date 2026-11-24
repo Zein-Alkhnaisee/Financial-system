@@ -36,20 +36,14 @@ export function CustomNoteDialog({
       onClose={onClose}
       onSubmit={() => onSave(value)}
       footer={
-        <div className="flex w-full flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Button type="submit" variant="primary">
-              {t('profits.customNoteDialog.saveNote')}
-            </Button>
-            <Button type="button" variant="secondary" onClick={onClose}>
-              {t('common.cancel')}
-            </Button>
-          </div>
-          <Button type="button" variant="ghost" onClick={onUseGeneralNote}>
-            <RotateCcw size={14} aria-hidden="true" />
-            {t('profits.customNoteDialog.useGeneralNote')}
+        <>
+          <Button type="submit" variant="primary">
+            {t('profits.customNoteDialog.saveNote')}
           </Button>
-        </div>
+          <Button type="button" variant="secondary" onClick={onClose}>
+            {t('common.cancel')}
+          </Button>
+        </>
       }
     >
       <div className="flex flex-col gap-4">
@@ -86,12 +80,24 @@ export function CustomNoteDialog({
           hint={t('profits.customNoteDialog.maxLengthHint')}
         />
 
-        {generalNote && (
-          <div className="rounded-lg border border-dashed border-border bg-surface-2/35 px-3 py-2.5 text-xs/5">
-            <span className="font-semibold text-text-muted">{t('profits.step3.generalNoteLabel')}: </span>
-            <span className="text-text">{generalNote}</span>
+        <div className="flex flex-col gap-2 rounded-lg border border-dashed border-border bg-surface-2/40 p-3 text-xs/5">
+          {generalNote && (
+            <div>
+              <span className="font-semibold text-text-muted">{t('profits.step3.generalNoteLabel')}: </span>
+              <span className="text-text">{generalNote}</span>
+            </div>
+          )}
+          <div className="flex justify-start">
+            <button
+              type="button"
+              onClick={onUseGeneralNote}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xs border-0 bg-transparent p-0 text-xs/5 font-semibold text-primary-text hover:underline"
+            >
+              <RotateCcw size={13} aria-hidden="true" />
+              {t('profits.customNoteDialog.useGeneralNote')}
+            </button>
           </div>
-        )}
+        </div>
       </div>
     </DialogShell>
   );

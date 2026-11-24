@@ -54,29 +54,43 @@ export function Step1DistributionDetails({
       </div>
 
       <div
-        className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-[10px] border border-primary/25 bg-primary-soft/60 px-4 py-3 text-sm/5.5"
+        className="flex flex-col gap-2.5 rounded-[10px] border border-primary/25 bg-primary-soft/60 p-3.5 text-sm/5.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-4 sm:gap-y-2 sm:px-4 sm:py-3"
         aria-live="polite"
       >
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
-          <span className="font-semibold text-primary-text">{t('profits.step1.distributableLabel')}</span>
-          <span className="font-medium text-text-muted">=</span>
-          <bdi dir="ltr" className="inline-flex items-center gap-1.5 font-semibold tabular-nums text-heading">
-            <span>{formatAmount(breakdown.externalAmount).text}</span>
-            <span className="text-text-muted">×</span>
-            <span className="rounded-xs border border-primary/20 bg-surface px-1.5 py-0.5 text-xs/4.5 font-semibold text-primary-text">
-              {breakdown.percentDisplay}%
-            </span>
-          </bdi>
-          <span className="font-medium text-text-muted">=</span>
-          <span className="inline-flex items-center rounded-xs border border-success/30 bg-success-soft/80 px-2.5 py-0.5">
+        {/* السطر الأول في الموبايل / الطرف الأيمن في سطح المكتب */}
+        <div className="flex items-center justify-between gap-2 sm:flex-wrap sm:justify-start sm:gap-x-2.5 sm:gap-y-1.5">
+          <div className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-2.5">
+            <span className="font-semibold text-primary-text">{t('profits.step1.distributableLabel')}</span>
+            <span className="hidden font-medium text-text-muted sm:inline">=</span>
+            <bdi
+              dir="ltr"
+              className="inline-flex items-center gap-1 text-xs/4.5 font-semibold tabular-nums text-text-muted sm:gap-1.5 sm:text-sm/5.5 sm:text-heading"
+            >
+              <span>{formatAmount(breakdown.externalAmount).text}</span>
+              <span className="text-text-muted">×</span>
+              <span className="rounded-xs border border-primary/20 bg-surface px-1.5 py-0.5 text-[11px]/4 font-semibold text-primary-text sm:text-xs/4.5">
+                {breakdown.percentDisplay}%
+              </span>
+            </bdi>
+          </div>
+
+          <span className="hidden font-medium text-text-muted sm:inline">=</span>
+
+          <span className="inline-flex shrink-0 items-center rounded-xs border border-success/30 bg-success-soft/80 px-2.5 py-1 sm:py-0.5">
             <Amount value={breakdown.distributableAmount} currency="USD" tone="profit" size="lg" />
           </span>
         </div>
 
-        <span className="inline-flex items-center gap-1.5 rounded-xs border border-capital/30 bg-capital-soft/75 px-2.5 py-1 text-xs/4.5 font-medium text-capital">
-          <span>{t('profits.step1.companyRemainder')}</span>
-          <Amount value={breakdown.companyRemainder} currency="USD" tone="capital" size="sm" />
-        </span>
+        {/* السطر الثاني في الموبايل / الطرف الأيسر في سطح المكتب */}
+        <div className="flex items-center justify-between gap-2 border-t border-primary/15 pt-2 sm:border-0 sm:pt-0">
+          <span className="text-xs/4.5 font-medium text-text-muted sm:hidden">
+            {t('profits.step1.companyRemainder')}
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-xs border border-capital/30 bg-capital-soft/75 px-2.5 py-1 text-xs/4.5 font-medium text-capital">
+            <span className="hidden sm:inline">{t('profits.step1.companyRemainder')}</span>
+            <Amount value={breakdown.companyRemainder} currency="USD" tone="capital" size="sm" />
+          </span>
+        </div>
       </div>
 
       <fieldset className="m-0 flex flex-col gap-3 rounded-[10px] border border-border px-4 pb-4 pt-3">
