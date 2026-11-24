@@ -29,6 +29,7 @@
   "nav": {
     "home": "Home",
     "shareholders": "Shareholders",
+    "capital-analysis": "Capital Analysis",
     "statements": "Statements",
     "profits": "Profit Distribution",
     "security": "Admins & Invitations",
@@ -684,6 +685,57 @@
       "resultTitle": "Your new backup codes",
       "resultDescription": "Shown only once. Save them before closing.",
       "saved": "I saved them"
+    }
+  },
+  "capitalAnalysis": {
+    "title": "Capital Analysis",
+    "currencyTabsLabel": "Select currency",
+    "currencies": {
+      "USD": "USD",
+      "EUR": "EUR",
+      "GOLD": "Gold"
+    },
+    "note": "Each currency is analyzed separately: exchange rates are entered manually only during distribution, with no currency conversion here. Suspended shareholders are excluded.",
+    "kpi": {
+      "totalCapital": "Total Capital",
+      "activeShareholdersHint": "Active shareholders",
+      "shareholdersCount": "Shareholders in this currency",
+      "largestShare": "Largest share",
+      "topShare": "Top {{count}} shareholders' share",
+      "remainingHint": "and {{count}} shareholders hold the rest"
+    },
+    "donut": {
+      "title": "Capital Distribution",
+      "subtitleTopFive": "Top five shareholders and the rest combined",
+      "subtitleAll": "All shareholders in this currency",
+      "centerTotal": "Total",
+      "others": "Others ({{count}} shareholders)",
+      "ariaLabel": "Capital distribution in {{currency}}"
+    },
+    "table": {
+      "title": "Shareholders Ranked by Capital",
+      "subtitle": "Largest to smallest",
+      "columns": {
+        "rank": "#",
+        "shareholder": "Shareholder",
+        "capital": "Capital",
+        "sharePercent": "Share of total",
+        "inWithdrawalGrace": "In withdrawal grace"
+      },
+      "maturesAt": "Due {{date}}",
+      "none": "—"
+    },
+    "empty": {
+      "title": "No active shareholders in this currency",
+      "description": "No active capital balances have been recorded in this currency yet."
+    },
+    "error": {
+      "title": "Unable to load capital analysis",
+      "body": "Check your connection and try again."
+    },
+    "guard": {
+      "title": "You don't have permission to view capital analysis",
+      "body": "You need permission to view shareholders to access this screen."
     }
   }
 }
