@@ -6,6 +6,7 @@ import { AdminLayout } from '@/layouts/AdminLayout';
 import { mockAdminSession } from '@/mocks/adminSessions.mock';
 import { useAuthStore } from '@/store/authStore';
 import { resetAdminsMockState } from '../services/adminsApi.ts';
+import { AdminDetailsPage } from './AdminDetailsPage.tsx';
 import { AdminsInvitationsPage } from './AdminsInvitationsPage.tsx';
 
 vi.mock('@/configs/env', () => ({ env: { apiUrl: '', useMocks: true } }));
@@ -21,6 +22,7 @@ function renderPage(email: string, search = '') {
           <Route path="/admin" element={<AdminLayout />}>
             <Route path="home" element={<p>admin-home</p>} />
             <Route path="security" element={<AdminsInvitationsPage />} />
+            <Route path="security/admins/:adminId" element={<AdminDetailsPage />} />
           </Route>
         </Routes>
       </MemoryRouter>
@@ -124,15 +126,52 @@ describe('AdminsInvitationsPage', () => {
     expect(within(dialog).getByLabelText('البريد الإلكتروني')).toHaveAttribute('aria-invalid', 'true');
   });
 
-  it('قائمة الأدمن: عرض التفاصيل، وقفل «عرض المساهمين» عند اختيار ما يعتمد عليه، وإعادة تعيين التحقق الثنائي', async () => {
+  it('صفحة التفاصيل: تفتح من القائمة وتعرض الهوية والأرقام والعمليات وسجل الحساب', async () => {
     renderPage('super-a@reemlink.test');
     await screen.findByText('rana@example.com');
 
     fireEvent.click(screen.getByRole('button', { name: 'إجراءات رنا الحسن' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'عرض التفاصيل' }));
-    const details = screen.getByRole('dialog', { name: 'رنا الحسن' });
-    expect(within(details).getByText('مفعّل')).toBeInTheDocument();
-    fireEvent.click(within(details).getByRole('button', { name: 'تعديل الصلاحيات' }));
+
+    expect(await screen.findByRole('heading', { name: 'رنا الحسن', level: 1 })).toBeInTheDocument();
+    expect(screen.getByText('+963 933 766 210')).toBeInTheDocument();
+    expect(screen.getByText('مساهمون أضافهم')).toBeInTheDocument();
+    expect(screen.getByText('182,500.50')).toBeInTheDocument();
+    expect(screen.getByText('عمر الشامي')).toBeInTheDocument();
+    expect(screen.getByText(/آخر تعديل: 2026-08-14 11:20/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('tab', { name: /سجل الحساب/ }));
+    expect(screen.getByText('تغيير كلمة المرور')).toBeInTheDocument();
+    expect(screen.getByText('Windows · 185.12.x.x')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'إيقاف الحساب' }));
+    const confirm = screen.getByRole('alertdialog', { name: 'إيقاف حساب رنا الحسن؟' });
+    fireEvent.click(within(confirm).getByRole('button', { name: 'إيقاف الحساب' }));
+    expect(await screen.findByText('تم إيقاف حساب رنا الحسن.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'إعادة تفعيل الحساب' })).toBeInTheDocument();
+    expect(screen.getByText('هذا الحساب موقوف')).toBeInTheDocument();
+    expect(screen.getByText(/أوقفه سامر خليل في/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'إعادة تعيين التحقق الثنائي' })).toBeNull();
+  });
+
+  it('النقر على سطر الأدمن يفتح صفحة تفاصيله، والنقر على ⋯ لا يفعل', async () => {
+    renderPage('super-a@reemlink.test');
+    await screen.findByText('rami@example.com');
+
+    fireEvent.click(screen.getByRole('button', { name: 'إجراءات رامي عيسى' }));
+    expect(screen.queryByRole('heading', { name: 'رامي عيسى', level: 1 })).toBeNull();
+    fireEvent.keyDown(document, { key: 'Escape' });
+
+    fireEvent.click(screen.getByText('2026-11-10 09:12'));
+    expect(await screen.findByRole('heading', { name: 'رامي عيسى', level: 1 })).toBeInTheDocument();
+  });
+
+  it('قائمة الأدمن: قفل «عرض المساهمين» عند اختيار ما يعتمد عليه، وإعادة تعيين التحقق الثنائي', async () => {
+    renderPage('super-a@reemlink.test');
+    await screen.findByText('rana@example.com');
+
+    fireEvent.click(screen.getByRole('button', { name: 'إجراءات رنا الحسن' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'تعديل الصلاحيات' }));
 
     const edit = screen.getByRole('dialog', { name: 'تعديل صلاحيات رنا الحسن' });
     const view = within(edit).getByLabelText(/عرض المساهمين/);
@@ -153,18 +192,46 @@ describe('AdminsInvitationsPage', () => {
     expect(await screen.findByText('تمت إعادة تعيين التحقق الثنائي لحساب رنا الحسن.')).toBeInTheDocument();
   });
 
-  it('تبويب الدعوات: إلغاء الدعوة الوحيدة يعرض الحالة الفارغة', async () => {
+  it('تبويب الدعوات: الحالات، وإلغاء دعوة بانتظار القبول يجعلها «ملغاة»', async () => {
     renderPage('super-a@reemlink.test');
     await screen.findByText('super-a@reemlink.test');
 
     fireEvent.click(screen.getByRole('tab', { name: /الدعوات/ }));
-    expect(screen.getByText('عمر حداد')).toBeInTheDocument();
+    expect(screen.getByText('لا يمكن تعديل صلاحيات دعوة بعد إرسالها. لتغييرها ألغِ الدعوة وأرسل دعوة جديدة.')).toBeInTheDocument();
+    expect(screen.getByText('+963 944 662 100')).toBeInTheDocument();
+    expect(screen.getByText('بانتظار القبول')).toBeInTheDocument();
+    expect(screen.getByText('منتهية')).toBeInTheDocument();
+    expect(screen.getByText('ملغاة')).toBeInTheDocument();
+
+    // الدعوة المنتهية: إعادة الإرسال فقط
+    fireEvent.click(screen.getByRole('button', { name: 'إجراءات دعوة هادي سالم' }));
+    expect(screen.queryByRole('menuitem', { name: 'إلغاء الدعوة' })).toBeNull();
+    fireEvent.keyDown(document, { key: 'Escape' });
 
     fireEvent.click(screen.getByRole('button', { name: 'إجراءات دعوة عمر حداد' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'إلغاء الدعوة' }));
-    const confirm = screen.getByRole('alertdialog', { name: 'إلغاء دعوة عمر حداد؟' });
+    const confirm = screen.getByRole('alertdialog', { name: 'إلغاء الدعوة؟' });
     fireEvent.click(within(confirm).getByRole('button', { name: 'إلغاء الدعوة' }));
 
-    expect(await screen.findByText('لا توجد دعوات معلّقة')).toBeInTheDocument();
+    expect(await screen.findByText('تم إلغاء دعوة عمر حداد.')).toBeInTheDocument();
+    expect(screen.getAllByText('ملغاة')).toHaveLength(2);
+    expect(screen.getByRole('tab', { name: /الدعوات.*0/ })).toBeInTheDocument();
+  });
+
+  it('تبويب الدعوات: إعادة الإرسال برابط جديد تعيد الدعوة المنتهية إلى «بانتظار القبول» وتعرض الرابط', async () => {
+    renderPage('super-a@reemlink.test');
+    await screen.findByText('super-a@reemlink.test');
+    fireEvent.click(screen.getByRole('tab', { name: /الدعوات/ }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'إجراءات دعوة هادي سالم' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'إعادة إرسال برابط جديد' }));
+    const confirm = screen.getByRole('dialog', { name: 'إرسال دعوة جديدة؟' });
+    expect(within(confirm).getByText('عرض المساهمين')).toBeInTheDocument();
+    fireEvent.click(within(confirm).getByRole('button', { name: 'إرسال دعوة جديدة' }));
+
+    const sent = await screen.findByRole('dialog', { name: 'أُرسلت دعوة جديدة' });
+    expect(within(sent).getByText('الرابط السابق توقف عن العمل.')).toBeInTheDocument();
+    fireEvent.click(within(sent).getByRole('button', { name: 'تم' }));
+    expect(screen.getAllByText('بانتظار القبول')).toHaveLength(2);
   });
 });

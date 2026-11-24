@@ -21,6 +21,7 @@ var SIZE = {
   sm: 'text-[13px]',
   md: 'text-[14px] font-medium',
   lg: 'text-[18px] font-semibold',
+  '2xl': 'text-2xl/8 font-semibold',
   xl: 'text-3xl/9.5 font-semibold'
 };
 var TONE = {

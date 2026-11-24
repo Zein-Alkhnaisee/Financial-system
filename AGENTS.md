@@ -44,14 +44,14 @@ npm run build:web     # Production shareholder build -> dist/web
 |---|---|---|
 | Entry & App | `src/main.tsx`, `src/App.tsx` | App bootstrap, providers (`ThemeProvider`, `QueryClientProvider`, router) |
 | Env & Query | `src/configs/env.ts`, `src/configs/queryClient.ts` | `env.apiUrl`, `env.useMocks`, React Query defaults |
-| Paths | `src/configs/paths.ts` | All `/admin/*` and `/app/*` route constants (`PATHS`) |
+| Paths | `src/configs/paths.ts` | All `/admin/*` and `/app/*` route constants (`PATHS`) + `adminDetailsPath(id)` |
 | Navigation | `src/configs/navigation.ts` | `ADMIN_NAV` and `SHAREHOLDER_NAV` sidebar items + permission gates |
-| Permissions | `src/configs/permissions.ts` | `PERM` keys (`shareholders.view`, `shareholders.create`, `capital.deposit`, `statements.view`, `profits.distribute`, `invites.manage`, `security.view`, `audit.view`) + `can()` |
+| Permissions | `src/configs/permissions.ts` | `PERM` keys (`shareholders.view`, `shareholders.create`, `shareholders.edit`, `shareholders.suspend`, `capital.deposit`, `requests.process`, `statements.view`, `profits.distribute`, `invites.manage`, `security.view`, `audit.view`) + `can()` |
 | Auth Store | `src/store/authStore.ts` | Zustand `useAuthStore` (`token`, `role`, `user`, `permissions`, `login`, `logout`) persisted in `sessionStorage` in mock mode |
 | Hooks | `src/hooks/useCan.ts`, `useDebouncedValue.ts`, `useOnline.ts`, `usePagination.ts` | Permission helper, debounce, online status, shared table pagination |
 | Shared Components | `src/components/AsyncState.tsx`, `ComingSoon.tsx`, `OfflineBanner.tsx` | Async wrapper, placeholder screen, offline banner |
 | Utils | `src/utils/amount.ts`, `currency.ts`, `date.ts` | Money formatting, currency labels, Arabic date & `hoursLabel` helpers |
-| Layouts | `src/layouts/DashboardLayout/` (`DashboardLayout.tsx`, `HeaderActionsContext.tsx`, `UserMenu.tsx`) | Shared sidebar + sticky header + `useHeaderActions()` slot for page-level header buttons |
+| Layouts | `src/layouts/DashboardLayout/` (`DashboardLayout.tsx`, `HeaderActionsContext.tsx`, `UserMenu.tsx`) | Shared sidebar (mobile drawer below `lg`) + sticky header; `useHeaderActions(node)` for header buttons (memoize the node) and `useHeaderMeta({title, breadcrumb})` to override title/breadcrumb |
 | Role Layouts | `src/layouts/AdminLayout/`, `ShareholderLayout/`, `AuthLayout/` | Role-specific wrappers around `DashboardLayout` and auth shell |
 | i18n & Locales | `src/i18n/index.ts`, `src/locales/ar/translation.json`, `src/locales/en/translation.json` | Arabic/English i18next setup |
 | Routes | `src/routes/index.tsx`, `admin.routes.tsx`, `shareholder.routes.tsx`, `RoleRoute.tsx`, `RootRedirect.tsx` | Lazy-loaded route trees and role guards |
@@ -62,7 +62,7 @@ npm run build:web     # Production shareholder build -> dist/web
 
 Import all UI primitives from `@/ui`:
 - **Structure:** `components/` (primitives + `_styles.ts`), `theme/` (`ThemeProvider.tsx`), `tokens/` (`tokens.css`, `tokens.json`), `lib/` (`cx.ts`), and `index.ts` barrel. Global view-transition/sidebar rules live in `src/styles/base.css` and `src/styles/theme.css`.
-- **Components:** `Alert`, `Amount`, `Button` (`primary` | `secondary` | `accent` | `ghost` | `danger`), `Checkbox`, `ConfirmDialog`, `DataTable`, `DatePicker`, `DropdownMenu`, `EmptyState`, `FilterBar`, `FormDialog`, `Header`, `LanguageToggle`, `Pagination`, `PhoneInput`, `SearchInput`, `Select`, `Sidebar`, `Skeleton`, `StatCard`, `StatusBadge`, `Stepper`, `Switch`, `Tabs`, `Textarea`, `TextField`, `ThemeToggle`, `Toast`, `WalletCard`.
+- **Components:** `Alert`, `Amount`, `Button` (`primary` | `secondary` | `accent` | `ghost` | `danger`), `Checkbox`, `ConfirmDialog`, `CountrySelect` (+ `Flag`, `COUNTRIES`; inline SVG flags), `DataTable`, `ResponsiveDataTable` (table ≥ md, cards on mobile), `DatePicker`, `DropdownMenu`, `EmptyState`, `FilterBar`, `FormDialog`, `Header`, `LanguageToggle`, `Pagination`, `PhoneInput` (country picker, auto-detects `+`/`00` prefixes), `SearchInput`, `Select`, `Sidebar`, `Skeleton`, `StatCard`, `StatusBadge`, `Stepper`, `Switch`, `Tabs`, `Textarea`, `TextField`, `ThemeToggle`, `Toast`, `WalletCard`.
 - **Preview route:** `src/features/design-system-preview/DesignSystemPage.tsx`.
 
 ---
@@ -85,6 +85,7 @@ Every feature under `src/features/` follows a self-contained folder structure (`
 | `/admin/statements` | كشف حساب | `ComingSoon` | `src/routes/admin.routes.tsx` |
 | `/admin/profits` | توزيع الأرباح | `ComingSoon` | `src/routes/admin.routes.tsx` |
 | `/admin/security` | الأدمن والدعوات | Implemented (mock) | `src/features/admin/admins/` (`index.ts`, `pages/`, `components/`, `hooks/`, `services/`, `schemas/`, `types/`, `mocks/`) |
+| `/admin/security/admins/:adminId` | تفاصيل الأدمن | Implemented (mock) | `src/features/admin/admins/pages/AdminDetailsPage.tsx` (`useAdminDetails`, `AdminDetailsSections.tsx`, `mocks/adminDetails.mock.ts`) |
 | `/admin/audit-logs` | سجل التدقيق | `ComingSoon` | `src/routes/admin.routes.tsx` |
 | `/admin/profile` | الملف الشخصي | Implemented (mock) | `src/features/admin/profile/` (`index.ts`, `pages/`, `components/`, `services/`, `schemas/`, `mocks/`) |
 
@@ -109,6 +110,10 @@ Defined in `src/mocks/adminSessions.mock.ts`:
 
 ## 7. Recent Change Log (Keep Last ~10 Entries)
 
+- **2026-11-24 (`feat/admins-invitations`):** Invitations tab: statuses `pending | expired | canceled` with `expiresAt`, sent/expires columns, phone, pending-only tab count. `resendInvitation` returns a new one-time link (`InviteSentDialog variant="resent"`); `cancelInvitation` marks `canceled` instead of deleting. Dialogs in `components/InvitationDialogs.tsx`. Rows clickable via `ResponsiveDataTable onRowClick`; admin details show a suspended banner and richer account log.
+- **2026-11-24 (`feat/admins-invitations`):** Added admin details page (`/admin/security/admins/:adminId`): profile, permissions ✓/✕, stats, operations & account-log tabs, header actions (2FA reset, edit permissions, suspend/reactivate). `useHeaderMeta` for page titles. "عرض التفاصيل" and admin names now link here.
+- **2026-11-23 (`feat/admins-invitations`):** Admin row actions (details, edit permissions, reset 2FA, suspend/reactivate) on shared `DialogShell` (`headerTone` brand/danger); `PERMISSION_DEPENDENCIES` locks `shareholders.view`; responsive sidebar drawer, `ResponsiveDataTable`, compact mobile `Pagination`, upward-flipping `DropdownMenu`.
+- **2026-11-23 (`feat/admins-invitations`):** Two-section invite dialog + `InviteSentDialog` (one-time link, 48h), `PermissionPicker`, `CountrySelect`/`PhoneInput` auto-detect, sidebar theme/language toggles, purple scrollbar following page direction.
 - **2026-11-23 (`feat/admins-invitations`):** Fixed `src/i18n/index.ts`, added `LanguageToggle` in `Header` (`src/ui/components/LanguageToggle/`), expanded `ar/en` JSON locales (`src/locales/{ar,en}/translation.json`), and wired live AR/EN + RTL/LTR switching across layouts, `UserMenu`, `Pagination`, `ThemeToggle`, and `AdminsInvitationsPage`.
 - **2026-11-23 (`feat/admins-invitations`):** Renamed `src/design-system/` to `src/ui/` (`@/ui`) and unified Admin & Shareholder auth into `src/features/auth/`.
 - **2026-11-23 (`feat/admins-invitations`):** Applied Feature-Based Architecture (`index.ts`, `pages/`, `components/`, `hooks/`, `services/`, `schemas/`, `types/`, `utils/`, `mocks/`) across all features under `src/features/` and updated all routes to import from feature barrels.

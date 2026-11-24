@@ -87,7 +87,9 @@
       "permissions": "الصلاحيات",
       "lastLogin": "آخر دخول",
       "sentAt": "تاريخ الإرسال",
-      "status": "الحالة"
+      "status": "الحالة",
+      "sent": "أُرسلت",
+      "expires": "تنتهي"
     },
     "actions": {
       "adminMenuAria": "إجراءات {{name}}",
@@ -95,15 +97,15 @@
       "editPermissions": "تعديل الصلاحيات",
       "suspend": "إيقاف الحساب",
       "reactivate": "إعادة تفعيل الحساب",
-      "resendInvite": "إعادة إرسال الدعوة",
+      "resendInvite": "إعادة إرسال برابط جديد",
       "cancelInvite": "إلغاء الدعوة",
       "viewDetails": "عرض التفاصيل",
       "resetTwoFactor": "إعادة تعيين التحقق الثنائي"
     },
     "empty": {
       "admins": "لا يوجد أدمن مسجّلون بعد.",
-      "invitationsTitle": "لا توجد دعوات معلّقة",
-      "invitationsDesc": "عند إرسال دعوة لأدمن جديد ستظهر هنا حتى يتم قبولها أو إلغاؤها."
+      "invitationsTitle": "لا توجد دعوات",
+      "invitationsDesc": "عند إرسال دعوة لأدمن جديد ستظهر هنا مع حالتها: بانتظار القبول أو منتهية أو ملغاة."
     },
     "guard": {
       "title": "هذه الصفحة للسوبر أدمن فقط",
@@ -170,10 +172,16 @@
       "permissionsTitle": "الصلاحيات التي ستعود له"
     },
     "cancelDialog": {
-      "title": "إلغاء دعوة {{name}}؟",
+      "title": "إلغاء الدعوة؟",
+      "points": [
+        "يتوقف الرابط فورًا.",
+        "إذا فتحه تظهر له «أُلغيت هذه الدعوة».",
+        "يمكنك إرسال دعوة جديدة متى شئت."
+      ],
+      "intro": "ما الذي يحدث بعد الإلغاء",
       "confirm": "إلغاء الدعوة",
-      "bodyPrefix": "سيُبطل رابط الدعوة المرسل إلى",
-      "bodySuffix": "ولن يتمكّن من استخدامه."
+      "back": "تراجع",
+      "to": "الدعوة المرسلة إلى"
     },
     "permissions": {
       "shareholders.view": {
@@ -221,7 +229,9 @@
       "note": "إذا لم يصله البريد انسخ الرابط وأرسله له بنفسك. صالح 48 ساعة ولمرة واحدة. لن يظهر الرابط مرة أخرى بعد إغلاق هذه النافذة.",
       "copy": "نسخ رابط الدعوة",
       "copied": "تم النسخ",
-      "done": "تم"
+      "done": "تم",
+      "resentTitle": "أُرسلت دعوة جديدة",
+      "previousStopped": "الرابط السابق توقف عن العمل."
     },
     "permissionGroups": {
       "shareholders": "المساهمون",
@@ -252,6 +262,97 @@
       "never": "لم يدخل بعد",
       "editPermissions": "تعديل الصلاحيات",
       "close": "إغلاق"
+    },
+    "detailsPage": {
+      "roleAdmin": "أدمن",
+      "roleSuperAdmin": "سوبر أدمن",
+      "profile": {
+        "email": "البريد الإلكتروني",
+        "phone": "الهاتف",
+        "joinedAt": "انضم في",
+        "invitedBy": "بدعوة من",
+        "lastLogin": "آخر دخول",
+        "sessions": "الجلسات المفتوحة",
+        "twoFactor": "التحقق الثنائي",
+        "twoFactorOn": "مفعّل",
+        "twoFactorOff": "غير مفعّل",
+        "noSessions": "لا يوجد",
+        "oneSession": "جلسة واحدة",
+        "twoSessions": "جلستان",
+        "manySessions": "{{count}} جلسات",
+        "never": "لم يدخل بعد",
+        "none": "—",
+        "founder": "المؤسس"
+      },
+      "permissions": {
+        "title": "الصلاحيات",
+        "count": "{{count}} من {{total}}",
+        "lastEdit": "آخر تعديل: {{at}} بواسطة {{by}}",
+        "neverEdited": "لم تُعدَّل منذ الانضمام.",
+        "allPermissions": "يملك السوبر أدمن كل الصلاحيات، ولا يمكن تعديلها."
+      },
+      "stats": {
+        "shareholders": "مساهمون أضافهم",
+        "shareholdersHint": "منذ انضمامه",
+        "deposits": "إيداعات سجّلها",
+        "depositsLast": "آخرها {{date}}",
+        "depositsNone": "لا إيداعات بعد",
+        "total": "مجموع الإيداعات"
+      },
+      "tabs": {
+        "operations": "عملياته",
+        "account": "سجل الحساب"
+      },
+      "operationsHint": "ما نفّذه هذا الأدمن على المساهمين والأموال، الأحدث أولًا.",
+      "accountHint": "ما حدث على حسابه: الدعوة، الدخول، كلمة المرور، الصلاحيات، والإيقاف.",
+      "columns": {
+        "time": "الوقت",
+        "operation": "العملية",
+        "shareholder": "المساهم",
+        "amount": "المبلغ",
+        "event": "الحدث",
+        "details": "التفاصيل",
+        "by": "بواسطة"
+      },
+      "operationTypes": {
+        "capital_deposit": "تسجيل إيداع",
+        "shareholder_created": "إضافة مساهم",
+        "shareholder_updated": "تعديل بيانات مساهم",
+        "shareholder_suspended": "إيقاف مساهم"
+      },
+      "eventTypes": {
+        "invite_sent": "إرسال الدعوة",
+        "invite_accepted": "قبول الدعوة وإنشاء الحساب",
+        "login": "دخول من تطبيق سطح المكتب",
+        "password_changed": "تغيير كلمة المرور",
+        "permissions_changed": "تعديل الصلاحيات",
+        "two_factor_enabled": "تفعيل التحقق الثنائي",
+        "two_factor_reset": "إعادة تعيين التحقق الثنائي",
+        "suspended": "إيقاف الحساب",
+        "reactivated": "إعادة تفعيل الحساب"
+      },
+      "emptyOperations": "لم ينفّذ هذا الأدمن أي عملية بعد.",
+      "emptyEvents": "لا أحداث على هذا الحساب بعد.",
+      "viewAllAudit": "عرض الكل في سجل التدقيق",
+      "notFoundTitle": "لم نجد هذا الأدمن",
+      "notFoundBody": "ربما حُذف الحساب أو أن الرابط غير صحيح.",
+      "backToList": "العودة إلى الأدمن والدعوات",
+      "suspendedTitle": "هذا الحساب موقوف",
+      "suspendedBody": "أوقفه {{by}} في {{at}}. لا يستطيع الدخول، وتبقى عملياته السابقة في سجل التدقيق."
+    },
+    "invitationsHint": "لا يمكن تعديل صلاحيات دعوة بعد إرسالها. لتغييرها ألغِ الدعوة وأرسل دعوة جديدة.",
+    "invitationStatus": {
+      "pending": "بانتظار القبول",
+      "expired": "منتهية",
+      "canceled": "ملغاة"
+    },
+    "resendDialog": {
+      "title": "إرسال دعوة جديدة؟",
+      "body": "يتوقف الرابط السابق فورًا، ويصله رابط جديد صالح 48 ساعة بالصلاحيات نفسها:",
+      "permissionsTitle": "الصلاحيات",
+      "hint": "لتغيير الصلاحيات: ألغِ الدعوة، ثم أرسل دعوة جديدة من «دعوة أدمن».",
+      "confirm": "إرسال دعوة جديدة",
+      "to": "إلى"
     }
   },
   "phone": {

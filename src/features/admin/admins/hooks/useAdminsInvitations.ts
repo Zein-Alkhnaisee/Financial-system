@@ -32,6 +32,7 @@ interface UseAdminsInvitationsOptions {
   onPermissionsUpdated: () => void;
   onStatusChanged: () => void;
   onInvitationCanceled: () => void;
+  onInvitationResent: (result: InviteAdminResult) => void;
   onTwoFactorReset: () => void;
 }
 
@@ -43,6 +44,7 @@ export function useAdminsInvitations({
   onPermissionsUpdated,
   onStatusChanged,
   onInvitationCanceled,
+  onInvitationResent,
   onTwoFactorReset,
 }: UseAdminsInvitationsOptions) {
   const queryClient = useQueryClient();
@@ -100,26 +102,25 @@ export function useAdminsInvitations({
 
   const resendMutation = useMutation({
     mutationFn: (inv: AdminInvitation) => resendInvitation(inv.id),
-    onSuccess: (updated) => {
+    onSuccess: (result) => {
       queryClient.setQueryData<AdminsInvitationsData>(queryKey, (prev) =>
-        prev ? { ...prev, invitations: prev.invitations.map((i) => (i.id === updated.id ? updated : i)) } : prev,
+        prev
+          ? { ...prev, invitations: prev.invitations.map((i) => (i.id === result.invitation.id ? result.invitation : i)) }
+          : prev,
       );
-      onNotify({ tone: 'success', message: `تمت إعادة إرسال الدعوة إلى ${updated.email}.` });
+      onInvitationResent(result);
       void queryClient.invalidateQueries({ queryKey: ['admin', 'admins-invitations'] });
-    },
-    onError: (err: Error) => {
-      onNotify({ tone: 'danger', message: err.message || 'تعذّر إعادة إرسال الدعوة.' });
     },
   });
 
   const cancelMutation = useMutation({
     mutationFn: (inv: AdminInvitation) => cancelInvitation(inv.id),
-    onSuccess: (_data, inv) => {
+    onSuccess: (updated) => {
       queryClient.setQueryData<AdminsInvitationsData>(queryKey, (prev) =>
-        prev ? { ...prev, invitations: prev.invitations.filter((i) => i.id !== inv.id) } : prev,
+        prev ? { ...prev, invitations: prev.invitations.map((i) => (i.id === updated.id ? updated : i)) } : prev,
       );
       onInvitationCanceled();
-      onNotify({ tone: 'info', message: `تم إلغاء دعوة ${inv.name}.` });
+      onNotify({ tone: 'info', message: `تم إلغاء دعوة ${updated.name}.` });
       void queryClient.invalidateQueries({ queryKey: ['admin', 'admins-invitations'] });
     },
     onError: (err: Error) => {

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { ConfirmDialog, Header, LanguageToggle, Sidebar, ThemeToggle, useTheme } from '@/ui';
 import { OfflineBanner } from '@/components';
-import { HeaderActionsContext } from './HeaderActionsContext.tsx';
+import { HeaderActionsContext, HeaderMetaContext, type HeaderMeta } from './HeaderActionsContext.tsx';
 import { UserMenu } from './UserMenu.tsx';
 
 /** يمرّره الإطار لكل صفحة داخله (useOutletContext) لتفتح نافذة تأكيد الخروج الموجودة فيه بدل تكرارها */
@@ -21,6 +21,7 @@ export function DashboardLayout({ nav, brand, subtitle, user, onLogout = undefin
   const [open, setOpen] = useState(false);
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [pageActions, setPageActions] = useState<ReactNode>(null);
+  const [pageMeta, setPageMeta] = useState<HeaderMeta | null>(null);
 
   // يغلق الدرج بزر Escape، ويوقف تمرير الصفحة خلفه أثناء فتحه (اختيار عنصر من القائمة يغلقه أيضًا)
   useEffect(() => {
@@ -115,8 +116,8 @@ export function DashboardLayout({ nav, brand, subtitle, user, onLogout = undefin
       <div className="flex min-w-0 flex-1 flex-col">
         <OfflineBanner />
         <Header
-          title={active?.title ?? resolvedBrand}
-          breadcrumb={active?.breadcrumb}
+          title={pageMeta?.title ?? active?.title ?? resolvedBrand}
+          breadcrumb={pageMeta?.breadcrumb ?? active?.breadcrumb}
           crumbSeparator={active?.crumbSeparator}
           leading={
             <button
@@ -149,7 +150,9 @@ export function DashboardLayout({ nav, brand, subtitle, user, onLogout = undefin
         />
         <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col p-4 sm:p-6">
           <HeaderActionsContext.Provider value={setPageActions}>
-            <Outlet context={{ requestLogout: () => setConfirmLogout(true) } satisfies DashboardOutletContext} />
+            <HeaderMetaContext.Provider value={setPageMeta}>
+              <Outlet context={{ requestLogout: () => setConfirmLogout(true) } satisfies DashboardOutletContext} />
+            </HeaderMetaContext.Provider>
           </HeaderActionsContext.Provider>
         </main>
       </div>

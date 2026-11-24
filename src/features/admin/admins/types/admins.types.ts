@@ -16,7 +16,7 @@ export interface AdminMember {
   joinedAt: string;
 }
 
-export type AdminInvitationStatus = 'pending' | 'expired';
+export type AdminInvitationStatus = 'pending' | 'expired' | 'canceled';
 
 export interface AdminInvitation {
   id: string;
@@ -25,8 +25,9 @@ export interface AdminInvitation {
   phone?: string;
   permissions: Permission[];
   sentAt: string;
+  /** نهاية صلاحية الرابط (بعد 48 ساعة من الإرسال) */
+  expiresAt: string;
   status: AdminInvitationStatus;
-  expiresInHours?: number;
 }
 
 export interface AdminsInvitationsData {
@@ -59,3 +60,57 @@ export interface ToggleAdminStatusInput {
 }
 
 export type AdminsScenario = 'empty';
+
+export type AdminOperationType = 'capital_deposit' | 'shareholder_created' | 'shareholder_updated' | 'shareholder_suspended';
+
+/** عملية نفّذها الأدمن على مساهم. المبلغ نصّي دائمًا */
+export interface AdminOperation {
+  id: string;
+  at: string;
+  type: AdminOperationType;
+  shareholderName: string;
+  amount: string | null;
+  currency: 'USD' | 'EUR' | 'GOLD' | null;
+}
+
+export type AdminAccountEventType =
+  | 'invite_sent'
+  | 'invite_accepted'
+  | 'login'
+  | 'password_changed'
+  | 'permissions_changed'
+  | 'two_factor_enabled'
+  | 'two_factor_reset'
+  | 'suspended'
+  | 'reactivated';
+
+/** حدث على حساب الأدمن نفسه (دخول، تغيير صلاحيات، إيقاف…) */
+export interface AdminAccountEvent {
+  id: string;
+  at: string;
+  type: AdminAccountEventType;
+  /** من نفّذ الحدث: الأدمن نفسه أو السوبر أدمن */
+  actorName: string;
+  detail: string | null;
+}
+
+export interface AdminDetails {
+  admin: AdminMember;
+  phone: string | null;
+  invitedBy: string | null;
+  openSessions: number;
+  /** متى ومن أوقف الحساب (null إن كان نشطًا) */
+  suspension: { at: string; by: string } | null;
+  permissionsUpdatedAt: string | null;
+  permissionsUpdatedBy: string | null;
+  stats: {
+    shareholdersAdded: number;
+    depositsCount: number;
+    lastDepositAt: string | null;
+    /** مجموع إيداعات عملة واحدة فقط (لا نجمع عبر العملات) */
+    depositsTotal: string;
+    depositsCurrency: 'USD';
+  };
+  operations: AdminOperation[];
+  accountEvents: AdminAccountEvent[];
+}

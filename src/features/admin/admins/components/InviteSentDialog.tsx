@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, Copy, MailCheck } from 'lucide-react';
+import { Check, Copy, MailCheck, Unlink } from 'lucide-react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Button } from '@/ui';
 import type { InviteAdminResult } from '../types/admins.types.ts';
@@ -7,6 +7,8 @@ import { DialogShell } from './DialogShell.tsx';
 
 interface InviteSentDialogProps {
   result: InviteAdminResult | null;
+  /** resent: بعد «إعادة إرسال برابط جديد» (يذكر أن الرابط السابق توقف) */
+  variant?: 'sent' | 'resent';
   onClose: () => void;
 }
 
@@ -22,7 +24,7 @@ async function copyText(text: string, fallbackInput: HTMLInputElement | null): P
 }
 
 /** تأكيد إرسال الدعوة مع رابطها. الرابط يُعرض هنا مرة واحدة فقط */
-export function InviteSentDialog({ result, onClose }: InviteSentDialogProps) {
+export function InviteSentDialog({ result, variant = 'sent', onClose }: InviteSentDialogProps) {
   const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement>(null);
   const [copied, setCopied] = useState(false);
@@ -42,7 +44,7 @@ export function InviteSentDialog({ result, onClose }: InviteSentDialogProps) {
       open
       tone="success"
       icon={<MailCheck size={22} strokeWidth={2} />}
-      title={t('admins.sentDialog.title')}
+      title={variant === 'resent' ? t('admins.sentDialog.resentTitle') : t('admins.sentDialog.title')}
       description={
         <Trans
           i18nKey={invitation.phone ? 'admins.sentDialog.bodyEmailPhone' : 'admins.sentDialog.bodyEmail'}
@@ -69,6 +71,12 @@ export function InviteSentDialog({ result, onClose }: InviteSentDialogProps) {
       }
     >
       <div className="flex flex-col gap-3">
+        {variant === 'resent' && (
+          <p className="m-0 inline-flex w-fit items-center gap-2 rounded-md bg-warning-soft px-3 py-1.5 text-[13px] font-medium text-text">
+            <Unlink size={14} strokeWidth={2} className="shrink-0 text-warning" aria-hidden="true" />
+            {t('admins.sentDialog.previousStopped')}
+          </p>
+        )}
         <label htmlFor="invite-link" className="sr-only">
           {t('admins.sentDialog.linkLabel')}
         </label>

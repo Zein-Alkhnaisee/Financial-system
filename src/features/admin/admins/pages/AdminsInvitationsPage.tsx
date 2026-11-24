@@ -2,18 +2,17 @@ import { useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Alert, Button, ConfirmDialog, DropdownMenu, ResponsiveDataTable, EmptyState, Pagination, StatusBadge, Tabs, Toast } from '@/ui';
+import { Alert, Button, DropdownMenu, ResponsiveDataTable, EmptyState, Pagination, StatusBadge, Tabs, Toast } from '@/ui';
 import { AsyncState } from '@/components';
 import { env } from '@/configs/env';
-import { PATHS } from '@/configs/paths';
+import { PATHS, adminDetailsPath } from '@/configs/paths';
 import { PERM } from '@/configs/permissions';
 import { useCan } from '@/hooks/useCan';
 import { usePagination } from '@/hooks/usePagination';
-import { hoursLabel } from '@/utils';
 import { AdminStatusDialog, ResetTwoFactorDialog } from '../components/AdminConfirmDialogs.tsx';
-import { AdminDetailsDialog } from '../components/AdminDetailsDialog.tsx';
 import { EditPermissionsDialog } from '../components/EditPermissionsDialog.tsx';
 import { InviteAdminDialog } from '../components/InviteAdminDialog.tsx';
+import { CancelInvitationDialog, ResendInvitationDialog } from '../components/InvitationDialogs.tsx';
 import { InviteSentDialog } from '../components/InviteSentDialog.tsx';
 import { PermissionChips } from '../components/PermissionChips.tsx';
 import { useAdminsInvitations, type ToastNotice } from '../hooks/useAdminsInvitations.ts';
@@ -22,7 +21,7 @@ import type { AdminInvitation, AdminMember, AdminsScenario, InviteAdminResult } 
 type ActiveTab = 'admins' | 'invitations';
 
 export function AdminsInvitationsPage() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const can = useCan();
   const [params] = useSearchParams();
@@ -36,9 +35,10 @@ export function AdminsInvitationsPage() {
   const [sentInvite, setSentInvite] = useState<InviteAdminResult | null>(null);
   const [editingAdmin, setEditingAdmin] = useState<AdminMember | null>(null);
   const [statusTarget, setStatusTarget] = useState<AdminMember | null>(null);
-  const [detailsTarget, setDetailsTarget] = useState<AdminMember | null>(null);
   const [twoFactorTarget, setTwoFactorTarget] = useState<AdminMember | null>(null);
   const [cancelTarget, setCancelTarget] = useState<AdminInvitation | null>(null);
+  const [resendTarget, setResendTarget] = useState<AdminInvitation | null>(null);
+  const [resentInvite, setResentInvite] = useState<InviteAdminResult | null>(null);
   const [toast, setToast] = useState<ToastNotice | null>(null);
 
   useEffect(() => {
@@ -69,6 +69,10 @@ export function AdminsInvitationsPage() {
     onPermissionsUpdated: () => setEditingAdmin(null),
     onStatusChanged: () => setStatusTarget(null),
     onInvitationCanceled: () => setCancelTarget(null),
+    onInvitationResent: (result) => {
+      setResendTarget(null);
+      setResentInvite(result);
+    },
     onTwoFactorReset: () => setTwoFactorTarget(null),
   });
 
@@ -100,7 +104,12 @@ export function AdminsInvitationsPage() {
       render: (row: AdminMember) => (
         <div className="flex flex-col gap-0.5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-semibold text-heading">{row.name}</span>
+            <a
+              href={`#${adminDetailsPath(row.id)}`}
+              className="font-semibold text-heading no-underline hover:text-primary-text hover:underline"
+            >
+              {row.name}
+            </a>
             {row.isSuperAdmin && (
               <span
                 title={t('admins.superAdminHint')}
@@ -152,7 +161,7 @@ export function AdminsInvitationsPage() {
               {
                 key: 'details',
                 label: t('admins.actions.viewDetails'),
-                onSelect: () => setDetailsTarget(row),
+                onSelect: () => navigate(adminDetailsPath(row.id)),
               },
               {
                 key: 'edit-permissions',
@@ -182,6 +191,13 @@ export function AdminsInvitationsPage() {
     },
   ];
 
+  const INVITATION_BADGE = { pending: 'invited', expired: 'expired', canceled: 'closed' } as const;
+  const ltrCell = (value: string) => (
+    <bdi dir="ltr" className="text-sm text-text tabular-nums">
+      {value}
+    </bdi>
+  );
+
   const invitationColumns = [
     {
       key: 'invitee',
@@ -192,6 +208,11 @@ export function AdminsInvitationsPage() {
           <bdi dir="ltr" className="w-fit text-xs text-text-muted">
             {row.email}
           </bdi>
+          {row.phone && (
+            <bdi dir="ltr" className="w-fit text-xs text-text-muted tabular-nums">
+              {row.phone}
+            </bdi>
+          )}
         </div>
       ),
     },
@@ -200,26 +221,14 @@ export function AdminsInvitationsPage() {
       label: t('admins.columns.permissions'),
       render: (row: AdminInvitation) => <PermissionChips permissions={row.permissions} />,
     },
-    {
-      key: 'sentAt',
-      label: t('admins.columns.sentAt'),
-      render: (row: AdminInvitation) => (
-        <bdi dir="ltr" className="text-sm text-text tabular-nums">
-          {row.sentAt}
-        </bdi>
-      ),
-    },
+    { key: 'sentAt', label: t('admins.columns.sent'), render: (row: AdminInvitation) => ltrCell(row.sentAt) },
+    { key: 'expiresAt', label: t('admins.columns.expires'), render: (row: AdminInvitation) => ltrCell(row.expiresAt) },
     {
       key: 'status',
       label: t('admins.columns.status'),
-      render: (row: AdminInvitation) => {
-        if (row.status === 'pending') {
-          const hrs = row.expiresInHours ?? 24;
-          const label = i18n.language === 'en' ? `Expires in ${hrs}h` : `تنتهي خلال ${hoursLabel(hrs)}`;
-          return <StatusBadge status="pending" label={label} />;
-        }
-        return <StatusBadge status="expired" label={t('status.expired')} />;
-      },
+      render: (row: AdminInvitation) => (
+        <StatusBadge status={INVITATION_BADGE[row.status]} label={t(`admins.invitationStatus.${row.status}`)} />
+      ),
     },
     {
       key: 'actions',
@@ -232,16 +241,21 @@ export function AdminsInvitationsPage() {
             {
               key: 'resend',
               label: t('admins.actions.resendInvite'),
-              disabled: resendMutation.isPending,
-              onSelect: () => resendMutation.mutate(row),
+              onSelect: () => {
+                resendMutation.reset();
+                setResendTarget(row);
+              },
             },
-            {
-              key: 'cancel',
-              label: t('admins.actions.cancelInvite'),
-              tone: 'danger',
-              separatorBefore: true,
-              onSelect: () => setCancelTarget(row),
-            },
+            ...(row.status === 'pending'
+              ? [
+                  {
+                    key: 'cancel',
+                    label: t('admins.actions.cancelInvite'),
+                    tone: 'danger',
+                    onSelect: () => setCancelTarget(row),
+                  },
+                ]
+              : []),
           ]}
         />
       ),
@@ -274,7 +288,7 @@ export function AdminsInvitationsPage() {
             onChange={(key: string) => setActiveTab(key as ActiveTab)}
             tabs={[
               { key: 'admins', label: t('admins.tabs.admins'), count: isLoading ? undefined : admins.length },
-              { key: 'invitations', label: t('admins.tabs.invitations'), count: isLoading ? undefined : invitations.length },
+              { key: 'invitations', label: t('admins.tabs.invitations'), count: isLoading ? undefined : invitations.filter((i) => i.status === 'pending').length },
             ]}
           />
         </div>
@@ -282,7 +296,12 @@ export function AdminsInvitationsPage() {
         <div className="flex-1 p-3 sm:p-5">
           <AsyncState isLoading={isLoading} isError={query.isError} isEmpty={false} empty={undefined} onRetry={() => query.refetch()}>
             {activeTab === 'admins' ? (
-              <ResponsiveDataTable columns={adminColumns} rows={adminsPager.pageItems} emptyText={t('admins.empty.admins')} />
+              <ResponsiveDataTable
+                columns={adminColumns}
+                rows={adminsPager.pageItems}
+                emptyText={t('admins.empty.admins')}
+                onRowClick={(row: AdminMember) => navigate(adminDetailsPath(row.id))}
+              />
             ) : invitations.length === 0 ? (
               <EmptyState
                 title={t('admins.empty.invitationsTitle')}
@@ -300,7 +319,10 @@ export function AdminsInvitationsPage() {
                 }
               />
             ) : (
-              <ResponsiveDataTable columns={invitationColumns} rows={invitationsPager.pageItems} />
+              <div className="flex flex-col gap-3">
+                <p className="m-0 text-[13px] text-text-muted">{t('admins.invitationsHint')}</p>
+                <ResponsiveDataTable columns={invitationColumns} rows={invitationsPager.pageItems} />
+              </div>
             )}
           </AsyncState>
         </div>
@@ -368,36 +390,21 @@ export function AdminsInvitationsPage() {
         onConfirm={(admin) => twoFactorMutation.mutate(admin)}
       />
 
-      <AdminDetailsDialog
-        admin={detailsTarget}
-        onClose={() => setDetailsTarget(null)}
-        onEditPermissions={(admin) => {
-          setDetailsTarget(null);
-          permissionsMutation.reset();
-          setEditingAdmin(admin);
-        }}
+      <ResendInvitationDialog
+        invitation={resendTarget}
+        loading={resendMutation.isPending}
+        onCancel={() => setResendTarget(null)}
+        onConfirm={(inv) => resendMutation.mutate(inv)}
       />
 
-      <ConfirmDialog
-        open={cancelTarget !== null}
-        id="cancel-admin-invitation"
-        tone="danger"
-        title={t('admins.cancelDialog.title', { name: cancelTarget?.name ?? '' })}
-        confirmLabel={t('admins.cancelDialog.confirm')}
-        cancelLabel={t('common.back')}
+      <InviteSentDialog result={resentInvite} variant="resent" onClose={() => setResentInvite(null)} />
+
+      <CancelInvitationDialog
+        invitation={cancelTarget}
         loading={cancelMutation.isPending}
         onCancel={() => setCancelTarget(null)}
-        onConfirm={() => {
-          if (!cancelTarget) return;
-          cancelMutation.mutate(cancelTarget);
-        }}
-      >
-        {t('admins.cancelDialog.bodyPrefix')}{' '}
-        <bdi dir="ltr" className="font-medium text-text">
-          {cancelTarget?.email}
-        </bdi>{' '}
-        {t('admins.cancelDialog.bodySuffix')}
-      </ConfirmDialog>
+        onConfirm={(inv) => cancelMutation.mutate(inv)}
+      />
 
       {toast && (
         <div className="fixed bottom-6 inset-inline-end-6 z-[var(--z-toast)]">

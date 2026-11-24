@@ -4,6 +4,11 @@ import { cx } from '../../lib/cx.ts';
 
 var TH = 'bg-surface-2 px-4 py-3 font-medium whitespace-nowrap text-text-muted first:rounded-ss-md last:rounded-se-md';
 var TD = 'border-t border-border px-4 py-3';
+/** نقرة داخل عنصر تفاعلي في الصف (زر، رابط، قائمة) لا تُعتبر نقرة على الصف */
+export function isInteractiveClick(e) {
+  var el = e.target;
+  return !!(el && el.closest && el.closest('a,button,input,select,textarea,label,[role="menu"],[role="menuitem"]'));
+}
 export function DataTable(props) {
   var cols = props.columns || [];
   var rows = props.rows || [];
@@ -16,7 +21,11 @@ export function DataTable(props) {
         ? h('tr', null, h('td', { colSpan: cols.length, className: TD + ' text-center text-text-muted' }, props.emptyText || 'لا توجد بيانات بعد.'))
         : rows.map(function (r, i) {
           var key = r.id != null ? r.id : i;
-          return h('tr', { key: key, className: cx('hover:bg-surface-2', props.selectedId != null && props.selectedId === r.id && 'bg-primary-soft') },
+          return h('tr', {
+            key: key,
+            className: cx('hover:bg-surface-2', props.onRowClick && 'cursor-pointer', props.selectedId != null && props.selectedId === r.id && 'bg-primary-soft'),
+            onClick: props.onRowClick ? function (e) { if (!isInteractiveClick(e)) props.onRowClick(r); } : undefined
+          },
             cols.map(function (c) {
               return h('td', { key: c.key, className: cx(TD, c.align === 'end' && 'text-end') }, c.render ? c.render(r) : r[c.key]);
             }));

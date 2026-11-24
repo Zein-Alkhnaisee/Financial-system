@@ -17,3 +17,31 @@ export function useHeaderActions(actions: ReactNode): boolean {
   }, [setActions, actions]);
   return setActions !== null;
 }
+
+export interface HeaderCrumb {
+  label: string;
+  href?: string;
+}
+
+export interface HeaderMeta {
+  title: string;
+  breadcrumb?: HeaderCrumb[];
+}
+
+type SetHeaderMeta = (meta: HeaderMeta | null) => void;
+
+export const HeaderMetaContext = createContext<SetHeaderMeta | null>(null);
+
+/**
+ * يتيح لشاشة فرعية (مثل تفاصيل أدمن) تغيير عنوان الرأس ومسار الصفحة بدل عنوان عنصر القائمة.
+ * مرّر null أثناء التحميل لإبقاء العنوان الافتراضي.
+ */
+export function useHeaderMeta(meta: HeaderMeta | null): void {
+  const setMeta = useContext(HeaderMetaContext);
+  const key = meta ? JSON.stringify(meta) : '';
+  useEffect(() => {
+    if (!setMeta) return undefined;
+    setMeta(key ? (JSON.parse(key) as HeaderMeta) : null);
+    return () => setMeta(null);
+  }, [setMeta, key]);
+}

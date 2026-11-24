@@ -1,5 +1,7 @@
 export { AdminsInvitationsPage } from './pages/AdminsInvitationsPage.tsx';
+export { AdminDetailsPage } from './pages/AdminDetailsPage.tsx';
 export type {
+  AdminDetails,
   AdminInvitation,
   AdminInvitationStatus,
   AdminMember,

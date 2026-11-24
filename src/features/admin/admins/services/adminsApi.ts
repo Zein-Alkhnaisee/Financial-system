@@ -1,6 +1,8 @@
 import { env } from '@/configs/env';
+import { MOCK_ADMIN_EXTRAS } from '../mocks/adminDetails.mock.ts';
 import { INITIAL_MOCK_ADMINS, INITIAL_MOCK_INVITATIONS } from '../mocks/admins.mock.ts';
 import type {
+  AdminDetails,
   AdminInvitation,
   AdminMember,
   AdminsInvitationsData,
@@ -32,8 +34,8 @@ export function resetAdminsMockState() {
   mockInvitations = INITIAL_MOCK_INVITATIONS.map((i) => ({ ...i, permissions: [...i.permissions] }));
 }
 
-function nowTimestamp(): string {
-  const d = new Date();
+function nowTimestamp(offsetHours = 0): string {
+  const d = new Date(Date.now() + offsetHours * 3_600_000);
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
@@ -59,7 +61,7 @@ export async function inviteAdmin(input: InviteAdminInput): Promise<InviteAdminR
   await wait(250);
   const normalizedEmail = input.email.trim().toLowerCase();
   const existsInAdmins = mockAdmins.some((a) => a.email.toLowerCase() === normalizedEmail);
-  const existsInInvites = mockInvitations.some((i) => i.email.toLowerCase() === normalizedEmail);
+  const existsInInvites = mockInvitations.some((i) => i.status === 'pending' && i.email.toLowerCase() === normalizedEmail);
   if (existsInAdmins) {
     throw new AdminsApiError('هذا البريد مسجّل مسبقًا كأدمن في الشركة.', 'email');
   }
@@ -73,14 +75,13 @@ export async function inviteAdmin(input: InviteAdminInput): Promise<InviteAdminR
     phone: input.phone,
     permissions: [...input.permissions],
     sentAt: nowTimestamp(),
+    expiresAt: nowTimestamp(INVITE_VALID_HOURS),
     status: 'pending',
-    expiresInHours: INVITE_VALID_HOURS,
   };
   mockInvitations = [invitation, ...mockInvitations];
-  const token = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
   return {
     invitation: { ...invitation, permissions: [...invitation.permissions] },
-    inviteUrl: `https://app.reemlink.com/invite/${token}`,
+    inviteUrl: newInviteUrl(),
   };
 }
 
@@ -106,7 +107,13 @@ export async function toggleAdminStatus({ adminId, status }: ToggleAdminStatusIn
   return { ...updated, permissions: [...updated.permissions] };
 }
 
-export async function resendInvitation(invitationId: string): Promise<AdminInvitation> {
+function newInviteUrl(): string {
+  const token = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+  return `https://app.reemlink.com/invite/${token}`;
+}
+
+/** يُبطل الرابط السابق ويرسل رابطًا جديدًا صالحًا 48 ساعة بالصلاحيات نفسها */
+export async function resendInvitation(invitationId: string): Promise<InviteAdminResult> {
   if (!env.useMocks) throw new Error('admins-api-not-connected');
   await wait(250);
   const target = mockInvitations.find((i) => i.id === invitationId);
@@ -114,17 +121,22 @@ export async function resendInvitation(invitationId: string): Promise<AdminInvit
   const updated: AdminInvitation = {
     ...target,
     sentAt: nowTimestamp(),
+    expiresAt: nowTimestamp(INVITE_VALID_HOURS),
     status: 'pending',
-    expiresInHours: INVITE_VALID_HOURS,
   };
   mockInvitations = mockInvitations.map((i) => (i.id === invitationId ? updated : i));
-  return { ...updated, permissions: [...updated.permissions] };
+  return { invitation: { ...updated, permissions: [...updated.permissions] }, inviteUrl: newInviteUrl() };
 }
 
-export async function cancelInvitation(invitationId: string): Promise<void> {
+/** يُلغي الدعوة: يتوقف رابطها فورًا وتبقى في القائمة بحالة «ملغاة» */
+export async function cancelInvitation(invitationId: string): Promise<AdminInvitation> {
   if (!env.useMocks) throw new Error('admins-api-not-connected');
   await wait(250);
-  mockInvitations = mockInvitations.filter((i) => i.id !== invitationId);
+  const target = mockInvitations.find((i) => i.id === invitationId);
+  if (!target) throw new Error('تعذّر العثور على الدعوة.');
+  const updated: AdminInvitation = { ...target, status: 'canceled' };
+  mockInvitations = mockInvitations.map((i) => (i.id === invitationId ? updated : i));
+  return { ...updated, permissions: [...updated.permissions] };
 }
 
 /** يلغي ربط تطبيق المصادقة؛ يُطلب من الأدمن إعداده من جديد عند دخوله التالي */
@@ -137,4 +149,29 @@ export async function resetAdminTwoFactor(adminId: string): Promise<AdminMember>
   const updated: AdminMember = { ...target, twoFactorEnabled: false };
   mockAdmins = mockAdmins.map((a) => (a.id === adminId ? updated : a));
   return { ...updated, permissions: [...updated.permissions] };
+}
+
+/** تفاصيل أدمن واحد لصفحة التفاصيل. يُرجع null إن لم يوجد */
+export async function getAdminDetails(adminId: string): Promise<AdminDetails | null> {
+  if (!env.useMocks) throw new Error('admins-api-not-connected');
+  await wait();
+  const admin = mockAdmins.find((a) => a.id === adminId);
+  if (!admin) return null;
+  const extras = MOCK_ADMIN_EXTRAS[adminId] ?? {
+    phone: null,
+    invitedBy: null,
+    openSessions: 0,
+    suspension: null,
+    permissionsUpdatedAt: null,
+    permissionsUpdatedBy: null,
+    stats: { shareholdersAdded: 0, depositsCount: 0, lastDepositAt: null, depositsTotal: '0.00', depositsCurrency: 'USD' as const },
+    operations: [],
+    accountEvents: [],
+  };
+  return {
+    ...extras,
+    admin: { ...admin, permissions: [...admin.permissions] },
+    operations: extras.operations.map((o) => ({ ...o })),
+    accountEvents: extras.accountEvents.map((e) => ({ ...e })),
+  };
 }

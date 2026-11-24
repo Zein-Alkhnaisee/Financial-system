@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { DataTable } from './DataTable.tsx';
+import { DataTable, isInteractiveClick } from './DataTable.tsx';
 
 export interface ResponsiveColumn<Row> {
   key: string;
@@ -16,6 +16,8 @@ interface ResponsiveDataTableProps<Row extends { id?: string | number }> {
   primaryKey?: string;
   /** مفتاح عمود الإجراءات الذي يوضع في زاوية البطاقة (الافتراضي: عمود بلا عنوان) */
   actionsKey?: string;
+  /** نقرة على الصف/البطاقة (تُتجاهل النقرات على الأزرار والروابط داخله) */
+  onRowClick?: (row: Row) => void;
 }
 
 const DESKTOP_QUERY = '(min-width: 768px)';
@@ -44,6 +46,7 @@ export function ResponsiveDataTable<Row extends { id?: string | number }>({
   emptyText,
   primaryKey,
   actionsKey,
+  onRowClick,
 }: ResponsiveDataTableProps<Row>) {
   const isDesktop = useIsDesktop();
   const primary = columns.find((c) => c.key === primaryKey) ?? columns[0];
@@ -51,7 +54,7 @@ export function ResponsiveDataTable<Row extends { id?: string | number }>({
   const details = columns.filter((c) => c !== primary && c !== actions);
   const cell = (c: ResponsiveColumn<Row>, row: Row) => (c.render ? c.render(row) : ((row as Record<string, unknown>)[c.key] as ReactNode));
 
-  if (isDesktop) return <DataTable columns={columns} rows={rows} emptyText={emptyText} />;
+  if (isDesktop) return <DataTable columns={columns} rows={rows} emptyText={emptyText} onRowClick={onRowClick} />;
 
   return (
     <div>
@@ -60,7 +63,11 @@ export function ResponsiveDataTable<Row extends { id?: string | number }>({
         ) : (
           <ul className="m-0 flex list-none flex-col gap-3 p-0">
             {rows.map((row, i) => (
-              <li key={row.id ?? i} className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4 shadow-card">
+              <li
+                key={row.id ?? i}
+                onClick={onRowClick ? (e) => !isInteractiveClick(e) && onRowClick(row) : undefined}
+                className={`flex flex-col gap-3 rounded-lg border border-border bg-surface p-4 shadow-card ${onRowClick ? 'cursor-pointer transition-colors hover:border-primary/40' : ''}`}
+              >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">{cell(primary, row)}</div>
                   {actions && <div className="-me-1 -mt-1 shrink-0">{cell(actions, row)}</div>}

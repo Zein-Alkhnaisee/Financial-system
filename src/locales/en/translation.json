@@ -87,7 +87,9 @@
       "permissions": "Permissions",
       "lastLogin": "Last Login",
       "sentAt": "Sent At",
-      "status": "Status"
+      "status": "Status",
+      "sent": "Sent",
+      "expires": "Expires"
     },
     "actions": {
       "adminMenuAria": "Actions for {{name}}",
@@ -95,15 +97,15 @@
       "editPermissions": "Edit Permissions",
       "suspend": "Suspend Account",
       "reactivate": "Reactivate Account",
-      "resendInvite": "Resend Invitation",
-      "cancelInvite": "Cancel Invitation",
+      "resendInvite": "Resend with a new link",
+      "cancelInvite": "Cancel invitation",
       "viewDetails": "View details",
       "resetTwoFactor": "Reset two-factor authentication"
     },
     "empty": {
       "admins": "No admins registered yet.",
-      "invitationsTitle": "No pending invitations",
-      "invitationsDesc": "Sent admin invitations will appear here until accepted or canceled."
+      "invitationsTitle": "No invitations",
+      "invitationsDesc": "Invitations you send appear here with their status: awaiting acceptance, expired, or canceled."
     },
     "guard": {
       "title": "Super Admin access only",
@@ -170,10 +172,16 @@
       "permissionsTitle": "Permissions they'll get back"
     },
     "cancelDialog": {
-      "title": "Cancel invitation for {{name}}?",
+      "title": "Cancel invitation?",
+      "points": [
+        "The link stops working immediately.",
+        "If they open it, they'll see “This invitation was canceled”.",
+        "You can send a new invitation at any time."
+      ],
+      "intro": "What happens after canceling",
       "confirm": "Cancel Invitation",
-      "bodyPrefix": "The invitation link sent to",
-      "bodySuffix": "will be invalidated and can no longer be used."
+      "back": "Go back",
+      "to": "The invitation sent to"
     },
     "permissions": {
       "shareholders.view": {
@@ -221,7 +229,9 @@
       "note": "If the email doesn't arrive, copy the link and send it yourself. Valid for 48 hours, usable once. The link won't be shown again after you close this window.",
       "copy": "Copy Invitation Link",
       "copied": "Copied",
-      "done": "Done"
+      "done": "Done",
+      "resentTitle": "New invitation sent",
+      "previousStopped": "The previous link no longer works."
     },
     "permissionGroups": {
       "shareholders": "Shareholders",
@@ -252,6 +262,97 @@
       "never": "Never signed in",
       "editPermissions": "Edit Permissions",
       "close": "Close"
+    },
+    "detailsPage": {
+      "roleAdmin": "Admin",
+      "roleSuperAdmin": "Super Admin",
+      "profile": {
+        "email": "Email",
+        "phone": "Phone",
+        "joinedAt": "Joined",
+        "invitedBy": "Invited by",
+        "lastLogin": "Last sign-in",
+        "sessions": "Open sessions",
+        "twoFactor": "Two-factor",
+        "twoFactorOn": "Enabled",
+        "twoFactorOff": "Not enabled",
+        "noSessions": "None",
+        "oneSession": "1 session",
+        "twoSessions": "2 sessions",
+        "manySessions": "{{count}} sessions",
+        "never": "Never signed in",
+        "none": "—",
+        "founder": "Founder"
+      },
+      "permissions": {
+        "title": "Permissions",
+        "count": "{{count}} of {{total}}",
+        "lastEdit": "Last edited: {{at}} by {{by}}",
+        "neverEdited": "Not edited since joining.",
+        "allPermissions": "The super admin has every permission, and they can't be changed."
+      },
+      "stats": {
+        "shareholders": "Shareholders added",
+        "shareholdersHint": "Since joining",
+        "deposits": "Deposits recorded",
+        "depositsLast": "Latest {{date}}",
+        "depositsNone": "No deposits yet",
+        "total": "Total deposits"
+      },
+      "tabs": {
+        "operations": "Activity",
+        "account": "Account log"
+      },
+      "operationsHint": "What this admin did to shareholders and funds, newest first.",
+      "accountHint": "What happened on their account: invitation, sign-ins, password, permissions, and suspension.",
+      "columns": {
+        "time": "Time",
+        "operation": "Action",
+        "shareholder": "Shareholder",
+        "amount": "Amount",
+        "event": "Event",
+        "details": "Details",
+        "by": "By"
+      },
+      "operationTypes": {
+        "capital_deposit": "Deposit recorded",
+        "shareholder_created": "Shareholder added",
+        "shareholder_updated": "Shareholder edited",
+        "shareholder_suspended": "Shareholder suspended"
+      },
+      "eventTypes": {
+        "invite_sent": "Invitation sent",
+        "invite_accepted": "Invitation accepted, account created",
+        "login": "Signed in from the desktop app",
+        "password_changed": "Password changed",
+        "permissions_changed": "Permissions changed",
+        "two_factor_enabled": "Two-factor enabled",
+        "two_factor_reset": "Two-factor reset",
+        "suspended": "Account suspended",
+        "reactivated": "Account reactivated"
+      },
+      "emptyOperations": "This admin hasn't performed any action yet.",
+      "emptyEvents": "No events on this account yet.",
+      "viewAllAudit": "View all in the audit log",
+      "notFoundTitle": "Admin not found",
+      "notFoundBody": "The account may have been removed, or the link is wrong.",
+      "backToList": "Back to Admins & Invitations",
+      "suspendedTitle": "This account is suspended",
+      "suspendedBody": "Suspended by {{by}} on {{at}}. They can't sign in, and their past actions stay in the audit log."
+    },
+    "invitationsHint": "An invitation's permissions can't be changed after sending. To change them, cancel the invitation and send a new one.",
+    "invitationStatus": {
+      "pending": "Awaiting acceptance",
+      "expired": "Expired",
+      "canceled": "Canceled"
+    },
+    "resendDialog": {
+      "title": "Send a new invitation?",
+      "body": "The previous link stops working immediately, and they get a new link valid for 48 hours with the same permissions:",
+      "permissionsTitle": "Permissions",
+      "hint": "To change permissions: cancel the invitation, then send a new one from “Invite Admin”.",
+      "confirm": "Send New Invitation",
+      "to": "To"
     }
   },
   "phone": {

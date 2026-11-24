@@ -11,8 +11,13 @@ export const PATHS = {
     statements: '/admin/statements',
     profits: '/admin/profits',
     security: '/admin/security',
+    /** تفاصيل أدمن: `${adminDetails}/:adminId` — استخدم adminDetailsPath(id) */
+    adminDetails: '/admin/security/admins',
     auditLogs: '/admin/audit-logs',
     profile: '/admin/profile',
   },
   shareholder: { base: '/app', login: '/app/login', home: '/app/wallet' },
 };
+
+/** مسار صفحة تفاصيل أدمن */
+export const adminDetailsPath = (adminId: string) => `${PATHS.admin.adminDetails}/${encodeURIComponent(adminId)}`;
