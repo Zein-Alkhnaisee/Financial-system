@@ -15,10 +15,9 @@ const wait = (ms = 400) => new Promise((resolve) => setTimeout(resolve, ms));
  * - بريد يبدأ بـ locked        ← محاولات كثيرة
  * - بريد يبدأ بـ suspended     ← حساب موقوف
  * - بريد يبدأ بـ limited       ← أدمن بصلاحية عرض فقط (limited@reemlink.test)
- * - بريد يبدأ بـ new أو setup   ← التحقق الثنائي غير مفعّل: دخول مباشر + توصية اختيارية في أول دخول (new-admin@reemlink.test)
- * - أي شيء آخر                 ← التحقق الثنائي مفعّل: بعد كلمة المرور يُطلب كود التطبيق
- * حالة التفعيل لكل حساب تتغير من «التحقق الثنائي» (أو إعادة تعيين الأدمن) وتبقى بعد الخروج.
- * الجلسة تُصدَر هنا فقط إذا كان التحقق الثنائي غير مفعّل. وإلا تأتي من adminTwoFactorService بعد التحقق.
+ * - أي شيء آخر                 ← دخول ناجح كسوبر أدمن
+ * التحقق الثنائي اختياري: المصدر الوحيد هو حالة الحساب المحفوظة (غير المضبوط = معطّل). مفعّل ← تحدّي كود قبل إصدار الجلسة،
+ * معطّل ← جلسة مباشرة مع علم يقول هل تُعرض توصية أول دخول (غير حاجبة).
  */
 export async function loginAdmin(email: string, password: string): Promise<AdminLoginResult> {
   if (!env.useMocks) throw new AuthApiError('unknown');
@@ -27,12 +26,8 @@ export async function loginAdmin(email: string, password: string): Promise<Admin
   if (email.startsWith('suspended')) throw new AuthApiError('suspended');
   if (password === 'wrong-password') throw new AuthApiError('invalid-credentials');
   const account = getTwoFactorAccount(email);
-  if (account.enabled) return { status: 'two-factor-required', challengeId: createTwoFactorChallenge(email, 'login') };
-  return {
-    status: 'authenticated',
-    session: mockAdminSession(email),
-    showTwoFactorRecommendation: !account.recommendationDismissed,
-  };
+  if (account.enabled) return { status: 'two-factor-required', challengeId: createTwoFactorChallenge(email, 'login'), email };
+  return { status: 'authenticated', session: mockAdminSession(email), showTwoFactorRecommendation: !account.recommendationDismissed };
 }
 
 /** الرد نفسه سواء كان البريد مسجّلًا أم لا، حتى لا يُكشف وجود الحسابات */

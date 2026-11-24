@@ -45,7 +45,7 @@ export const INITIAL_MOCK_ADMINS: AdminMember[] = [
     permissions: [],
     lastLoginAt: '2026-11-18 09:41',
     status: 'active',
-    twoFactorEnabled: true,
+    twoFactorEnabled: false,
     joinedAt: '2025-01-10',
   },
   {

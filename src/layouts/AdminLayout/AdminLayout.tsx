@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { TwoFactorRecommendation } from '@/features/auth/components/TwoFactorRecommendation.tsx';
 import { DashboardLayout } from '@/layouts/DashboardLayout';
 import { ADMIN_NAV } from '@/configs/navigation';
 import { can } from '@/configs/permissions';
 import { PATHS } from '@/configs/paths';
-import { TwoFactorRecommendation } from '@/features/auth';
 import { useAuthStore } from '@/store/authStore';
 import { formatLongDate } from '@/utils';
 
@@ -14,8 +14,6 @@ export function AdminLayout() {
   const location = useLocation();
   const { user, permissions, logout } = useAuthStore();
   const firstName = user?.name?.trim().split(/\s+/)[0] ?? '';
-  // يضع الدخول علمًا في حالة التنقل عند أول دخول بلا تحقق ثنائي. التوصية اختيارية وغير حاجبة
-  const showRecommendation = (location.state as { twoFactorRecommendation?: boolean } | null)?.twoFactorRecommendation === true;
   const homeCrumb = { label: t('nav.home'), href: `#${PATHS.admin.home}` };
 
   const nav = ADMIN_NAV.filter((i) => can(permissions, i.permission)).map((i) => {
@@ -25,21 +23,23 @@ export function AdminLayout() {
       : { ...i, label, title: label, breadcrumb: [homeCrumb, { label }] };
   });
 
+  // توصية أول دخول: تأتي من حالة التنقل بعد تسجيل الدخول، اختيارية وغير حاجبة، وتختفي نهائيًا بعد «لاحقًا» أو «فعّل الآن»
+  const wantsRecommendation = (location.state as { twoFactorRecommendation?: boolean } | null)?.twoFactorRecommendation === true;
+  const banner = wantsRecommendation && user?.email ? (
+    <TwoFactorRecommendation
+      email={user.email}
+      onEnable={() => navigate(PATHS.admin.twoFactor, { state: { startTwoFactorSetup: true } })}
+      onDismissed={() => navigate(`${location.pathname}${location.search}`, { replace: true, state: null })}
+    />
+  ) : null;
+
   return (
     <DashboardLayout
+      banner={banner}
       nav={nav}
       brand={t('common.appName')}
       subtitle={t('common.adminPanel')}
       user={user}
-      banner={
-        showRecommendation && user?.email ? (
-          <TwoFactorRecommendation
-            email={user.email}
-            onEnable={() => navigate(PATHS.admin.twoFactor, { state: { startTwoFactorSetup: true } })}
-            onDismissed={() => navigate(location.pathname, { replace: true, state: null })}
-          />
-        ) : null
-      }
       accountMenu={{
         onProfile: () => navigate(PATHS.admin.profile),
         onChangePassword: () => navigate(`${PATHS.admin.profile}?action=change-password`),

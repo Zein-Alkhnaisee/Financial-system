@@ -149,6 +149,7 @@ export function DashboardLayout({ nav, brand, subtitle, user, onLogout = undefin
           showLanguageToggle={false}
         />
         <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col p-4 sm:p-6">
+          {banner}
           <HeaderActionsContext.Provider value={setPageActions}>
             <HeaderMetaContext.Provider value={setPageMeta}>
               <Outlet context={{ requestLogout: () => setConfirmLogout(true) } satisfies DashboardOutletContext} />

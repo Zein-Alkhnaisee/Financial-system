@@ -8,63 +8,64 @@ import { PATHS } from '@/configs/paths';
 import { useAuthStore } from '@/store/authStore';
 import { AdminAuthSplit } from '../components/AdminAuthShell.tsx';
 import { AuthNotice } from '../components/AuthNotice.tsx';
+import { TwoFactorChallenge } from '../components/TwoFactorChallenge.tsx';
 import { loginAdmin } from '../services/adminAuthService.ts';
+import type { AdminSession } from '../types/auth.types.ts';
 import { noticeForError, readNotice, type AuthNoticeKey } from '../utils/authNotices.ts';
 import { loginSchema } from '../schemas/authSchemas.ts';
-import { TwoFactorChallenge } from '../components/TwoFactorChallenge.tsx';
-import type { AdminSession } from '../types/auth.types.ts';
 import { AUTH_FIELDS, AUTH_HEAD, AUTH_LINK, AUTH_SUBMIT, AUTH_SUBTITLE, AUTH_TITLE } from '@/layouts/AuthLayout';
-
-/** مراحل الدخول: كلمة المرور ← (كود التحقق فقط إذا كان التحقق الثنائي مفعّلًا) ← الجلسة. التحدّي يبقى في الذاكرة فقط */
-type Stage = { kind: 'credentials' } | { kind: 'challenge'; challengeId: string; email: string };
 
 export function AdminLoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const { token, role, login } = useAuthStore();
-  const [stage, setStage] = useState<Stage>({ kind: 'credentials' });
   // الرسالة تأتي إمّا من تحويل سابق (خروج، انتهاء جلسة، تغيير كلمة المرور) أو من نتيجة محاولة الدخول
   const [notice, setNotice] = useState<AuthNoticeKey | null>(() => readNotice(location.state));
-  // يبقى علم التوصية مع أي تحويل تلقائي بعد حفظ الجلسة (الحارس أسفل) فلا يضيع عند التحويل
-  const [recommend, setRecommend] = useState(false);
+  // تحدّي الكود يظهر فقط للحساب المفعّل فيه التحقق الثنائي. غير ذلك: دخول مباشر
+  const [challenge, setChallenge] = useState<{ id: string; email: string } | null>(null);
+  // حارس «مسجّل دخوله أصلًا» أدناه يعيد التوجيه فور تحديث الـ store، فيحمل هو أيضًا علم توصية أول دخول
+  const [showRecommendation, setShowRecommendation] = useState(false);
   const { control, handleSubmit, formState: { isSubmitting } } = useForm({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: '', password: '' },
   });
 
-  if (token && role === 'admin') return <Navigate to={PATHS.admin.home} replace state={recommend ? { twoFactorRecommendation: true } : null} />;
-
-  function finishLogin(session: AdminSession, showTwoFactorRecommendation = false) {
-    setRecommend(showTwoFactorRecommendation);
-    login({ token: session.token, role: 'admin', user: session.user, permissions: session.permissions });
-    // التوصية اختيارية وغير حاجبة: علم يُقرأ في الإطار بعد الدخول مباشرة
-    navigate(PATHS.admin.home, { replace: true, state: showTwoFactorRecommendation ? { twoFactorRecommendation: true } : null });
+  if (token && role === 'admin') {
+    return <Navigate to={PATHS.admin.home} replace state={showRecommendation ? { twoFactorRecommendation: true } : null} />;
   }
 
-  function backToCredentials(next?: AuthNoticeKey) {
-    setNotice(next ?? null);
-    setStage({ kind: 'credentials' });
+  function completeLogin(session: AdminSession, showTwoFactorRecommendation: boolean) {
+    setShowRecommendation(showTwoFactorRecommendation);
+    login({ token: session.token, role: 'admin', user: session.user, permissions: session.permissions });
+    navigate(PATHS.admin.home, { replace: true, state: showTwoFactorRecommendation ? { twoFactorRecommendation: true } : null });
   }
 
   async function onSubmit(values: z.infer<typeof loginSchema>) {
     setNotice(null);
     try {
-      const email = values.email.trim();
-      const result = await loginAdmin(email, values.password);
-      if (result.status === 'authenticated') {
-        finishLogin(result.session, result.showTwoFactorRecommendation);
+      const result = await loginAdmin(values.email.trim(), values.password);
+      if (result.status === 'two-factor-required') {
+        setChallenge({ id: result.challengeId, email: result.email });
         return;
       }
-      setStage({ kind: 'challenge', challengeId: result.challengeId, email });
+      completeLogin(result.session, result.showTwoFactorRecommendation);
     } catch (error) {
       setNotice(noticeForError(error));
     }
   }
 
-  if (stage.kind !== 'credentials') {
+  if (challenge) {
     return (
-      <AdminAuthSplit variant="two-factor">
-        <TwoFactorChallenge key={stage.challengeId} email={stage.email} challengeId={stage.challengeId} onAuthenticated={finishLogin} onBack={backToCredentials} />
+      <AdminAuthSplit>
+        <TwoFactorChallenge
+          email={challenge.email}
+          challengeId={challenge.id}
+          onAuthenticated={(session) => completeLogin(session, false)}
+          onBack={(backNotice) => {
+            setChallenge(null);
+            setNotice(backNotice ?? null);
+          }}
+        />
       </AdminAuthSplit>
     );
   }

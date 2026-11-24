@@ -11,7 +11,7 @@ export type AuthErrorCode =
 
 export class AuthApiError extends Error {
   readonly code: AuthErrorCode;
-  /** المحاولات المتبقية قبل القفل (للرموز الخاطئة فقط) */
+  /** المحاولات المتبقية قبل القفل (أكواد التحقق الثنائي) */
   readonly attemptsLeft?: number;
 
   constructor(code: AuthErrorCode, attemptsLeft?: number) {
@@ -28,22 +28,16 @@ export interface AdminSession {
   permissions: string[];
 }
 
+/** نتيجة كلمة المرور الصحيحة: جلسة مباشرة (التحقق الثنائي معطّل) أو تحدّي كود (مفعّل) */
+export type AdminLoginResult =
+  | { status: 'authenticated'; session: AdminSession; showTwoFactorRecommendation: boolean }
+  | { status: 'two-factor-required'; challengeId: string; email: string };
+
+export interface TwoFactorSetupData {
+  secret: string;
+}
+
 export interface ShareholderSession {
   token: string;
   user: AuthUser;
-}
-
-/**
- * نتيجة كلمة المرور الصحيحة:
- * - التحقق الثنائي غير مفعّل ← تصدر الجلسة مباشرة، مع علم لعرض توصية أول دخول (اختيارية وغير حاجبة)
- * - التحقق الثنائي مفعّل ← لا جلسة بعدها مباشرة. تُصدَر فقط بعد التحقق من كود التطبيق
- * challengeId معرّف تحدٍّ قصير العمر يبقى في ذاكرة الصفحة فقط.
- */
-export type AdminLoginResult =
-  | { status: 'authenticated'; session: AdminSession; showTwoFactorRecommendation: boolean }
-  | { status: 'two-factor-required'; challengeId: string };
-
-export interface TwoFactorSetupData {
-  /** مفتاح Base32 لتطبيق المصادقة. يبقى في الذاكرة ولا يُخزَّن */
-  secret: string;
 }

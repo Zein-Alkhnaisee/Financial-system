@@ -38,7 +38,7 @@
     "requests": "My Requests",
     "transactions": "Transactions",
     "notifications": "Notifications",
-    "two-factor": "Two-factor verification"
+    "two-factor": "Two-factor authentication"
   },
   "userMenu": {
     "label": "Account menu",
@@ -576,137 +576,114 @@
     }
   },
   "twoFactor": {
-    "split": {
-      "headline": "A second step",
-      "highlight": "protects shareholders' money.",
-      "description": "Even if someone learns your password, they can't sign in without the code from your phone.",
-      "footer": "Admin panel · Desktop version"
+    "challenge": {
+      "title": "Enter the verification code",
+      "subtitlePrefix": "Open your authenticator app and enter the code shown for",
+      "hint": "The code changes every 30 seconds",
+      "submit": "Verify and sign in",
+      "submitting": "Verifying…",
+      "useBackup": "I don't have my phone: use a backup code",
+      "back": "Back",
+      "footnote": "After {{max}} failed attempts, sign-in is locked for {{minutes}} minutes. Lost your phone and have no backup codes? Ask the super admin to reset your two-factor authentication."
+    },
+    "backup": {
+      "title": "Backup code",
+      "subtitle": "Enter one of the backup codes you saved when you enabled two-factor authentication.",
+      "label": "Backup code",
+      "hint": "Each code works once.",
+      "info": "After signing in, generate new codes from the Two-factor page if you are running low.",
+      "useApp": "Use the authenticator app instead"
     },
     "field": {
       "codeLabel": "6-digit code"
     },
-    "challenge": {
-      "title": "Enter the verification code",
-      "subtitlePrefix": "Open your authenticator app and enter the code shown for",
-      "hint": "Changes every 30 seconds.",
-      "submit": "Verify and sign in",
-      "submitting": "Verifying…",
-      "useBackup": "No phone with me: use a backup code",
-      "back": "Back",
-      "footnote": "After {{max}} wrong attempts, sign-in is locked for {{minutes}} minutes. Lost your phone with no backup codes? Ask the super admin to reset your two-factor verification."
-    },
-    "backup": {
-      "title": "Backup code",
-      "subtitle": "Enter one of the ten codes you saved when you turned on two-factor verification.",
-      "label": "Backup code",
-      "hint": "Each code works only once.",
-      "info": "After signing in, generate new codes from \"Profile\" if you're running low.",
-      "useApp": "Use the authenticator app instead"
-    },
     "errors": {
       "codeFormat": "The code is 6 digits.",
-      "backupFormat": "A backup code is 8 letters and digits, like XXXX-XXXX.",
-      "invalidCode": "The code is wrong or expired.",
-      "invalidBackup": "The backup code is wrong or already used.",
-      "locked": "Too many attempts. Try again shortly.",
-      "generic": "Couldn't complete the request. Try again.",
-      "attemptsLeft_zero": "No attempts left.",
+      "backupFormat": "The backup code is 8 characters (letters and numbers).",
+      "invalidCode": "The code is incorrect or expired.",
+      "invalidBackup": "The backup code is incorrect or already used.",
+      "attemptsLeft": "{{count}} attempts left.",
       "attemptsLeft_one": "1 attempt left.",
-      "attemptsLeft_other": "{{count}} attempts left."
+      "generic": "Couldn't complete the request. Try again shortly.",
+      "locked": "Too many attempts. Try again shortly."
     },
-    "setup": {
-      "title": "Turn on two-factor verification",
-      "subtitle": "Optional. Set it up once on this account, then enter a code at each sign-in.",
-      "steps": {
-        "link": "Link the app",
-        "confirm": "Confirm the code",
-        "backup": "Backup codes"
-      },
-      "instruction1": "Install an authenticator app such as Google Authenticator or Microsoft Authenticator.",
-      "instruction2": "In the app choose \"Add account\", then scan the code.",
-      "qrLabel": "QR code for linking an authenticator app",
-      "manual": "Can't scan? Enter this key manually:",
-      "keyType": "Type: time-based (TOTP)",
-      "next": "Next",
-      "loadError": "Couldn't prepare the setup",
-      "loadErrorBody": "Check your connection and try again.",
-      "confirmTitle": "Confirm the link",
-      "confirmSubtitle": "Enter the code the app shows now for the \"{{app}}\" account.",
-      "confirmHint": "To make sure the link worked.",
-      "confirm": "Confirm",
-      "confirming": "Confirming…",
-      "showQrAgain": "← Show the code again",
-      "backupTitle": "Save your backup codes",
-      "backupSubtitle": "If your phone isn't with you, sign in with one of them. Each code works once, and these codes won't be shown again.",
-      "saved": "I saved them somewhere safe outside this device",
-      "finish": "Finish",
-      "finishing": "Finishing…",
-      "cancel": "Cancel"
+    "recommendation": {
+      "title": "Turn on two-factor authentication to protect your account",
+      "body": "Optional: a code from your authenticator app is required at every sign-in, so your account stays protected even if your password is exposed. You can enable it later from the sidebar.",
+      "enable": "Enable now",
+      "skip": "Later"
     },
-    "backupCodes": {
-      "copy": "Copy",
-      "copied": "Copied",
-      "download": "Download text file",
-      "print": "Print",
-      "listLabel": "Backup codes",
-      "fileHeader": "Reemlink two-factor backup codes. Each code works once."
+    "page": {
+      "enable": "Enable two-factor authentication",
+      "disable": "Disable two-factor authentication",
+      "starting": "Preparing…",
+      "loadError": "Couldn't load two-factor status",
+      "disabledBody": "Two-factor authentication is off. You sign in with email and password only. Turn it on to require an authenticator code at every sign-in.",
+      "notice": {
+        "enabled": "Two-factor authentication is on. You'll be asked for a code at your next sign-in.",
+        "disabled": "Two-factor authentication is off. You now sign in with your password only."
+      }
     },
     "profile": {
-      "title": "Two-factor verification",
+      "title": "Two-factor authentication",
       "enabled": "Enabled",
-      "regenerate": "Generate new backup codes",
-      "summary_zero": "Authenticator app · linked {{date}} · no backup codes left of {{total}}",
-      "summary_one": "Authenticator app · linked {{date}} · 1 backup code left of {{total}}",
-      "summary_other": "Authenticator app · linked {{date}} · {{count}} backup codes left of {{total}}",
-      "disabled": "Not enabled"
+      "disabled": "Disabled",
+      "summary": "{{count}} of {{total}} backup codes left · linked on {{date}}",
+      "regenerate": "Generate new backup codes"
+    },
+    "setup": {
+      "title": "Enable two-factor authentication",
+      "subtitle": "Link an authenticator app to your account. You'll need it at every sign-in once enabled.",
+      "steps": {
+        "link": "Link app",
+        "confirm": "Confirm code",
+        "backup": "Backup codes"
+      },
+      "instruction1": "Install an authenticator app on your phone (such as Google Authenticator or Microsoft Authenticator).",
+      "instruction2": "Scan the QR code, or enter the key manually in the app.",
+      "manual": "Manual key",
+      "keyType": "Time-based key (TOTP)",
+      "qrLabel": "QR code to link the authenticator app",
+      "next": "Next",
+      "cancel": "Cancel",
+      "loadError": "Couldn't prepare linking",
+      "loadErrorBody": "Try again shortly.",
+      "confirmTitle": "Confirm linking",
+      "confirmSubtitle": "Enter the code now shown in the app for the “{{app}}” account.",
+      "confirmHint": "The code changes every 30 seconds",
+      "confirm": "Confirm",
+      "confirming": "Confirming…",
+      "showQrAgain": "Show the QR code again",
+      "backupTitle": "Save your backup codes",
+      "backupSubtitle": "Use them if you lose your phone. Each code works once and won't be shown again.",
+      "saved": "I saved them somewhere safe outside this device",
+      "finish": "Finish",
+      "finishing": "Finishing…"
+    },
+    "backupCodes": {
+      "listLabel": "Backup codes",
+      "copy": "Copy",
+      "copied": "Copied",
+      "download": "Download",
+      "print": "Print",
+      "fileHeader": "REEMLINK backup codes. Each code works once. Keep them somewhere safe."
+    },
+    "disable": {
+      "title": "Disable two-factor authentication?",
+      "description": "After disabling, you sign in with email and password only. Enter your authenticator code to confirm.",
+      "label": "Code from the authenticator app",
+      "hint": "The code changes every 30 seconds",
+      "submit": "Disable"
     },
     "regenerate": {
       "title": "Generate new backup codes?",
-      "description": "This invalidates all your old codes immediately, even unused ones.",
+      "description": "All old codes stop working immediately. Enter your authenticator code to continue.",
       "label": "Code from the authenticator app",
-      "hint": "To confirm you own the account.",
-      "submit": "Generate codes",
+      "hint": "The code changes every 30 seconds",
+      "submit": "Generate",
       "resultTitle": "Your new backup codes",
-      "resultDescription": "Each code can be used once if your phone isn't with you. These codes won't be shown again.",
+      "resultDescription": "Shown only once. Save them before closing.",
       "saved": "I saved them"
-    },
-    "reset": {
-      "menu": "Reset two-factor verification",
-      "title": "Reset two-factor verification for {{name}}?",
-      "description": "Use this if their phone was lost or the authenticator app was deleted and no backup codes remain.",
-      "items": [
-        "The old link and all their backup codes stop working.",
-        "Their open sessions are closed.",
-        "They then sign in with a password only, and can turn two-factor verification on again from \"Two-factor verification\" if they want.",
-        "The action is recorded in the audit log under your name."
-      ],
-      "confirm": "Reset",
-      "toast": "Two-factor verification was reset for {{name}}.",
-      "error": "Couldn't reset two-factor verification. Try again."
-    },
-    "recommendation": {
-      "title": "Turn on two-factor verification to protect your account",
-      "body": "An optional step that adds a code from your phone at sign-in. Turn it on now, or later from \"Two-factor verification\" in the menu.",
-      "enable": "Enable now",
-      "skip": "Maybe later"
-    },
-    "page": {
-      "enable": "Enable two-factor verification",
-      "disable": "Disable two-factor verification",
-      "starting": "Preparing…",
-      "disabledBody": "Two-factor verification is off. You sign in with your email and password only. Turn it on to be asked for an authenticator code at each sign-in.",
-      "loadError": "Couldn't load two-factor status",
-      "notice": {
-        "enabled": "Two-factor verification is on. You'll be asked for the code at your next sign-in.",
-        "disabled": "Two-factor verification is off. You now sign in with your password only."
-      }
-    },
-    "disable": {
-      "title": "Disable two-factor verification?",
-      "description": "The current link and all backup codes stop working, and sign-in uses your password only. You can turn it on again at any time.",
-      "label": "Code from the authenticator app",
-      "hint": "To confirm you own the account.",
-      "submit": "Disable"
     }
   }
 }

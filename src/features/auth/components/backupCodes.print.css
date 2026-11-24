@@ -1,0 +1,16 @@
+/* الطباعة: تظهر الأكواد الاحتياطية فقط، وتُخفى بقية الشاشة */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .backup-codes-print,
+  .backup-codes-print * {
+    visibility: visible;
+  }
+  .backup-codes-print {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    padding: 24px;
+  }
+}

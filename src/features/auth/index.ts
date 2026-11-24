@@ -3,7 +3,20 @@ export { AdminForgotPasswordPage } from './pages/AdminForgotPasswordPage.tsx';
 export { AdminResetPasswordPage } from './pages/AdminResetPasswordPage.tsx';
 export { ShareholderLoginPage } from './pages/ShareholderLoginPage.tsx';
 export { AuthNotice } from './components/AuthNotice.tsx';
-export { AuthApiError, type AdminSession, type AuthErrorCode, type ShareholderSession } from './types/auth.types.ts';
+export { BackupCodesPanel } from './components/BackupCodesPanel.tsx';
+export { OtpField } from './components/OtpField.tsx';
+export { TwoFactorChallenge } from './components/TwoFactorChallenge.tsx';
+export { TwoFactorRecommendation } from './components/TwoFactorRecommendation.tsx';
+export { TwoFactorSetup } from './components/TwoFactorSetup.tsx';
+export {
+  disableTwoFactor,
+  getTwoFactorStatus,
+  regenerateBackupCodes,
+  startTwoFactorSetup,
+  type TwoFactorStatus,
+} from './services/adminTwoFactorService.ts';
+export { isValidTotpCode } from './utils/twoFactor.ts';
+export { AuthApiError, type AdminLoginResult, type AdminSession, type AuthErrorCode, type ShareholderSession } from './types/auth.types.ts';
 export { AUTH_NOTICES, noticeForError, readNotice, type AuthNoticeKey } from './utils/authNotices.ts';
 export {
   forgotPasswordSchema,
@@ -14,16 +27,3 @@ export {
   shareholderOtpSchema,
   shareholderPhoneSchema,
 } from './schemas/authSchemas.ts';
-export { BackupCodesPanel } from './components/BackupCodesPanel.tsx';
-export { OtpField } from './components/OtpField.tsx';
-export { TwoFactorRecommendation } from './components/TwoFactorRecommendation.tsx';
-export { TwoFactorSetup } from './components/TwoFactorSetup.tsx';
-export { isValidTotpCode, normalizeTotpCode } from './utils/twoFactor.ts';
-export {
-  disableTwoFactor,
-  getTwoFactorStatus,
-  regenerateBackupCodes,
-  resetTwoFactorForAccount,
-  startTwoFactorSetup,
-  type TwoFactorStatus,
-} from './services/adminTwoFactorService.ts';
