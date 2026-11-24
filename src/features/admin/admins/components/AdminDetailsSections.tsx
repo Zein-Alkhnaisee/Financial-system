@@ -244,11 +244,16 @@ export function AdminPermissionsCard({ details }: { details: AdminDetails }) {
           </span>
         }
       />
-      <div className="h-1.5 overflow-hidden rounded-full bg-surface-2" role="presentation">
-        <div
-          className="h-full rounded-full bg-gradient-to-l from-primary to-primary-hover transition-[width] duration-500"
-          style={{ width: `${(granted.length / total) * 100}%` }}
-        />
+      <div className="flex items-center gap-1.5" role="presentation">
+        {Array.from({ length: total }, (_, i) => (
+          <span
+            key={i}
+            className={cx(
+              'h-1.5 flex-1 rounded-full transition-colors duration-300',
+              i < granted.length ? 'bg-primary' : 'bg-surface-2',
+            )}
+          />
+        ))}
       </div>
 
       <div className="grid flex-1 gap-3 sm:grid-cols-2">
