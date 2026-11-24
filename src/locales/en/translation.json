@@ -34,6 +34,7 @@
     "profits": "Profit Distribution",
     "security": "Admins & Invitations",
     "audit-logs": "Audit Logs",
+    "settings": "Settings",
     "profile": "Profile",
     "wallet": "Wallet",
     "requests": "My Requests",
@@ -736,6 +737,117 @@
     "guard": {
       "title": "You don't have permission to view capital analysis",
       "body": "You need permission to view shareholders to access this screen."
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "tabsLabel": "Settings sections",
+    "tabs": {
+      "company": "Company Settings",
+      "twoFactor": "Two-Factor Auth",
+      "account": "Account & Password",
+      "appearance": "Appearance & Language"
+    },
+    "company": {
+      "auditNotice": "These settings apply to your company only, and every change is recorded in the audit log.",
+      "errorTitle": "Unable to load settings",
+      "errorBody": "Check your connection and try again.",
+      "withdrawal": {
+        "title": "Withdrawal Requests",
+        "subtitle": "Applies to shareholder requests from the app and web portal.",
+        "graceDaysLabel": "Capital withdrawal grace period (days)",
+        "graceDaysHint": "Starts from the approval date. Can be shortened for a specific request from the Requests page.",
+        "minAmountLabel": "Minimum withdrawal amount (USD)",
+        "minAmountHint": "Profit or capital withdrawal requests below this amount are not accepted.",
+        "save": "Save Changes",
+        "saving": "Saving…",
+        "savedToast": "Withdrawal settings saved successfully.",
+        "confirmTitle": "Save withdrawal settings?",
+        "confirmGraceBody": "The capital withdrawal grace period will change from {{from}} days to {{to}} days for new requests only. Previously approved requests are not affected.",
+        "confirmGeneralBody": "This change will apply to new withdrawal requests and be recorded in the audit log.",
+        "confirmAmountLabel": "Minimum withdrawal",
+        "confirmSubmit": "Confirm Save",
+        "validation": {
+          "graceDays": "Enter a whole number of days between 1 and 365.",
+          "minAmount": "Enter a valid amount greater than zero (e.g. 100.00)."
+        }
+      },
+      "currencies": {
+        "title": "Currencies",
+        "subtitle": "Currencies shareholders can hold capital in. Currencies with active balances cannot be deleted, only suspended.",
+        "addButton": "+ Add Currency",
+        "distributionTag": "Distribution currency",
+        "cannotSuspend": "Cannot suspend",
+        "columns": {
+          "currency": "Currency",
+          "unit": "Unit",
+          "shareholdersCount": "Shareholders with balances",
+          "status": "Status"
+        },
+        "status": {
+          "active": "Active",
+          "suspended": "Suspended"
+        },
+        "actions": {
+          "suspend": "Suspend",
+          "activate": "Activate",
+          "delete": "Delete"
+        },
+        "toasts": {
+          "added": "Currency {{name}} was added.",
+          "suspended": "Currency {{name}} was suspended.",
+          "activated": "Currency {{name}} was activated.",
+          "deleted": "Currency {{name}} was deleted."
+        },
+        "addDialog": {
+          "title": "Add Currency",
+          "description": "Add a new currency for shareholder capital deposits in your company.",
+          "codeLabel": "Currency code",
+          "codePlaceholder": "e.g. SAR",
+          "codeHint": "2 to 8 English letters or digits (e.g. USD, SAR, GOLD).",
+          "nameLabel": "Currency name",
+          "namePlaceholder": "e.g. Saudi Riyal",
+          "unitLabel": "Unit",
+          "unitPlaceholder": "e.g. Riyal",
+          "submit": "Add Currency",
+          "duplicateError": "This currency already exists in your company.",
+          "validation": {
+            "code": "Enter a valid code of 2 to 8 letters or digits.",
+            "name": "Enter the currency name.",
+            "unit": "Enter the unit name."
+          }
+        },
+        "suspendDialog": {
+          "title": "Suspend {{name}}?",
+          "point1": "New deposits or new shareholders cannot be added in this currency.",
+          "point2": "Existing shareholder balances remain unchanged and visible in their statements.",
+          "point3": "You can reactivate it at any time.",
+          "confirm": "Suspend Currency"
+        },
+        "deleteDialog": {
+          "title": "Delete {{name}}?",
+          "body": "No shareholders hold balances in this currency. It will be permanently removed from your company's currency list and can be added again later.",
+          "confirm": "Delete Currency"
+        }
+      },
+      "adminsCard": {
+        "title": "Admin Accounts & Permissions",
+        "summary": "{{active}} active admins · {{pending}} pending invitations",
+        "summaryTwoPending": "{{active}} active admins · 2 pending invitations",
+        "summaryOnePending": "{{active}} active admins · 1 pending invitation",
+        "summaryZeroPending": "{{active}} active admins · no pending invitations",
+        "link": "Admins & Invitations"
+      }
+    },
+    "appearance": {
+      "themeTitle": "Appearance",
+      "themeSubtitle": "Choose your preferred interface theme or follow your device settings.",
+      "system": "System",
+      "lightDesc": "Bright daytime interface",
+      "darkDesc": "Easy on the eyes in low light",
+      "systemDesc": "Automatically matches your OS theme",
+      "languageTitle": "Language & Direction",
+      "languageSubtitle": "Switch interface language and reading direction (RTL / LTR)."
     }
   }
 }

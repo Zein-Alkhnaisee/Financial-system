@@ -9,7 +9,8 @@ export const ADMIN_NAV = [
   { key: 'profits', label: 'توزيع الأرباح', title: 'توزيع الأرباح', path: PATHS.admin.profits, permission: PERM.profitsDistribute },
   { key: 'security', label: 'الأدمن والدعوات', title: 'الأدمن والدعوات', path: PATHS.admin.security, permission: PERM.securityView },
   { key: 'audit-logs', label: 'سجل التدقيق', title: 'سجل التدقيق', path: PATHS.admin.auditLogs, permission: PERM.auditView },
-  { key: 'two-factor', label: 'التحقق الثنائي', title: 'التحقق الثنائي', path: PATHS.admin.twoFactor },
+  { key: 'settings', label: 'الإعدادات', title: 'الإعدادات', path: PATHS.admin.settings },
+  { key: 'two-factor', label: 'التحقق الثنائي', title: 'التحقق الثنائي', path: PATHS.admin.twoFactor, hidden: true },
   { key: 'profile', label: 'الملف الشخصي', title: 'الملف الشخصي', path: PATHS.admin.profile, hidden: true },
 ];
 

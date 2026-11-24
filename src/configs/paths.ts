@@ -16,6 +16,7 @@ export const PATHS = {
     /** تفاصيل أدمن: `${adminDetails}/:adminId` — استخدم adminDetailsPath(id) */
     adminDetails: '/admin/security/admins',
     auditLogs: '/admin/audit-logs',
+    settings: '/admin/settings',
     profile: '/admin/profile',
     twoFactor: '/admin/two-factor',
   },

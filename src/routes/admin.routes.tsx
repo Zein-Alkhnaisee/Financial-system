@@ -30,6 +30,7 @@ export const adminRoutes = [
           { path: 'security', lazy: async () => ({ Component: (await import('@/features/admin/admins')).AdminsInvitationsPage }) },
           { path: 'security/admins/:adminId', lazy: async () => ({ Component: (await import('@/features/admin/admins')).AdminDetailsPage }) },
           { path: 'audit-logs', element: <ComingSoon title="سجل التدقيق" task="F14" /> },
+          { path: 'settings', lazy: async () => ({ Component: (await import('@/features/admin/settings')).SettingsPage }) },
           { path: 'two-factor', lazy: async () => ({ Component: (await import('@/features/admin/profile')).TwoFactorPage }) },
           { path: 'profile', lazy: async () => ({ Component: (await import('@/features/admin/profile')).ProfilePage }) },
         ],

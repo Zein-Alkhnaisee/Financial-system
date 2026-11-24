@@ -40,7 +40,15 @@ export function ProfilePage() {
     const twoFactor = useQuery({ queryKey: ['admin', 'two-factor-status', email], queryFn: () => getTwoFactorStatus(email), enabled: !!email, retry: false });
 
     const setDialog = (open: boolean) =>
-        setParams(open ? { action: CHANGE_PASSWORD_ACTION } : {}, { replace: !open });
+        setParams(
+            (prev) => {
+                const next = new URLSearchParams(prev);
+                if (open) next.set('action', CHANGE_PASSWORD_ACTION);
+                else next.delete('action');
+                return next;
+            },
+            { replace: !open },
+        );
 
     const allPermissions = Object.values(PERM).every((p) => permissions.includes(p));
     const permissionsLabel = allPermissions ? 'كل الصلاحيات' : `${permissions.length} صلاحيات`;
@@ -96,7 +104,7 @@ export function ProfilePage() {
                         )}
                     </div>
                     {twoFactor.data?.enabled && <Button variant="secondary" onClick={() => setRegenerateOpen(true)}>{t('twoFactor.profile.regenerate')}</Button>}
-                    {twoFactor.data && !twoFactor.data.enabled && <Button variant="secondary" onClick={() => navigate(PATHS.admin.twoFactor)}>{t('twoFactor.page.enable')}</Button>}
+                    {twoFactor.data && !twoFactor.data.enabled && <Button variant="secondary" onClick={() => navigate(`${PATHS.admin.settings}?tab=two-factor`)}>{t('twoFactor.page.enable')}</Button>}
                 </div>
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
                     <div className="flex flex-col">
