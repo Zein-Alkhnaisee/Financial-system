@@ -454,9 +454,31 @@
       "warningTitle": "Approval is final",
       "warningBody": "A 'Distributed profit' transaction will be created in each selected shareholder's wallet with a notification, and the approved capital, method, and exchange rates will be saved with the distribution. It cannot be edited after approval; corrections require a documented reversal.",
       "approveButton": "Approve distribution",
-      "confirmTitle": "Approve profit distribution?",
-      "confirmBody": "The approved profit will be added immediately to the wallets of the selected shareholders ({{count}} shareholders) and cannot be undone except via a documented reversal.",
+      "confirmTitle": "Approve distribution?",
+      "confirmAmountLabel": "Added to selected shareholders' profits",
+      "confirmLine1": "For {{count}} shareholders, dated {{date}}. Company keeps {{remainder}} USD.",
+      "confirmLine2": "This action cannot be undone after approval.",
       "approvedToast": "Profit distribution approved and added to shareholder wallets"
+    },
+    "customNoteDialog": {
+      "title": "Custom note for {{name}}",
+      "description": "Appears on this shareholder's statement only, instead of the general note.",
+      "fieldLabel": "Custom note",
+      "maxLengthHint": "Maximum 200 characters.",
+      "useGeneralNote": "Use general note instead",
+      "saveNote": "Save note"
+    },
+    "approved": {
+      "title": "Distribution approved",
+      "subtitle": "Shares were added to “Available profit” in the selected shareholders’ wallets.",
+      "codeLabel": "Distribution no.",
+      "allocatedLabel": "Added to shareholders",
+      "shareholdersLabel": "Shareholders",
+      "remainderLabel": "Company remainder",
+      "notified": "A notification was sent to {{count}} shareholders about their shares.",
+      "viewDistribution": "View distribution",
+      "statements": "Statements",
+      "allDistributions": "All distributions"
     }
   }
 }

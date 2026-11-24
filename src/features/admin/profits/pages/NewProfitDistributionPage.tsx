@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { ConfirmDialog, Stepper, Toast } from '@/ui';
+import { Stepper } from '@/ui';
 import { PATHS } from '@/configs/paths';
 import { useHeaderMeta } from '@/layouts/DashboardLayout';
+import { ApproveDistributionDialog } from '../components/ApproveDistributionDialog.tsx';
+import { DistributionApprovedCard } from '../components/DistributionApprovedCard.tsx';
 import { Step1DistributionDetails } from '../components/Step1DistributionDetails.tsx';
 import { Step2IncludedShareholders } from '../components/Step2IncludedShareholders.tsx';
 import { Step3PreviewShares } from '../components/Step3PreviewShares.tsx';
@@ -16,20 +18,14 @@ import {
 import type { ProfitDistributionDraft } from '../types/profits.types.ts';
 import { computePreviewSummary } from '../utils/profitMath.ts';
 
-/** شاشة «توزيع أرباح جديد» متعددة الخطوات (4 خطوات: البيانات، المشمولون، المعاينة، الاعتماد) */
+/** شاشة «توزيع أرباح جديد» متعددة الخطوات (4 خطوات + شاشة نجاح الاعتماد) */
 export function NewProfitDistributionPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState<ProfitDistributionDraft>(INITIAL_PROFIT_DRAFT);
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const [approvedNotice, setApprovedNotice] = useState(false);
-
-  useEffect(() => {
-    if (!approvedNotice) return undefined;
-    const timer = window.setTimeout(() => setApprovedNotice(false), 4000);
-    return () => window.clearTimeout(timer);
-  }, [approvedNotice]);
+  const [approvedCode, setApprovedCode] = useState<string | null>(null);
 
   useHeaderMeta({
     title: t('profits.newTitle'),
@@ -68,10 +64,26 @@ export function NewProfitDistributionPage() {
     t('profits.steps.approve'),
   ];
 
+  if (approvedCode) {
+    return (
+      <DistributionApprovedCard
+        distributionCode={approvedCode}
+        summary={previewSummary}
+        onViewDistribution={() => {
+          setApprovedCode(null);
+          setStep(2);
+        }}
+        onOpenStatements={() => navigate(PATHS.admin.statements)}
+        onAllDistributions={() => {
+          setApprovedCode(null);
+          setStep(0);
+        }}
+      />
+    );
+  }
+
   return (
     <div className="flex flex-col gap-5">
-      {approvedNotice && <Toast tone="success" message={t('profits.step4.approvedToast')} />}
-
       <Stepper steps={steps} current={step} />
 
       {step === 0 && (
@@ -114,23 +126,16 @@ export function NewProfitDistributionPage() {
         />
       )}
 
-      <ConfirmDialog
+      <ApproveDistributionDialog
         open={confirmOpen}
-        id="confirm-profit-distribution"
-        title={t('profits.step4.confirmTitle')}
-        amount={previewSummary.allocatedToSelected}
-        amountLabel={t('profits.step4.rows.allocatedToSelected')}
-        currency="USD"
-        confirmLabel={t('profits.step4.approveButton')}
-        cancelLabel={t('common.cancel')}
+        draft={draft}
+        summary={previewSummary}
         onCancel={() => setConfirmOpen(false)}
         onConfirm={() => {
           setConfirmOpen(false);
-          setApprovedNotice(true);
+          setApprovedCode('DIST-2026-0011');
         }}
-      >
-        {t('profits.step4.confirmBody', { count: previewSummary.selectedCount })}
-      </ConfirmDialog>
+      />
     </div>
   );
 }

@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { Check, Pencil, X } from 'lucide-react';
+import { Pencil } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Amount, Button, formatAmount } from '@/ui';
 import type {
   DistributionPreviewSummary,
   ProfitDistributionDraft,
+  ShareholderPreviewRow,
 } from '../types/profits.types.ts';
+import { CustomNoteDialog } from './CustomNoteDialog.tsx';
 import { formatBalancesSubtext } from './Step2IncludedShareholders.tsx';
 
 interface Step3PreviewSharesProps {
@@ -24,24 +26,18 @@ export function Step3PreviewShares({
   onNext,
 }: Step3PreviewSharesProps) {
   const { t } = useTranslation();
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [editingValue, setEditingValue] = useState('');
+  const [editingRow, setEditingRow] = useState<ShareholderPreviewRow | null>(null);
 
   const includedRows = summary.rows.filter((r) => r.included);
 
-  const startEditNote = (shareholderId: string, currentCustom: string | null) => {
-    setEditingId(shareholderId);
-    setEditingValue(currentCustom ?? draft.note);
-  };
-
-  const saveEditNote = (shareholderId: string) => {
-    const trimmed = editingValue.trim();
+  const handleSaveNote = (shareholderId: string, rawValue: string) => {
+    const trimmed = rawValue.trim();
     if (!trimmed || trimmed === draft.note.trim()) {
       onChangeCustomNote(shareholderId, null);
     } else {
       onChangeCustomNote(shareholderId, trimmed);
     }
-    setEditingId(null);
+    setEditingRow(null);
   };
 
   const methodLabel =
@@ -134,7 +130,6 @@ export function Step3PreviewShares({
                 row.shareholder.balances,
                 t('profits.units.goldGram'),
               );
-              const isEditing = editingId === row.shareholder.id;
 
               return (
                 <tr key={row.shareholder.id} className="align-middle hover:bg-surface-2/40">
@@ -172,57 +167,24 @@ export function Step3PreviewShares({
                   </td>
 
                   <td className="px-4 py-3">
-                    {isEditing ? (
-                      <div className="flex items-center gap-1.5">
-                        <input
-                          type="text"
-                          value={editingValue}
-                          maxLength={200}
-                          onChange={(e) => setEditingValue(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') saveEditNote(row.shareholder.id);
-                            if (e.key === 'Escape') setEditingId(null);
-                          }}
-                          className="h-8 w-48 rounded-xs border border-primary bg-surface px-2 text-xs text-text focus:outline-none"
-                          autoFocus
-                        />
-                        <button
-                          type="button"
-                          onClick={() => saveEditNote(row.shareholder.id)}
-                          aria-label={t('common.save')}
-                          className="inline-flex size-7 cursor-pointer items-center justify-center rounded-xs border-0 bg-primary text-on-primary hover:bg-primary-hover"
-                        >
-                          <Check size={14} aria-hidden="true" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setEditingId(null)}
-                          aria-label={t('common.cancel')}
-                          className="inline-flex size-7 cursor-pointer items-center justify-center rounded-xs border border-border bg-surface text-text-muted hover:text-text"
-                        >
-                          <X size={14} aria-hidden="true" />
-                        </button>
-                      </div>
-                    ) : (
-                      <div className="flex items-center gap-2">
-                        <span
-                          className={`max-w-[180px] truncate text-xs/5 ${
-                            row.customNote ? 'font-medium text-heading' : 'text-text-muted'
-                          }`}
-                          title={row.customNote ?? draft.note}
-                        >
-                          {row.customNote ?? t('profits.step3.generalNoteLabel')}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => startEditNote(row.shareholder.id, row.customNote)}
-                          aria-label={t('profits.step3.editNoteAria', { name: row.shareholder.name })}
-                          className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-xs border-0 bg-transparent text-primary-text hover:bg-primary-soft"
-                        >
-                          <Pencil size={13} aria-hidden="true" />
-                        </button>
-                      </div>
-                    )}
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`max-w-[180px] truncate text-xs/5 ${
+                          row.customNote ? 'font-medium text-heading' : 'text-text-muted'
+                        }`}
+                        title={row.customNote ?? draft.note}
+                      >
+                        {row.customNote ?? t('profits.step3.generalNoteLabel')}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setEditingRow(row)}
+                        aria-label={t('profits.step3.editNoteAria', { name: row.shareholder.name })}
+                        className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-xs border-0 bg-transparent text-primary-text hover:bg-primary-soft"
+                      >
+                        <Pencil size={13} aria-hidden="true" />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               );
@@ -247,6 +209,21 @@ export function Step3PreviewShares({
           {t('profits.step3.nextApprove')}
         </Button>
       </div>
+
+      {editingRow && (
+        <CustomNoteDialog
+          key={editingRow.shareholder.id}
+          row={editingRow}
+          initialNote={editingRow.customNote ?? draft.note}
+          generalNote={draft.note}
+          onSave={(note) => handleSaveNote(editingRow.shareholder.id, note)}
+          onUseGeneralNote={() => {
+            onChangeCustomNote(editingRow.shareholder.id, null);
+            setEditingRow(null);
+          }}
+          onClose={() => setEditingRow(null)}
+        />
+      )}
     </section>
   );
 }

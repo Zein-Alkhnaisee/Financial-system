@@ -54,21 +54,28 @@ export function Step1DistributionDetails({
       </div>
 
       <div
-        className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-sm bg-surface-2 px-4 py-3 text-sm/5.5"
+        className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-[10px] border border-primary/25 bg-primary-soft/60 px-4 py-3 text-sm/5.5"
         aria-live="polite"
       >
-        <span className="font-semibold text-heading">{t('profits.step1.distributableLabel')}</span>
-        <span className="text-text-muted">=</span>
-        <bdi dir="ltr" className="font-medium tabular-nums text-text">
-          {formatAmount(breakdown.externalAmount).text} × {breakdown.percentDisplay}%
-        </bdi>
-        <span className="text-text-muted">=</span>
-        <Amount value={breakdown.distributableAmount} currency="USD" tone="profit" size="lg" />
-        <span className="text-xs/5 text-text-muted">
-          · {t('profits.step1.companyRemainder')}{' '}
-          <bdi dir="ltr" className="tabular-nums">
-            {breakdown.companyRemainder}
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+          <span className="font-semibold text-primary-text">{t('profits.step1.distributableLabel')}</span>
+          <span className="font-medium text-text-muted">=</span>
+          <bdi dir="ltr" className="inline-flex items-center gap-1.5 font-semibold tabular-nums text-heading">
+            <span>{formatAmount(breakdown.externalAmount).text}</span>
+            <span className="text-text-muted">×</span>
+            <span className="rounded-xs border border-primary/20 bg-surface px-1.5 py-0.5 text-xs/4.5 font-semibold text-primary-text">
+              {breakdown.percentDisplay}%
+            </span>
           </bdi>
+          <span className="font-medium text-text-muted">=</span>
+          <span className="inline-flex items-center rounded-xs border border-success/30 bg-success-soft/80 px-2.5 py-0.5">
+            <Amount value={breakdown.distributableAmount} currency="USD" tone="profit" size="lg" />
+          </span>
+        </div>
+
+        <span className="inline-flex items-center gap-1.5 rounded-xs border border-capital/30 bg-capital-soft/75 px-2.5 py-1 text-xs/4.5 font-medium text-capital">
+          <span>{t('profits.step1.companyRemainder')}</span>
+          <Amount value={breakdown.companyRemainder} currency="USD" tone="capital" size="sm" />
         </span>
       </div>
 
