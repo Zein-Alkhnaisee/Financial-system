@@ -83,7 +83,7 @@ Every feature under `src/features/` follows a self-contained folder structure (`
 | `/admin/shareholders` | المساهمون | Starter | `src/features/admin/shareholders/` (`index.ts`, `pages/`) |
 | `/admin/shareholders/new` | إضافة مساهم | `ComingSoon` | `src/routes/admin.routes.tsx` |
 | `/admin/statements` | كشف حساب | `ComingSoon` | `src/routes/admin.routes.tsx` |
-| `/admin/profits` | توزيع الأرباح | `ComingSoon` | `src/routes/admin.routes.tsx` |
+| `/admin/profits`, `/admin/profits/new` | توزيع الأرباح | Implemented (4-step wizard, mock) | `src/features/admin/profits/` (`index.ts`, `pages/`, `components/`, `utils/`, `types/`, `mocks/`) |
 | `/admin/security` | الأدمن والدعوات | Implemented (mock) | `src/features/admin/admins/` (`index.ts`, `pages/`, `components/`, `hooks/`, `services/`, `schemas/`, `types/`, `mocks/`) |
 | `/admin/security/admins/:adminId` | تفاصيل الأدمن | Implemented (mock) | `src/features/admin/admins/pages/AdminDetailsPage.tsx` (`useAdminDetails`, `AdminDetailsSections.tsx`, `mocks/adminDetails.mock.ts`) |
 | `/admin/audit-logs` | سجل التدقيق | `ComingSoon` | `src/routes/admin.routes.tsx` |
@@ -110,6 +110,7 @@ Defined in `src/mocks/adminSessions.mock.ts`:
 
 ## 7. Recent Change Log (Keep Last ~10 Entries)
 
+- **2026-11-24 (`feat/profit-distribution`):** Added 4-step **توزيع أرباح جديد** wizard (`/admin/profits`, `/admin/profits/new`) under `src/features/admin/profits/`: Step 1 (`Step1DistributionDetails.tsx`: external profit, %, date, snapshot vs daily-average capital method, EUR/GOLD rates, note), Step 2 (`Step2IncludedShareholders.tsx`: all active vs specific shareholders picker with search & multi-currency capital breakdown), Step 3 (`Step3PreviewShares.tsx`: `BigInt` largest-remainder cents share calculation, 4 KPI cards, inline per-shareholder note editor), and Step 4 (`Step4ReviewApprove.tsx`: executive summary cards, final approval warning, and `<ConfirmDialog />`). Refined dark-mode semantic card tokens (`tokens.css`).
 - **2026-11-24 (`feat/admins-invitations`):** Invitations tab: statuses `pending | expired | canceled` with `expiresAt`, sent/expires columns, phone, pending-only tab count. `resendInvitation` returns a new one-time link (`InviteSentDialog variant="resent"`); `cancelInvitation` marks `canceled` instead of deleting. Dialogs in `components/InvitationDialogs.tsx`. Rows clickable via `ResponsiveDataTable onRowClick`; admin details show a suspended banner and richer account log.
 - **2026-11-24 (`feat/admins-invitations`):** Added admin details page (`/admin/security/admins/:adminId`): profile, permissions ✓/✕, stats, operations & account-log tabs, header actions (2FA reset, edit permissions, suspend/reactivate). `useHeaderMeta` for page titles. "عرض التفاصيل" and admin names now link here.
 - **2026-11-23 (`feat/admins-invitations`):** Admin row actions (details, edit permissions, reset 2FA, suspend/reactivate) on shared `DialogShell` (`headerTone` brand/danger); `PERMISSION_DEPENDENCIES` locks `shareholders.view`; responsive sidebar drawer, `ResponsiveDataTable`, compact mobile `Pagination`, upward-flipping `DropdownMenu`.

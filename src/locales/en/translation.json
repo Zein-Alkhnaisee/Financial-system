@@ -357,5 +357,106 @@
   },
   "phone": {
     "country": "Country"
+  },
+  "profits": {
+    "newTitle": "New Profit Distribution",
+    "newCrumb": "New distribution",
+    "steps": {
+      "data": "Details",
+      "included": "Shareholders",
+      "preview": "Preview",
+      "approve": "Approval"
+    },
+    "actions": {
+      "previous": "Back"
+    },
+    "units": {
+      "goldGram": "g gold"
+    },
+    "step1": {
+      "sectionTitle": "Distribution details",
+      "externalProfitLabel": "External profit (USD)",
+      "externalProfitHint": "Profit earned by the company",
+      "distributionPercentLabel": "Distribution %",
+      "distributionPercentHint": "Portion allocated to shareholders; the rest stays with the company.",
+      "distributionDateLabel": "Distribution date",
+      "distributableLabel": "Distributable amount",
+      "companyRemainder": "Company keeps",
+      "capitalMethodTitle": "Capital calculation method",
+      "methodSnapshotTitle": "Capital at distribution time",
+      "methodSnapshotDesc": "Each shareholder's capital balance on the distribution date.",
+      "methodDailyAverageTitle": "Time-weighted average capital (by days)",
+      "methodDailyAverageDesc": "Since previous distribution {{code}} on {{date}}.",
+      "dailyAverageFormulaNote": "Anyone who deposited or withdrew during the period has their capital calculated by daily average: each amount × its days ÷ period days ({{days}} days).",
+      "withdrawalGraceNote": "Amounts currently in the capital withdrawal grace period are excluded from calculation.",
+      "exchangeRatesTitle": "Exchange rates to USD",
+      "exchangeRatesDesc": "Entered manually for each distribution and saved with it. Only currencies with balances are shown.",
+      "rateEurLabel": "1 Euro (EUR) = ... USD",
+      "rateGoldLabel": "1 gram of gold = ... USD",
+      "noteLabel": "Statement note",
+      "noteHint": "Written on each selected shareholder's statement. You can customize it per shareholder in the preview.",
+      "nextIncluded": "Next: Shareholders"
+    },
+    "step2": {
+      "sectionTitle": "Included in distribution",
+      "allActiveTitle": "All active shareholders",
+      "allActiveDesc": "{{count}} shareholders · Suspended shareholders are excluded",
+      "selectedTitle": "Specific shareholders",
+      "selectedDesc": "Each selected shareholder receives their share as if distributed to all, and unselected shares remain with the company",
+      "searchPlaceholder": "Search by name or account number",
+      "activeListHeader": "Active shareholders ({{count}})",
+      "selectAll": "Select all",
+      "clearAll": "Clear all",
+      "nextPreview": "Next: Preview"
+    },
+    "step3": {
+      "sectionTitle": "Shares preview",
+      "goldRateInline": "Gold gram = {{rate}} USD",
+      "kpiDistributable": "Distributable",
+      "kpiDistributableHint": "{{percent}}% of {{total}} · Remaining {{remainder}} stays with company",
+      "kpiAllocated": "Added to selected ({{count}})",
+      "kpiUnselected": "Unselected shares",
+      "kpiUnselectedNoneHint": "None; all {{amount}} goes to shareholders",
+      "kpiUnselectedSomeHint": "Stays with company ({{count}} unselected)",
+      "kpiTotalActiveCapital": "Total active capital",
+      "columns": {
+        "shareholder": "Shareholder",
+        "approvedCapital": "Approved capital (USD)",
+        "ratio": "Share of all active",
+        "share": "Allocated share",
+        "note": "Statement note"
+      },
+      "extraCentHint": "Includes 0.01 from rounding",
+      "generalNoteLabel": "General note",
+      "editNoteAria": "Edit note for {{name}}",
+      "formulaFootnote": "Ratio = Approved capital ÷ {{totalCapital}} (total of all active shareholders), and Share = Ratio × {{distributable}}. Each share is rounded down to the nearest cent, then remaining fractional cents ({{leftover}}) are distributed 1 cent each to shareholders with the largest remainders first, so the full amount is distributed.",
+      "nextApprove": "Next: Approval"
+    },
+    "step4": {
+      "sectionTitle": "Review & approve",
+      "methodSnapshotShort": "At distribution time",
+      "methodDailyAverageShort": "Daily average capital",
+      "allActiveCount": "All active shareholders ({{count}})",
+      "selectedCount": "Specific shareholders ({{selected}} of {{total}})",
+      "rows": {
+        "externalProfit": "External profit",
+        "distributionPercent": "Distribution %",
+        "distributionDate": "Distribution date",
+        "capitalMethod": "Capital method",
+        "exchangeRates": "Exchange rates",
+        "included": "Included",
+        "allocatedToSelected": "Added to selected",
+        "companyRemainder": "Company keeps",
+        "note": "Statement note"
+      },
+      "companyRemainderBreakdown": "{{base}} outside % + {{unselected}} from unselected shares",
+      "customNotesFor": "Custom notes: {{names}}",
+      "warningTitle": "Approval is final",
+      "warningBody": "A 'Distributed profit' transaction will be created in each selected shareholder's wallet with a notification, and the approved capital, method, and exchange rates will be saved with the distribution. It cannot be edited after approval; corrections require a documented reversal.",
+      "approveButton": "Approve distribution",
+      "confirmTitle": "Approve profit distribution?",
+      "confirmBody": "The approved profit will be added immediately to the wallets of the selected shareholders ({{count}} shareholders) and cannot be undone except via a documented reversal.",
+      "approvedToast": "Profit distribution approved and added to shareholder wallets"
+    }
   }
 }

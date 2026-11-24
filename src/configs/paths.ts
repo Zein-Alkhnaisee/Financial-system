@@ -10,6 +10,7 @@ export const PATHS = {
     newShareholder: '/admin/shareholders/new',
     statements: '/admin/statements',
     profits: '/admin/profits',
+    newProfit: '/admin/profits/new',
     security: '/admin/security',
     /** تفاصيل أدمن: `${adminDetails}/:adminId` — استخدم adminDetailsPath(id) */
     adminDetails: '/admin/security/admins',

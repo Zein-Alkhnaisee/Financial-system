@@ -24,7 +24,8 @@ export const adminRoutes = [
           // شاشات المراحل القادمة: واجهات مؤقتة حتى لا تنكسر الأزرار والقائمة
           { path: 'shareholders/new', element: <ComingSoon title="إضافة مساهم" task="مرحلة إضافة مساهم" /> },
           { path: 'statements', element: <ComingSoon title="كشف حساب" task="مرحلة كشف الحساب" /> },
-          { path: 'profits', element: <ComingSoon title="توزيع الأرباح" task="مرحلة لاحقة" /> },
+          { path: 'profits', lazy: async () => ({ Component: (await import('@/features/admin/profits')).NewProfitDistributionPage }) },
+          { path: 'profits/new', lazy: async () => ({ Component: (await import('@/features/admin/profits')).NewProfitDistributionPage }) },
           { path: 'security', lazy: async () => ({ Component: (await import('@/features/admin/admins')).AdminsInvitationsPage }) },
           { path: 'security/admins/:adminId', lazy: async () => ({ Component: (await import('@/features/admin/admins')).AdminDetailsPage }) },
           { path: 'audit-logs', element: <ComingSoon title="سجل التدقيق" task="F14" /> },

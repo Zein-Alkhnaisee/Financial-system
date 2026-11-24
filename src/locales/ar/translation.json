@@ -357,5 +357,106 @@
   },
   "phone": {
     "country": "الدولة"
+  },
+  "profits": {
+    "newTitle": "توزيع أرباح جديد",
+    "newCrumb": "توزيع جديد",
+    "steps": {
+      "data": "البيانات",
+      "included": "المشمولون",
+      "preview": "المعاينة",
+      "approve": "الاعتماد"
+    },
+    "actions": {
+      "previous": "السابق"
+    },
+    "units": {
+      "goldGram": "غرام ذهب"
+    },
+    "step1": {
+      "sectionTitle": "بيانات التوزيع",
+      "externalProfitLabel": "الربح الخارجي (USD)",
+      "externalProfitHint": "الربح الذي حققته الشركة",
+      "distributionPercentLabel": "نسبة التوزيع %",
+      "distributionPercentHint": "ما يذهب للمساهمين؛ الباقي للشركة.",
+      "distributionDateLabel": "تاريخ التوزيع",
+      "distributableLabel": "المبلغ القابل للتوزيع",
+      "companyRemainder": "يبقى للشركة",
+      "capitalMethodTitle": "طريقة حساب رأس المال",
+      "methodSnapshotTitle": "رأس المال لحظة التوزيع",
+      "methodSnapshotDesc": "رصيد رأس مال كل مساهم بتاريخ التوزيع.",
+      "methodDailyAverageTitle": "متوسط رأس المال حسب الأيام",
+      "methodDailyAverageDesc": "منذ التوزيع السابق {{code}} بتاريخ {{date}}.",
+      "dailyAverageFormulaNote": "من أودع أو سحب خلال الفترة يُحسب رأس ماله بمتوسط الأيام: كل مبلغ × عدد أيامه ÷ أيام الفترة ({{days}} يومًا).",
+      "withdrawalGraceNote": "المبالغ الموجودة في مهلة سحب رأس المال لا تدخل في الحساب.",
+      "exchangeRatesTitle": "أسعار الصرف مقابل الدولار",
+      "exchangeRatesDesc": "تدخلها يدويًا في كل توزيع، وتُحفَظ معه. تظهر فقط العملات التي عليها أرصدة.",
+      "rateEurLabel": "1 يورو (EUR) = ... USD",
+      "rateGoldLabel": "1 غرام ذهب = ... USD",
+      "noteLabel": "البيان (الملاحظة)",
+      "noteHint": "يُكتب في كشف حساب كل مختار. يمكنك تغييره لمساهم معيّن في المعاينة.",
+      "nextIncluded": "التالي: المشمولون"
+    },
+    "step2": {
+      "sectionTitle": "المشمولون بالتوزيع",
+      "allActiveTitle": "كل المساهمين النشطين",
+      "allActiveDesc": "{{count}} مساهمين · الموقوفون لا يدخلون",
+      "selectedTitle": "مساهمون محددون",
+      "selectedDesc": "كل مختار يأخذ حصته كما لو كان التوزيع على الكل، وحصص غير المختارين تبقى للشركة",
+      "searchPlaceholder": "بحث بالاسم أو رقم الحساب",
+      "activeListHeader": "المساهمون النشطون ({{count}})",
+      "selectAll": "تحديد الكل",
+      "clearAll": "إلغاء تحديد الكل",
+      "nextPreview": "التالي: المعاينة"
+    },
+    "step3": {
+      "sectionTitle": "معاينة الحصص",
+      "goldRateInline": "غرام الذهب = {{rate}} USD",
+      "kpiDistributable": "القابل للتوزيع",
+      "kpiDistributableHint": "{{percent}}% من {{total}} · الـ {{remainder}} الباقية للشركة",
+      "kpiAllocated": "يُضاف للمختارين ({{count}})",
+      "kpiUnselected": "حصص غير المختارين",
+      "kpiUnselectedNoneHint": "لا أحد؛ الـ {{amount}} كلها للمساهمين",
+      "kpiUnselectedSomeHint": "تبقى للشركة ({{count}} غير مختارين)",
+      "kpiTotalActiveCapital": "مجموع رأس مال كل النشطين",
+      "columns": {
+        "shareholder": "المساهم",
+        "approvedCapital": "رأس المال المعتمد (USD)",
+        "ratio": "النسبة من كل النشطين",
+        "share": "الحصة",
+        "note": "البيان"
+      },
+      "extraCentHint": "منها 0.01 من الكسور",
+      "generalNoteLabel": "البيان العام",
+      "editNoteAria": "تعديل بيان {{name}}",
+      "formulaFootnote": "النسبة = رأس المال المعتمد ÷ {{totalCapital}} (مجموع كل المساهمين النشطين)، والحصة = النسبة × {{distributable}}. تُحسب كل حصة لأقرب سنت للأسفل، ثم تُوزَّع سنتات الكسور المتبقية ({{leftover}}) على المساهمين سنتًا لكل واحد بالأكبر كسرًا أولًا، فيُوزَّع المبلغ كاملًا ولا يذهب من الكسور شيء للشركة.",
+      "nextApprove": "التالي: الاعتماد"
+    },
+    "step4": {
+      "sectionTitle": "مراجعة واعتماد",
+      "methodSnapshotShort": "لحظة التوزيع",
+      "methodDailyAverageShort": "متوسط رأس المال حسب الأيام",
+      "allActiveCount": "كل المساهمين النشطين ({{count}})",
+      "selectedCount": "مساهمون محددون ({{selected}} من {{total}})",
+      "rows": {
+        "externalProfit": "الربح الخارجي",
+        "distributionPercent": "نسبة التوزيع",
+        "distributionDate": "تاريخ التوزيع",
+        "capitalMethod": "طريقة رأس المال",
+        "exchangeRates": "أسعار الصرف",
+        "included": "المشمولون",
+        "allocatedToSelected": "يُضاف للمختارين",
+        "companyRemainder": "يبقى للشركة",
+        "note": "البيان"
+      },
+      "companyRemainderBreakdown": "{{base}} خارج النسبة + {{unselected}} من الحصص",
+      "customNotesFor": "بيانات خاصة: {{names}}",
+      "warningTitle": "الاعتماد نهائي",
+      "warningBody": "تُنشأ حركة «ربح موزَّع» في محفظة كل مختار ويصله إشعار، ويُحفَظ رأس المال المعتمد والطريقة وأسعار الصرف مع التوزيع. لا يُعدَّل بعد الاعتماد؛ التصحيح بحركة عكسية موثَّقة.",
+      "approveButton": "اعتماد التوزيع",
+      "confirmTitle": "اعتماد توزيع الأرباح؟",
+      "confirmBody": "سيُضاف الربح المعتمد فورًا إلى محافظ المساهمين المختارين ({{count}} مساهمين) ولا يمكن التراجع عنه إلا بحركة عكسية موثَّقة.",
+      "approvedToast": "تم اعتماد توزيع الأرباح وإضافة الحصص لمحافظ المساهمين"
+    }
   }
 }
