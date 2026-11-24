@@ -37,8 +37,6 @@ export function AdminsInvitationsPage() {
   const [statusTarget, setStatusTarget] = useState<AdminMember | null>(null);
   const [twoFactorTarget, setTwoFactorTarget] = useState<AdminMember | null>(null);
   const [cancelTarget, setCancelTarget] = useState<AdminInvitation | null>(null);
-  const [resendTarget, setResendTarget] = useState<AdminInvitation | null>(null);
-  const [resentInvite, setResentInvite] = useState<InviteAdminResult | null>(null);
   const [toast, setToast] = useState<ToastNotice | null>(null);
 
   useEffect(() => {
@@ -56,7 +54,6 @@ export function AdminsInvitationsPage() {
     statusMutation,
     resendMutation,
     cancelMutation,
-    twoFactorMutation,
   } = useAdminsInvitations({
     enabled: canManage && preview !== 'loading',
     scenario,
@@ -69,11 +66,6 @@ export function AdminsInvitationsPage() {
     onPermissionsUpdated: () => setEditingAdmin(null),
     onStatusChanged: () => setStatusTarget(null),
     onInvitationCanceled: () => setCancelTarget(null),
-    onInvitationResent: (result) => {
-      setResendTarget(null);
-      setResentInvite(result);
-    },
-    onTwoFactorReset: () => setTwoFactorTarget(null),
   });
 
   const adminsPager = usePagination(admins, { initialPerPage: 5 });
@@ -170,12 +162,6 @@ export function AdminsInvitationsPage() {
                   permissionsMutation.reset();
                   setEditingAdmin(row);
                 },
-              },
-              {
-                key: 'reset-2fa',
-                label: t('admins.actions.resetTwoFactor'),
-                disabled: !row.twoFactorEnabled,
-                onSelect: () => setTwoFactorTarget(row),
               },
               {
                 key: 'toggle-status',
@@ -378,29 +364,24 @@ export function AdminsInvitationsPage() {
         admin={statusTarget}
         loading={statusMutation.isPending}
         onCancel={() => setStatusTarget(null)}
-        onConfirm={(admin) =>
-          statusMutation.mutate({ admin, nextStatus: admin.status === 'suspended' ? 'active' : 'suspended' })
-        }
-      />
+        onConfirm={() => {
+          if (!statusTarget) return;
+          const nextStatus = statusTarget.status === 'suspended' ? 'active' : 'suspended';
+          statusMutation.mutate({ admin: statusTarget, nextStatus });
+        }}
+      >
+        {statusTarget?.status === 'suspended'
+          ? t('admins.statusDialog.reactivateBody')
+          : t('admins.statusDialog.suspendBody')}
+      </ConfirmDialog>
 
-      <ResetTwoFactorDialog
-        admin={twoFactorTarget}
-        loading={twoFactorMutation.isPending}
-        onCancel={() => setTwoFactorTarget(null)}
-        onConfirm={(admin) => twoFactorMutation.mutate(admin)}
-      />
-
-      <ResendInvitationDialog
-        invitation={resendTarget}
-        loading={resendMutation.isPending}
-        onCancel={() => setResendTarget(null)}
-        onConfirm={(inv) => resendMutation.mutate(inv)}
-      />
-
-      <InviteSentDialog result={resentInvite} variant="resent" onClose={() => setResentInvite(null)} />
-
-      <CancelInvitationDialog
-        invitation={cancelTarget}
+      <ConfirmDialog
+        open={cancelTarget !== null}
+        id="cancel-admin-invitation"
+        tone="danger"
+        title={t('admins.cancelDialog.title', { name: cancelTarget?.name ?? '' })}
+        confirmLabel={t('admins.cancelDialog.confirm')}
+        cancelLabel={t('common.back')}
         loading={cancelMutation.isPending}
         onCancel={() => setCancelTarget(null)}
         onConfirm={(inv) => cancelMutation.mutate(inv)}

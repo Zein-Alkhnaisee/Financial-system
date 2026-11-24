@@ -136,6 +136,29 @@ export async function cancelInvitation(invitationId: string): Promise<AdminInvit
   if (!target) throw new Error('تعذّر العثور على الدعوة.');
   const updated: AdminInvitation = { ...target, status: 'canceled' };
   mockInvitations = mockInvitations.map((i) => (i.id === invitationId ? updated : i));
+  return { invitation: { ...updated, permissions: [...updated.permissions] }, inviteUrl: newInviteUrl() };
+}
+
+/** يُلغي الدعوة: يتوقف رابطها فورًا وتبقى في القائمة بحالة «ملغاة» */
+export async function cancelInvitation(invitationId: string): Promise<AdminInvitation> {
+  if (!env.useMocks) throw new Error('admins-api-not-connected');
+  await wait(250);
+  const target = mockInvitations.find((i) => i.id === invitationId);
+  if (!target) throw new Error('تعذّر العثور على الدعوة.');
+  const updated: AdminInvitation = { ...target, status: 'canceled' };
+  mockInvitations = mockInvitations.map((i) => (i.id === invitationId ? updated : i));
+  return { ...updated, permissions: [...updated.permissions] };
+}
+
+/** يلغي ربط تطبيق المصادقة؛ يُطلب من الأدمن إعداده من جديد عند دخوله التالي */
+export async function resetAdminTwoFactor(adminId: string): Promise<AdminMember> {
+  if (!env.useMocks) throw new Error('admins-api-not-connected');
+  await wait(250);
+  const target = mockAdmins.find((a) => a.id === adminId);
+  if (!target) throw new Error('تعذّر العثور على حساب الأدمن.');
+  if (target.isSuperAdmin) throw new Error('لا يمكن إعادة تعيين التحقق الثنائي للسوبر أدمن من هنا.');
+  const updated: AdminMember = { ...target, twoFactorEnabled: false };
+  mockAdmins = mockAdmins.map((a) => (a.id === adminId ? updated : a));
   return { ...updated, permissions: [...updated.permissions] };
 }
 

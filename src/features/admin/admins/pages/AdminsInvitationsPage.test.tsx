@@ -234,4 +234,26 @@ describe('AdminsInvitationsPage', () => {
     fireEvent.click(within(sent).getByRole('button', { name: 'تم' }));
     expect(screen.getAllByText('بانتظار القبول')).toHaveLength(2);
   });
+
+  it('إعادة تعيين التحقق الثنائي لأدمن: حوار يشرح الآثار ثم تأكيد، ولا يظهر الإجراء للسوبر أدمن', async () => {
+    renderPage('super-a@reemlink.test');
+    await screen.findByText('رنا الحسن');
+
+    fireEvent.click(screen.getByRole('button', { name: 'إجراءات رنا الحسن' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'إعادة تعيين التحقق الثنائي' }));
+    const dialog = screen.getByRole('alertdialog', { name: 'إعادة تعيين التحقق الثنائي لـ رنا الحسن؟' });
+    expect(within(dialog).getAllByRole('listitem')).toHaveLength(4);
+    expect(within(dialog).getByText('يُسجَّل الإجراء في سجل التدقيق باسمك.')).toBeInTheDocument();
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'إلغاء' }));
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'إجراءات رنا الحسن' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'إعادة تعيين التحقق الثنائي' }));
+    fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'إعادة التعيين' }));
+    expect(await screen.findByText('تمت إعادة تعيين التحقق الثنائي لـ رنا الحسن.')).toBeInTheDocument();
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+
+    expect(screen.queryByRole('button', { name: 'إجراءات سامر خليل' })).toBeNull();
+  });
 });

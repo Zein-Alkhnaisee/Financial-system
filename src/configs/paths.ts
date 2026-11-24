@@ -16,6 +16,7 @@ export const PATHS = {
     adminDetails: '/admin/security/admins',
     auditLogs: '/admin/audit-logs',
     profile: '/admin/profile',
+    twoFactor: '/admin/two-factor',
   },
   shareholder: { base: '/app', login: '/app/login', home: '/app/wallet' },
 };

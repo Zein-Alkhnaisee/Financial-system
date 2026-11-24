@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import i18n from 'i18next';
 import type { Permission } from '@/configs/permissions';
 import {
   cancelInvitation,
@@ -32,7 +33,6 @@ interface UseAdminsInvitationsOptions {
   onPermissionsUpdated: () => void;
   onStatusChanged: () => void;
   onInvitationCanceled: () => void;
-  onInvitationResent: (result: InviteAdminResult) => void;
   onTwoFactorReset: () => void;
 }
 
@@ -44,7 +44,6 @@ export function useAdminsInvitations({
   onPermissionsUpdated,
   onStatusChanged,
   onInvitationCanceled,
-  onInvitationResent,
   onTwoFactorReset,
 }: UseAdminsInvitationsOptions) {
   const queryClient = useQueryClient();
@@ -129,6 +128,19 @@ export function useAdminsInvitations({
     },
   });
 
+  const resetTwoFactorMutation = useMutation({
+    mutationFn: (admin: AdminMember) => resetAdminTwoFactor(admin.id),
+    onSuccess: (updated) => {
+      onTwoFactorReset();
+      onNotify({ tone: 'success', message: i18n.t('twoFactor.reset.toast', { name: updated.name }) });
+    },
+    onError: (err: Error) => {
+      onTwoFactorReset();
+      onNotify({ tone: 'danger', message: err.message || i18n.t('twoFactor.reset.error') });
+    },
+  });
+
+<<<<<<< Updated upstream
   const twoFactorMutation = useMutation({
     mutationFn: (admin: AdminMember) => resetAdminTwoFactor(admin.id),
     onSuccess: (updated) => {
@@ -142,6 +154,17 @@ export function useAdminsInvitations({
     onError: (err: Error) => {
       onTwoFactorReset();
       onNotify({ tone: 'danger', message: err.message || 'تعذّر إعادة تعيين التحقق الثنائي.' });
+=======
+  const resetTwoFactorMutation = useMutation({
+    mutationFn: (admin: AdminMember) => resetAdminTwoFactor(admin.id),
+    onSuccess: (updated) => {
+      onTwoFactorReset();
+      onNotify({ tone: 'success', message: i18n.t('twoFactor.reset.toast', { name: updated.name }) });
+    },
+    onError: (err: Error) => {
+      onTwoFactorReset();
+      onNotify({ tone: 'danger', message: err.message || i18n.t('twoFactor.reset.error') });
+>>>>>>> Stashed changes
     },
   });
 
@@ -154,6 +177,6 @@ export function useAdminsInvitations({
     statusMutation,
     resendMutation,
     cancelMutation,
-    twoFactorMutation,
+    resetTwoFactorMutation,
   };
 }

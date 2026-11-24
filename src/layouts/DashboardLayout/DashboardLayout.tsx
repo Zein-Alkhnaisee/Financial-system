@@ -12,7 +12,7 @@ export interface DashboardOutletContext {
   requestLogout: () => void;
 }
 
-export function DashboardLayout({ nav, brand, subtitle, user, onLogout = undefined, accountMenu = null }) {
+export function DashboardLayout({ nav, brand, subtitle, user, onLogout = undefined, accountMenu = null, banner = null }) {
   const { t } = useTranslation();
   const resolvedBrand = brand ?? t('common.appName');
   const navigate = useNavigate();

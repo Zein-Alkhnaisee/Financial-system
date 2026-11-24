@@ -1,10 +1,15 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
-import { Button } from '@/ui';
+import { Button, StatusBadge } from '@/ui';
 import { PATHS } from '@/configs/paths';
 import { PERM } from '@/configs/permissions';
+import { getTwoFactorStatus } from '@/features/auth';
 import { useAuthStore } from '@/store/authStore';
 import type { DashboardOutletContext } from '@/layouts/DashboardLayout';
 import { ChangePasswordDialog } from '../components/ChangePasswordDialog.tsx';
+import { RegenerateBackupCodesDialog } from '../components/RegenerateBackupCodesDialog.tsx';
 import { getProfileExtras } from '../services/profileApi.ts';
 
 export const CHANGE_PASSWORD_ACTION = 'change-password';
@@ -23,12 +28,16 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 }
 
 export function ProfilePage() {
+    const { t } = useTranslation();
     const navigate = useNavigate();
     const outlet = useOutletContext<DashboardOutletContext | null>();
     const [params, setParams] = useSearchParams();
     const { user, permissions, logout } = useAuthStore();
     const extras = getProfileExtras();
     const dialogOpen = params.get('action') === CHANGE_PASSWORD_ACTION;
+    const [regenerateOpen, setRegenerateOpen] = useState(false);
+    const email = user?.email ?? '';
+    const twoFactor = useQuery({ queryKey: ['admin', 'two-factor-status', email], queryFn: () => getTwoFactorStatus(email), enabled: !!email, retry: false });
 
     const setDialog = (open: boolean) =>
         setParams(open ? { action: CHANGE_PASSWORD_ACTION } : {}, { replace: !open });
@@ -73,6 +82,23 @@ export function ProfilePage() {
                     <Button variant="secondary" onClick={() => setDialog(true)}>تغيير كلمة المرور</Button>
                 </div>
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+                    <div className="flex flex-col gap-1">
+                        <span className="flex items-center gap-2 text-sm/5.5 font-semibold text-heading">
+                            {t('twoFactor.profile.title')}
+                            {twoFactor.data && (twoFactor.data.enabled
+                                ? <StatusBadge status="active" label={t('twoFactor.profile.enabled')} />
+                                : <StatusBadge status="closed" label={t('twoFactor.profile.disabled')} />)}
+                        </span>
+                        {twoFactor.data?.enabled && (
+                            <span className="text-xs/5.5 text-text-muted">
+                                {t('twoFactor.profile.summary', { count: twoFactor.data.backupCodesRemaining, total: twoFactor.data.backupCodesTotal, date: twoFactor.data.boundAt })}
+                            </span>
+                        )}
+                    </div>
+                    {twoFactor.data?.enabled && <Button variant="secondary" onClick={() => setRegenerateOpen(true)}>{t('twoFactor.profile.regenerate')}</Button>}
+                    {twoFactor.data && !twoFactor.data.enabled && <Button variant="secondary" onClick={() => navigate(PATHS.admin.twoFactor)}>{t('twoFactor.page.enable')}</Button>}
+                </div>
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
                     <div className="flex flex-col">
                         <span className="text-sm/5.5 font-semibold text-heading">تسجيل الخروج</span>
                         <span className="text-xs/5.5 text-text-muted">من هذا الجهاز فقط. جلساتك الأخرى تبقى مفتوحة.</span>
@@ -81,6 +107,11 @@ export function ProfilePage() {
                 </div>
             </section>
 
+            <RegenerateBackupCodesDialog
+                open={regenerateOpen}
+                onCancel={() => setRegenerateOpen(false)}
+                onRegenerated={() => void twoFactor.refetch()}
+            />
             <ChangePasswordDialog open={dialogOpen} onCancel={() => setDialog(false)} onChanged={onChanged} />
         </div>
     );

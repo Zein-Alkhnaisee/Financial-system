@@ -14,3 +14,16 @@ export {
   shareholderOtpSchema,
   shareholderPhoneSchema,
 } from './schemas/authSchemas.ts';
+export { BackupCodesPanel } from './components/BackupCodesPanel.tsx';
+export { OtpField } from './components/OtpField.tsx';
+export { TwoFactorRecommendation } from './components/TwoFactorRecommendation.tsx';
+export { TwoFactorSetup } from './components/TwoFactorSetup.tsx';
+export { isValidTotpCode, normalizeTotpCode } from './utils/twoFactor.ts';
+export {
+  disableTwoFactor,
+  getTwoFactorStatus,
+  regenerateBackupCodes,
+  resetTwoFactorForAccount,
+  startTwoFactorSetup,
+  type TwoFactorStatus,
+} from './services/adminTwoFactorService.ts';

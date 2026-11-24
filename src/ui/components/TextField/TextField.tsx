@@ -9,7 +9,7 @@ export function TextField(props) {
   return h('div', { className: FIELD, 'data-rl-field': '' },
     h('label', { className: FIELD_LABEL, htmlFor: id }, props.label),
     h('input', {
-      id: id, className: fieldInput(props.error, FIELD_SINGLE), type: props.type || 'text', dir: props.dir,
+      id: id, className: fieldInput(props.error, FIELD_SINGLE, props.inputClassName), type: props.type || 'text', dir: props.dir,
       value: props.value, defaultValue: props.defaultValue, placeholder: props.placeholder,
       onChange: props.onChange, required: props.required, inputMode: props.inputMode,
       name: props.name, autoComplete: props.autoComplete, onBlur: props.onBlur, autoFocus: props.autoFocus,

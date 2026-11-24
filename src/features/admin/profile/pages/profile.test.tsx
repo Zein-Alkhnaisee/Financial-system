@@ -1,8 +1,10 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { mockAdminSession } from '@/mocks/adminSessions.mock';
+import { resetTwoFactorMockState } from '@/features/auth/services/adminTwoFactorService';
 import { useAuthStore } from '@/store/authStore';
 import { ProfilePage } from './ProfilePage.tsx';
 import { changePasswordSchema } from '../schemas/schemas.ts';
@@ -12,15 +14,18 @@ vi.mock('@/configs/env', () => ({ env: { apiUrl: '', useMocks: true } }));
 function renderProfile(search = '') {
     const s = mockAdminSession('super-a@reemlink.test');
     useAuthStore.setState({ token: s.token, role: 'admin', user: s.user, permissions: s.permissions });
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
-        <MemoryRouter initialEntries={[`/admin/profile${search}`]}>
-            <Routes>
-                <Route path="/admin/login" element={<p>admin-login</p>} />
-                <Route path="/admin" element={<AdminLayout />}>
-                    <Route path="profile" element={<ProfilePage />} />
-                </Route>
-            </Routes>
-        </MemoryRouter>,
+        <QueryClientProvider client={client}>
+            <MemoryRouter initialEntries={[`/admin/profile${search}`]}>
+                <Routes>
+                    <Route path="/admin/login" element={<p>admin-login</p>} />
+                    <Route path="/admin" element={<AdminLayout />}>
+                        <Route path="profile" element={<ProfilePage />} />
+                    </Route>
+                </Routes>
+            </MemoryRouter>
+        </QueryClientProvider>,
     );
 }
 
@@ -35,7 +40,10 @@ describe('changePasswordSchema', () => {
 });
 
 describe('ProfilePage', () => {
-    beforeEach(() => useAuthStore.getState().logout());
+    beforeEach(() => {
+        useAuthStore.getState().logout();
+        resetTwoFactorMockState();
+    });
 
     it('يعرض بيانات المستخدم من الـ store', () => {
         renderProfile();
@@ -73,5 +81,34 @@ describe('ProfilePage', () => {
         renderProfile();
         fireEvent.click(screen.getAllByRole('button', { name: 'تسجيل الخروج' })[0]);
         expect(screen.getByRole('alertdialog', { name: 'تسجيل الخروج؟' })).toBeInTheDocument();
+    });
+
+    it('التحقق الثنائي: الحالة وعدد الأكواد المتبقية', async () => {
+        renderProfile();
+        expect(await screen.findByText('مفعّل')).toBeInTheDocument();
+        expect(screen.getByText(/متبقي 7 أكواد احتياطية من 10/)).toBeInTheDocument();
+    });
+
+    it('توليد أكواد جديدة: كود خاطئ يُرفض، والصحيح يعرض 10 أكواد جديدة ثم يُغلق', async () => {
+        renderProfile();
+        fireEvent.click(await screen.findByRole('button', { name: 'توليد أكواد احتياطية جديدة' }));
+        const dialog = screen.getByRole('dialog', { name: 'توليد أكواد احتياطية جديدة؟' });
+        expect(within(dialog).getByText('ستوقف الأكواد القديمة كلها فورًا، حتى التي لم تستخدمها.')).toBeInTheDocument();
+
+        fireEvent.click(within(dialog).getByRole('button', { name: 'توليد الأكواد' }));
+        expect(within(dialog).getByText('الكود مكوّن من 6 أرقام.')).toBeInTheDocument();
+
+        fireEvent.change(within(dialog).getByLabelText('الكود من تطبيق المصادقة'), { target: { value: '000000' } });
+        fireEvent.click(within(dialog).getByRole('button', { name: 'توليد الأكواد' }));
+        expect(await within(dialog).findByText('الكود غير صحيح أو انتهت مدته.')).toBeInTheDocument();
+
+        fireEvent.change(within(dialog).getByLabelText('الكود من تطبيق المصادقة'), { target: { value: '123456' } });
+        fireEvent.click(within(dialog).getByRole('button', { name: 'توليد الأكواد' }));
+        const result = await screen.findByRole('dialog', { name: 'أكوادك الاحتياطية الجديدة' });
+        expect(within(within(result).getByRole('list', { name: 'الأكواد الاحتياطية' })).getAllByRole('listitem')).toHaveLength(10);
+        expect(await screen.findByText(/متبقي 10 أكواد احتياطية من 10/)).toBeInTheDocument();
+
+        fireEvent.click(within(result).getByRole('button', { name: 'حفظتها' }));
+        expect(screen.queryByRole('dialog')).toBeNull();
     });
 });
