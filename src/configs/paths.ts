@@ -8,6 +8,7 @@ export const PATHS = {
     home: '/admin/home',
     shareholders: '/admin/shareholders',
     newShareholder: '/admin/shareholders/new',
+    capitalAnalysis: '/admin/capital-analysis',
     statements: '/admin/statements',
     profits: '/admin/profits',
     newProfit: '/admin/profits/new',
