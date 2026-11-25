@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
+import { BRAND_PATTERN_STYLE } from '../brandPattern.ts';
 
-function Logo({ brand, small = false, onLight = false }: { brand: string; small?: boolean; onLight?: boolean }) {
+function Logo({ brand, tagline, small = false, onLight = false }: { brand: string; tagline?: string; small?: boolean; onLight?: boolean }) {
   return (
     <div className={`inline-flex items-center gap-3 font-semibold ${small ? 'text-base/7' : 'text-xl/7'} ${onLight ? 'text-heading' : 'text-on-sidebar'}`}>
       <span
@@ -9,40 +10,68 @@ function Logo({ brand, small = false, onLight = false }: { brand: string; small?
       >
         {brand.trim().charAt(0)}
       </span>
-      <span>{brand}</span>
+      {tagline ? (
+        <span className="flex flex-col">
+          <span>{brand}</span>
+          <span className={`text-xs/4.5 font-medium ${onLight ? 'text-primary-text' : 'text-on-sidebar-muted'}`}>{tagline}</span>
+        </span>
+      ) : (
+        <span>{brand}</span>
+      )}
     </div>
   );
 }
 
 interface AuthSplitLayoutProps {
   brand?: string;
+  /** سطر صغير تحت الشعار، مثل «بوابة المساهم» */
+  tagline?: string;
   /** السطر الأول من العنوان، ثم السطر الملوّن */
   headline: string;
   highlight: string;
   description: string;
-  footer: string;
+  /** إن مُرّر: يملأ وسط اللوحة، وينزل العنوان والوصف لأسفلها (بدل التذييل) */
+  visual?: ReactNode;
+  footer?: string;
+  /** لوحة الهوية بنصف العرض (دخول المساهم) بدل نسبة 5:3 */
+  balanced?: boolean;
   children: ReactNode;
 }
 
 /** نموذج على جهة، ولوحة هوية داكنة على الجهة الثانية (تختفي تحت 1024px) */
-export function AuthSplitLayout({ brand = 'ريملينك', headline, highlight, description, footer, children }: AuthSplitLayoutProps) {
+export function AuthSplitLayout({ brand = 'ريملينك', tagline, headline, highlight, description, visual, footer, balanced = false, children }: AuthSplitLayoutProps) {
+  const heading = (
+    <div className="flex flex-col">
+      <h2 className="m-0 text-[32px]/11.5 font-semibold text-on-sidebar">
+        {headline}
+        <br />
+        <span className="text-accent">{highlight}</span>
+      </h2>
+      <p className="mt-4 mb-0 max-w-80 text-[15px]/6 text-on-sidebar-muted">{description}</p>
+    </div>
+  );
   return (
-    <div className="grid min-h-full grid-cols-[minmax(0,1fr)] bg-bg lg:grid-cols-[minmax(0,5fr)_minmax(0,3fr)]">
+    <div className={`grid min-h-full grid-cols-[minmax(0,1fr)] bg-bg ${balanced ? 'lg:grid-cols-2' : 'lg:grid-cols-[minmax(0,5fr)_minmax(0,3fr)]'}`}>
       <main className="flex flex-col items-center justify-center gap-8 px-6 py-8">
-        <div className="self-stretch lg:hidden"><Logo brand={brand} onLight /></div>
+        <div className="self-stretch lg:hidden"><Logo brand={brand} tagline={tagline} onLight /></div>
         <div className="flex w-full max-w-95 flex-col">{children}</div>
       </main>
-      <aside className="hidden flex-col justify-between gap-8 bg-sidebar bg-[radial-gradient(circle,color-mix(in_srgb,var(--on-sidebar-muted)_18%,transparent)_1px,transparent_1.4px)] bg-[size:22px_22px] p-12 text-on-sidebar lg:flex">
-        <Logo brand={brand} />
-        <div className="flex flex-1 flex-col justify-center">
-          <h2 className="m-0 text-[32px]/11.5 font-semibold text-on-sidebar">
-            {headline}
-            <br />
-            <span className="text-accent">{highlight}</span>
-          </h2>
-          <p className="mt-4 mb-0 max-w-80 text-[15px]/6 text-on-sidebar-muted">{description}</p>
-        </div>
-        <div className="text-[13px]/5 text-on-sidebar-muted">{footer}</div>
+      <aside
+        style={balanced ? BRAND_PATTERN_STYLE : undefined}
+        className={`hidden flex-col justify-between gap-8 overflow-hidden bg-sidebar p-12 text-on-sidebar lg:flex ${balanced ? '' : 'bg-[radial-gradient(circle,color-mix(in_srgb,var(--on-sidebar-muted)_18%,transparent)_1px,transparent_1.4px)] bg-[size:22px_22px]'}`}
+      >
+        <Logo brand={brand} tagline={tagline} />
+        {visual ? (
+          <>
+            <div className="flex flex-1 items-center justify-center">{visual}</div>
+            {heading}
+          </>
+        ) : (
+          <>
+            <div className="flex flex-1 flex-col justify-center">{heading}</div>
+            {footer && <div className="text-[13px]/5 text-on-sidebar-muted">{footer}</div>}
+          </>
+        )}
       </aside>
     </div>
   );

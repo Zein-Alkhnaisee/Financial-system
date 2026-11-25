@@ -4,6 +4,7 @@ export { AdminResetPasswordPage } from './pages/AdminResetPasswordPage.tsx';
 export { ShareholderLoginPage } from './pages/ShareholderLoginPage.tsx';
 export { AuthNotice } from './components/AuthNotice.tsx';
 export { BackupCodesPanel } from './components/BackupCodesPanel.tsx';
+export { OtpBoxes } from './components/OtpBoxes.tsx';
 export { OtpField } from './components/OtpField.tsx';
 export { TwoFactorChallenge } from './components/TwoFactorChallenge.tsx';
 export { TwoFactorRecommendation } from './components/TwoFactorRecommendation.tsx';

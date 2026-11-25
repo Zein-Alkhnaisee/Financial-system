@@ -850,5 +850,379 @@
       "languageTitle": "اللغة والاتجاه",
       "languageSubtitle": "تغيير لغة الواجهة واتجاه العرض (RTL / LTR)."
     }
+  },
+  "shareholderAuth": {
+    "brandTagline": "بوابة المساهم",
+    "split": {
+      "headline": "أموالك في الشركة،",
+      "highlight": "بوضوح تام.",
+      "description": "نفس حسابك في التطبيق، من أي متصفح.",
+      "chips": {
+        "profit": "أرباحك",
+        "capital": "رأس مالك",
+        "requests": "طلباتك"
+      }
+    },
+    "phone": {
+      "title": "تسجيل الدخول",
+      "subtitle": "برقم هاتفك المسجّل لدى الشركة. نرسل لك رمزًا عبر واتساب في كل مرة تدخل.",
+      "label": "رقم الهاتف",
+      "submit": "إرسال الرمز",
+      "submitting": "جارٍ الإرسال…",
+      "footnote": "لا نحفظ دخولك على هذا المتصفح، وتنتهي الجلسة بإغلاق التبويب."
+    },
+    "otp": {
+      "back": "تغيير الرقم",
+      "title": "أدخل رمز التحقق",
+      "subtitle": "إن كان الرقم مسجّلًا ونشطًا، وصلك رمز من 6 أرقام على واتساب",
+      "groupLabel": "رمز التحقق",
+      "digitLabel": "الخانة {{index}} من {{total}}",
+      "verifying": "جارٍ التحقق…",
+      "resendIn": "إعادة الإرسال بعد {{time}}",
+      "resend": "إعادة إرسال الرمز",
+      "validity": "صالح {{count}} دقائق",
+      "validity_one": "صالح دقيقة واحدة",
+      "validity_two": "صالح دقيقتين"
+    },
+    "errors": {
+      "phone": "أدخل رقم هاتف صالحًا",
+      "invalidCode": "الرمز غير صحيح",
+      "attemptsLeft": "تبقّت {{count}} محاولات قبل إيقاف الدخول مؤقتًا.",
+      "attemptsLeft_one": "تبقّت محاولة واحدة قبل إيقاف الدخول مؤقتًا.",
+      "attemptsLeft_two": "تبقّت محاولتان قبل إيقاف الدخول مؤقتًا."
+    },
+    "notices": {
+      "sessionExpired": {
+        "title": "انتهت جلستك",
+        "body": "مرّت {{minutes}} دقيقة دون نشاط. سجّلنا خروجك لحماية حسابك."
+      },
+      "loggedOut": {
+        "title": "سُجّل الخروج",
+        "body": "خرجت من هذا الجهاز."
+      },
+      "rateLimited": {
+        "title": "محاولات كثيرة",
+        "body": "أُوقف الدخول مؤقتًا. جرّب مرة أخرى بعد {{minutes}} دقيقة."
+      },
+      "unknown": {
+        "title": "تعذّر إكمال الطلب",
+        "body": "حاول مرة أخرى بعد قليل."
+      }
+    }
+  },
+  "shareholderPortfolio": {
+    "nav": {
+      "wallet": "المحفظة",
+      "requests": "طلباتي",
+      "transactions": "الحركات"
+    },
+    "session": {
+      "title": "هل ما زلت هنا؟",
+      "body": "لم نلحظ نشاطك منذ قرابة 15 دقيقة. سنسجل خروجك تلقائيًا لحماية حسابك.",
+      "seconds": "ثانية",
+      "continue": "متابعة الجلسة",
+      "logout": "تسجيل الخروج",
+      "chip": "جلسة آمنة · {{minutes}} دقيقة"
+    },
+    "notifications": {
+      "label": "الإشعارات",
+      "labelUnread": "الإشعارات ({{count}} غير مقروءة)",
+      "title": "الإشعارات",
+      "markAllRead": "تعليم الكل كمقروء",
+      "empty": "لا إشعارات"
+    },
+    "hero": {
+      "label": "ملخص المحفظة",
+      "greeting": {
+        "morning": "صباح الخير",
+        "evening": "مساء الخير"
+      },
+      "total": "إجمالي رصيدك",
+      "capital": "رأس المال",
+      "profit": "الربح المتاح",
+      "reserved": "محجوز لطلب",
+      "profitShare": "نسبة الربح",
+      "ofTotal": "من إجمالي الرصيد",
+      "show": "إظهار الأرصدة",
+      "hide": "إخفاء الأرصدة",
+      "donut": "نسبة الربح {{percent}}٪ من إجمالي الرصيد"
+    },
+    "actions": {
+      "withdrawProfit": "سحب الربح",
+      "reinvest": "إضافة لرأس المال",
+      "withdrawCapital": "سحب رأس المال"
+    },
+    "available": {
+      "title": "متاح للسحب الآن"
+    },
+    "chart": {
+      "title": "الأرباح الشهرية",
+      "since": "أرباحك منذ {{month}}",
+      "newToday": "توزيع جديد اليوم",
+      "empty": "لا أرباح موزّعة بعد"
+    },
+    "months": {
+      "1": "كانون 2",
+      "2": "شباط",
+      "3": "آذار",
+      "4": "نيسان",
+      "5": "أيار",
+      "6": "حزيران",
+      "7": "تموز",
+      "8": "آب",
+      "9": "أيلول",
+      "10": "تشرين 1",
+      "11": "تشرين 2",
+      "12": "كانون 1"
+    },
+    "movements": {
+      "title": "آخر الحركات",
+      "viewAll": "كل الحركات",
+      "empty": "لا حركات بعد",
+      "types": {
+        "profit": "أرباح موزّعة",
+        "deposit": "إيداع رأس مال",
+        "withdrawal": "سحب",
+        "reinvest": "إضافة لرأس المال"
+      }
+    },
+    "pending": {
+      "profit": "سحب ربح قيد المراجعة",
+      "capital": "سحب رأس مال قيد المراجعة"
+    }
+  },
+  "shareholderRequests": {
+    "backToWallet": "المحفظة",
+    "presets": {
+      "quarter": "25%",
+      "half": "50%",
+      "all": "الكل"
+    },
+    "amount": {
+      "available": "المتاح",
+      "belowMinimum": "الحد الأدنى للسحب",
+      "exceedsAvailable": "المبلغ يتجاوز الرصيد المتاح",
+      "invalid": "أدخل مبلغًا صحيحًا بخانتين عشريتين كحد أقصى"
+    },
+    "summary": {
+      "title": "ملخص الطلب",
+      "afterSubmit": "بعد الإرسال",
+      "pendingApproval": "بانتظار موافقة الإدارة",
+      "otpHint": "تؤكّد الطلب برمز جديد يصلك على واتساب.",
+      "continue": "متابعة",
+      "sendingOtp": "جارٍ إرسال الرمز…",
+      "offlineNotice": "العمليات المالية موقوفة أثناء انقطاع الإنترنت."
+    },
+    "profitWithdrawal": {
+      "title": "سحب الربح",
+      "amountQuestion": "كم تريد أن تسحب؟",
+      "amountAria": "مبلغ سحب الربح",
+      "methodLabel": "طريقة الاستلام",
+      "methods": {
+        "cash_office": {
+          "title": "نقدًا من المكتب",
+          "description": "تستلمه من مكتب الشركة"
+        },
+        "bank_transfer": {
+          "title": "حوالة بنكية",
+          "description": "إلى حسابك المسجّل لدى الشركة"
+        },
+        "company_transfer": {
+          "title": "حوالة عبر الشركة",
+          "description": "من مكتب حوالات تعتمده الشركة"
+        }
+      },
+      "noteLabel": "ملاحظة (اختياري)",
+      "notePlaceholder": "مثال: أفضّل الاستلام صباحًا",
+      "summaryDelivery": "الاستلام",
+      "summaryRemaining": "يبقى متاحًا",
+      "footerLock": "يُحجز المبلغ فور الإرسال، ويُخصم عند استلامك له.",
+      "otpActionLabel": "سحب الربح بمبلغ",
+      "receiptType": "سحب ربح"
+    },
+    "reinvest": {
+      "title": "إضافة الربح لرأس المال",
+      "amountQuestion": "كم تضيف من ربحك إلى رأس المال؟",
+      "amountAria": "مبلغ إضافة الربح لرأس المال",
+      "capitalNow": "رأس المال الآن",
+      "afterApproval": "بعد موافقة الإدارة",
+      "infoNotice": "طلب يراجعه فريق الشركة. يُحجز المبلغ من ربحك الآن، ويدخل رأس مالك عند الموافقة فيزيد نصيبك من التوزيعات القادمة.",
+      "summaryCapitalAfter": "رأس المال بعدها",
+      "summaryProfitAfter": "الربح المتاح بعدها",
+      "otpActionLabel": "إضافة لرأس المال بمبلغ",
+      "receiptType": "إضافة لرأس المال"
+    },
+    "capitalWithdrawal": {
+      "title": "سحب رأس المال",
+      "amountQuestion": "كم تريد أن تسحب من رأس المال؟",
+      "amountAria": "مبلغ سحب رأس المال",
+      "howItWorks": "كيف يتم السحب",
+      "steps": {
+        "sendTitle": "ترسل الطلب",
+        "sendDesc": "اليوم، ويُحجز المبلغ",
+        "approveTitle": "توافق الإدارة",
+        "approveDesc": "يصلك إشعار بالقرار",
+        "graceTitle": "مهلة {{days}} يومًا",
+        "graceDesc": "لا يأخذ المبلغ ربحًا خلالها",
+        "receiveTitle": "تستلم المبلغ",
+        "receiveDesc": "ويُخصم من رأس مالك"
+      },
+      "summaryReceiveWhen": "تستلمه",
+      "summaryReceiveValue": "بعد {{days}} يومًا من الموافقة",
+      "summaryRemainingCapital": "يبقى من رأس مالك",
+      "otpActionLabel": "سحب رأس المال بمبلغ",
+      "receiptType": "سحب رأس مال",
+      "openRequest": {
+        "title": "لديك طلب سحب رأس مال قائم",
+        "subtitle": "يُسمح بطلب رأس مال واحد مفتوح في الوقت نفسه. انتظر تسليمه، أو ألغِه لتغيير المبلغ.",
+        "cardTitle": "سحب رأس مال",
+        "daysUnit": "يومًا",
+        "dueLabel": "تستلمه {{date}}"
+      }
+    },
+    "otpDialog": {
+      "title": "أكّد طلبك",
+      "sentTo": "أرسلنا رمزًا جديدًا إلى واتساب",
+      "groupLabel": "رمز تأكيد الطلب",
+      "verifying": "جارٍ تأكيد الطلب…",
+      "invalidCode": "الرمز غير صحيح",
+      "attemptsLeft": "تبقّت {{count}} محاولات قبل إيقاف التأكيد مؤقتًا.",
+      "attemptsLeft_one": "تبقّت محاولة واحدة قبل إيقاف التأكيد مؤقتًا.",
+      "attemptsLeft_two": "تبقّت محاولتان قبل إيقاف التأكيد مؤقتًا.",
+      "rateLimited": "محاولات كثيرة. أغلق النافذة وأعد المحاولة لاحقًا.",
+      "unknownError": "تعذّر تأكيد الطلب، حاول مرة أخرى."
+    },
+    "submitted": {
+      "title": "وصل طلبك",
+      "subtitle": "نُعلمك فور موافقة الإدارة أو رفضها.",
+      "reference": "رقم الطلب",
+      "copyReference": "نسخ رقم الطلب",
+      "copiedReference": "تم نسخ رقم الطلب",
+      "date": "التاريخ",
+      "delivery": "الاستلام",
+      "status": "الحالة",
+      "statusPending": "قيد المراجعة",
+      "amountNow": "المبلغ الآن",
+      "amountReserved": "محجوز من رصيدك",
+      "trackRequest": "متابعة الطلب",
+      "backToWallet": "العودة للمحفظة"
+    },
+    "myRequests": {
+      "title": "طلباتي",
+      "subtitle": "كل طلباتك وحالتها. الطلب المعلّق يمكن إلغاؤه، وطلب رأس المال حتى لحظة التسليم.",
+      "tabsLabel": "تصفية الطلبات",
+      "tabs": {
+        "current": "الحالية",
+        "past": "السابقة"
+      },
+      "columns": {
+        "request": "الطلب",
+        "date": "التاريخ",
+        "amount": "المبلغ",
+        "status": "الحالة"
+      },
+      "kinds": {
+        "profit_withdrawal": "سحب ربح",
+        "capital_withdrawal": "سحب رأس مال",
+        "reinvest": "إضافة لرأس المال"
+      },
+      "statuses": {
+        "pending": "قيد المراجعة",
+        "approved": "في مهلة الشهر",
+        "approvedProfit": "موافَق عليه",
+        "ready": "جاهز للتسليم",
+        "completed": "تم التسليم",
+        "rejected": "مرفوض",
+        "cancelled": "ملغى"
+      },
+      "dueLabel": "تستلمه {{date}}",
+      "details": "التفاصيل",
+      "cancel": "إلغاء",
+      "emptyCurrentTitle": "لا توجد طلبات حالية",
+      "emptyCurrentDesc": "عند إرسال طلب سحب ربح أو رأس مال أو إعادة استثمار سيظهر هنا.",
+      "emptyPastTitle": "لا توجد طلبات سابقة",
+      "emptyPastDesc": "تظهر هنا الطلبات المكتملة أو المرفوضة أو الملغاة.",
+      "drawer": {
+        "daysLeft": "يومًا متبقيًا",
+        "receiveSummary": "تستلم {{amount}} في {{date}}",
+        "graceWarning": "لا يأخذ هذا المبلغ ربحًا خلال المهلة. ويبقى {{remaining}} من رأس مالك يأخذ ربحه كاملًا.",
+        "steps": {
+          "submitted": "أرسلت الطلب",
+          "approved": "وافقت الإدارة",
+          "grace": "مهلة {{days}} يومًا",
+          "ready": "جاهز للتسليم",
+          "delivered": "تستلم المبلغ"
+        },
+        "now": "الآن",
+        "canCancelNote": "تستطيع الإلغاء حتى لحظة التسليم.",
+        "cancelButton": "إلغاء الطلب"
+      },
+      "cancelDialog": {
+        "titleProfit": "إلغاء طلب سحب الربح؟",
+        "titleCapital": "إلغاء طلب سحب رأس المال؟",
+        "titleReinvest": "إلغاء طلب إضافة الربح لرأس المال؟",
+        "body": "يُفكّ الحجز ويعود المبلغ متاحًا فورًا. لا يمكن التراجع.",
+        "confirm": "نعم، ألغِ الطلب",
+        "cancelling": "جارٍ الإلغاء…",
+        "back": "تراجع"
+      }
+    }
+  },
+  "shareholderTransactions": {
+    "title": "الحركات",
+    "subtitle": "كل ما دخل حسابك وخرج منه، ولكل حركة رقم مستند.",
+    "periodsLabel": "تصفية حسب الفترة",
+    "periods": {
+      "this_month": "هذا الشهر",
+      "last_3_months": "آخر 3 أشهر",
+      "this_year": "هذه السنة",
+      "all": "الكل",
+      "custom": "فترة مخصصة"
+    },
+    "customFrom": "من تاريخ",
+    "customTo": "إلى تاريخ",
+    "summary": {
+      "totalIn": "دخل الفترة",
+      "totalOut": "خرج الفترة",
+      "currentBalance": "الرصيد الآن"
+    },
+    "columns": {
+      "date": "التاريخ",
+      "narration": "البيان",
+      "documentNo": "رقم المستند",
+      "bucket": "النوع",
+      "amount": "المبلغ"
+    },
+    "buckets": {
+      "profit": "ربح",
+      "capital": "رأس مال"
+    },
+    "emptyTitle": "لا توجد حركات في هذه الفترة",
+    "emptyDesc": "جرّب اختيار فترة أوسع لعرض حركات حسابك.",
+    "showAll": "عرض كل الحركات"
+  },
+  "shareholderProfile": {
+    "title": "حسابي",
+    "accountNumber": "رقم الحساب",
+    "copyAccount": "نسخ رقم الحساب",
+    "copiedAccount": "تم نسخ رقم الحساب",
+    "currency": "العملة",
+    "currencyValue": "دولار أمريكي (USD)",
+    "memberSince": "عضو منذ",
+    "editNote": "الاسم والرقم يعدّلهما فريق الشركة فقط.",
+    "language": "اللغة",
+    "contactTitle": "تواصل مع الإدارة",
+    "contactSubtitle": "لأي استفسار عن حسابك أو طلباتك",
+    "contactWhatsapp": "واتساب خدمة المساهمين",
+    "contactHours": "أوقات الدوام: السبت – الخميس، 09:00 – 17:00",
+    "securityTitle": "أمان الجلسة على الويب",
+    "securityBody": "تدخل برمز واتساب في كل مرة، وتنتهي الجلسة عند إغلاق التبويب أو بعد {{minutes}} دقيقة دون نشاط. العمليات المالية تحتاج رمزًا جديدًا.",
+    "logout": "تسجيل الخروج",
+    "logoutDialog": {
+      "title": "تسجيل الخروج؟",
+      "body": "للعودة تحتاج رمزًا جديدًا يصلك على واتساب.",
+      "confirm": "تسجيل الخروج",
+      "back": "تراجع"
+    }
   }
 }
