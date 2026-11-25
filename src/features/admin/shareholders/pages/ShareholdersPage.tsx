@@ -414,7 +414,7 @@ export function ShareholdersPage() {
           data && (
             <>
               {/* البطاقات الإحصائية الثلاث */}
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <StatCard
                   label={t('shareholders.stats.activeShareholders')}
                   value={data.activeCount}
@@ -437,63 +437,70 @@ export function ShareholdersPage() {
               {/* شريط البحث والفلاتر وعدّاد المساهمين */}
               <div
                 role="search"
-                className="flex flex-wrap items-end justify-between gap-3"
+                className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between"
               >
-                <div className="flex min-w-0 flex-1 flex-wrap items-end gap-3 [&_[data-rl-field]]:min-w-36">
-                  <SearchInput
-                    id="shareholders-search"
-                    label={t('shareholders.filters.searchPlaceholder')}
-                    placeholder={t('shareholders.filters.searchPlaceholder')}
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                  />
-                  <Select
-                    id="shareholders-status-filter"
-                    label={t('shareholders.filters.statusLabel')}
-                    value={statusFilter}
-                    onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
-                    options={[
-                      { value: 'all', label: t('shareholders.filters.allStatuses') },
-                      { value: 'active', label: t('status.active') },
-                      { value: 'suspended', label: t('status.suspended') },
-                    ]}
-                  />
-                  <Select
-                    id="shareholders-currency-filter"
-                    label={t('shareholders.filters.currencyLabel')}
-                    value={currencyFilter}
-                    onChange={(e) => setCurrencyFilter(e.target.value as CurrencyFilter)}
-                    options={[
-                      { value: 'all', label: t('shareholders.filters.allCurrencies') },
-                      { value: 'USD', label: 'USD' },
-                      { value: 'EUR', label: 'EUR' },
-                      { value: 'GOLD', label: `GOLD ${t('shareholders.currency.gramSuffix')}` },
-                    ]}
-                  />
+                <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2 lg:flex lg:min-w-0 lg:flex-1 lg:flex-wrap lg:items-end">
+                  <div className="sm:col-span-2 lg:min-w-56 lg:flex-1">
+                    <SearchInput
+                      id="shareholders-search"
+                      label={t('shareholders.filters.searchPlaceholder')}
+                      placeholder={t('shareholders.filters.searchPlaceholder')}
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                    />
+                  </div>
+                  <div className="lg:w-44">
+                    <Select
+                      id="shareholders-status-filter"
+                      label={t('shareholders.filters.statusLabel')}
+                      value={statusFilter}
+                      onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
+                      options={[
+                        { value: 'all', label: t('shareholders.filters.allStatuses') },
+                        { value: 'active', label: t('status.active') },
+                        { value: 'suspended', label: t('status.suspended') },
+                      ]}
+                    />
+                  </div>
+                  <div className="lg:w-44">
+                    <Select
+                      id="shareholders-currency-filter"
+                      label={t('shareholders.filters.currencyLabel')}
+                      value={currencyFilter}
+                      onChange={(e) => setCurrencyFilter(e.target.value as CurrencyFilter)}
+                      options={[
+                        { value: 'all', label: t('shareholders.filters.allCurrencies') },
+                        { value: 'USD', label: 'USD' },
+                        { value: 'EUR', label: 'EUR' },
+                        { value: 'GOLD', label: `GOLD ${t('shareholders.currency.gramSuffix')}` },
+                      ]}
+                    />
+                  </div>
                 </div>
 
-                <span className="pb-1.5 text-xs/5.5 font-medium text-text-muted tabular-nums">
+                <span className="shrink-0 text-xs/5.5 font-medium text-text-muted tabular-nums lg:pb-2">
                   {t('shareholders.filters.resultCount', { count: displayedCount })}
                 </span>
               </div>
 
               {/* جدول المساهمين مع الترقيم */}
-              <div className="flex flex-col">
+              <div className="flex flex-col gap-3">
                 <ResponsiveDataTable
                   columns={columns}
                   rows={pager.pageItems}
+                  primaryKey="name"
+                  actionsKey="actions"
                   emptyText={t('shareholders.empty.filtered')}
                 />
                 {pager.total > pager.perPage && (
-                  <div className="mt-3 rounded-md border border-border bg-surface">
-                    <Pagination
-                      page={pager.page}
-                      perPage={pager.perPage}
-                      total={pager.total}
-                      onChange={pager.setPage}
-                      onPerPageChange={pager.setPerPage}
-                    />
-                  </div>
+                  <Pagination
+                    page={pager.page}
+                    lastPage={pager.lastPage}
+                    perPage={pager.perPage}
+                    total={pager.total}
+                    onChange={pager.setPage}
+                    onPerPageChange={pager.setPerPage}
+                  />
                 )}
               </div>
             </>

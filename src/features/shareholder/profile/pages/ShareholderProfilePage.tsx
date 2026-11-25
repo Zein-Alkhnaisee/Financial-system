@@ -81,7 +81,7 @@ export function ShareholderProfilePage() {
         <section
           aria-label={t('shareholderProfile.title')}
           style={BRAND_PATTERN_STYLE}
-          className="flex flex-col rounded-md bg-sidebar p-6 text-on-sidebar shadow-card"
+          className="flex flex-col rounded-md bg-sidebar p-4 text-on-sidebar shadow-card sm:p-6"
         >
           <div className="flex items-center gap-3.5 pb-5">
             <span
@@ -99,7 +99,7 @@ export function ShareholderProfilePage() {
           </div>
 
           <dl className="m-0 flex flex-col divide-y divide-on-sidebar/12 border-t border-on-sidebar/12">
-            <div className="flex items-center justify-between gap-3 py-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-3.5">
               <dt className="text-xs/4.5 text-on-sidebar-muted">
                 {t('shareholderProfile.accountNumber')}
               </dt>

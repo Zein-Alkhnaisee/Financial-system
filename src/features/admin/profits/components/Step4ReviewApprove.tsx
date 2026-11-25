@@ -49,7 +49,7 @@ export function Step4ReviewApprove({
         });
 
   return (
-    <section className="flex flex-col gap-5 rounded-[12px] border border-border bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6">
+    <section className="flex flex-col gap-5 rounded-[12px] border border-border bg-surface p-4 shadow-[var(--shadow-card)] sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
         <div className="flex flex-col gap-0.5">
           <h2 className="m-0 text-base/6 font-semibold text-heading">{t('profits.step4.sectionTitle')}</h2>
@@ -64,7 +64,7 @@ export function Step4ReviewApprove({
       </div>
 
       {/* بطاقات الملخص المالي البارزة */}
-      <div className="grid grid-cols-1 gap-3.5 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
         {/* 1. الربح الخارجي ونسبة التوزيع */}
         <div className="flex flex-col justify-between gap-3 rounded-[10px] border border-primary/25 bg-primary-soft/45 p-4">
           <div className="flex items-center justify-between gap-2">
@@ -130,7 +130,7 @@ export function Step4ReviewApprove({
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="overflow-hidden rounded-[10px] border border-border bg-surface">
           <div className="divide-y divide-border text-sm/5.5">
-            <div className="flex items-center justify-between gap-4 px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-4 py-3">
               <span className="flex items-center gap-2 text-text-muted">
                 <Calendar size={15} className="shrink-0 text-primary-text" aria-hidden="true" />
                 {t('profits.step4.rows.distributionDate')}
@@ -140,7 +140,7 @@ export function Step4ReviewApprove({
               </bdi>
             </div>
 
-            <div className="flex items-center justify-between gap-4 px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-4 py-3">
               <span className="flex items-center gap-2 text-text-muted">
                 <Scale size={15} className="shrink-0 text-primary-text" aria-hidden="true" />
                 {t('profits.step4.rows.capitalMethod')}
@@ -148,7 +148,7 @@ export function Step4ReviewApprove({
               <span className="font-semibold text-heading">{methodShort}</span>
             </div>
 
-            <div className="flex items-center justify-between gap-4 px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-4 py-3">
               <span className="flex items-center gap-2 text-text-muted">
                 <Coins size={15} className="shrink-0 text-primary-text" aria-hidden="true" />
                 {t('profits.step4.rows.exchangeRates')}
@@ -163,7 +163,7 @@ export function Step4ReviewApprove({
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-4 px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-4 py-3">
               <span className="flex items-center gap-2 text-text-muted">
                 <Users size={15} className="shrink-0 text-primary-text" aria-hidden="true" />
                 {t('profits.step4.rows.included')}
@@ -225,7 +225,7 @@ export function Step4ReviewApprove({
         </div>
       </div>
 
-      <div className="flex items-center justify-between border-t border-border pt-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
         <Button variant="ghost" onClick={onBack}>
           {t('profits.actions.previous')}
         </Button>

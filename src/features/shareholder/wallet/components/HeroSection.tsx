@@ -28,7 +28,7 @@ function greetingKey(hour: number) {
 
 function Tile({ label, marker, children }: { label: string; marker: ReactNode; children: ReactNode }) {
   return (
-    <div className="flex min-w-32 flex-1 flex-col gap-1 rounded-md border border-on-sidebar/15 bg-on-sidebar/8 px-4 py-3 sm:flex-initial">
+    <div className="flex min-w-28 flex-1 flex-col gap-1 rounded-md border border-on-sidebar/15 bg-on-sidebar/8 px-3.5 py-2.5 sm:min-w-32 sm:flex-initial sm:px-4 sm:py-3">
       <span className="flex items-center gap-1.5 text-xs/4.5 text-on-sidebar-muted">
         {marker}
         {label}
@@ -39,7 +39,7 @@ function Tile({ label, marker, children }: { label: string; marker: ReactNode; c
 }
 
 const ON_DARK_ACTION =
-  'inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-sm border border-on-sidebar/25 bg-on-sidebar/8 px-4 text-sm/5 font-medium text-on-sidebar transition-colors hover:bg-sidebar-hover focus-visible:outline-on-sidebar';
+  'inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-sm border border-on-sidebar/25 bg-on-sidebar/8 px-4 text-sm/5 font-medium text-on-sidebar transition-colors hover:bg-sidebar-hover focus-visible:outline-on-sidebar';
 
 function parsePercent(raw: string): number {
   const cleaned = raw.trim().replace(/%/g, '');

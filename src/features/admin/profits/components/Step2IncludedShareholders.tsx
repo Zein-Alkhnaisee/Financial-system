@@ -81,7 +81,7 @@ export function Step2IncludedShareholders({
   const canProceed = draft.scope === 'all_active' || draft.selectedShareholderIds.length > 0;
 
   return (
-    <section className="flex flex-col gap-5 rounded-[12px] border border-border bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6">
+    <section className="flex flex-col gap-5 rounded-[12px] border border-border bg-surface p-4 shadow-[var(--shadow-card)] sm:p-6">
       <h2 className="m-0 text-base/6 font-semibold text-heading">{t('profits.step2.sectionTitle')}</h2>
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -105,7 +105,7 @@ export function Step2IncludedShareholders({
 
       {draft.scope === 'selected' && (
         <div className="flex flex-col gap-3">
-          <div className="flex justify-start">
+          <div className="w-full sm:max-w-sm [&_[data-rl-field]]:w-full">
             <SearchInput
               id="profit-shareholders-search"
               label={t('profits.step2.searchPlaceholder')}
@@ -140,7 +140,7 @@ export function Step2IncludedShareholders({
                 return (
                   <label
                     key={sh.id}
-                    className="flex cursor-pointer items-center justify-between gap-4 px-4 py-3 transition-colors hover:bg-primary-soft/60"
+                    className="flex cursor-pointer flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 transition-colors hover:bg-primary-soft/60 sm:flex-nowrap"
                   >
                     <span className="flex min-w-0 items-center gap-3">
                       <input
@@ -169,7 +169,7 @@ export function Step2IncludedShareholders({
         </div>
       )}
 
-      <div className="flex items-center justify-between border-t border-border pt-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
         <Button variant="ghost" onClick={onBack}>
           {t('profits.actions.previous')}
         </Button>

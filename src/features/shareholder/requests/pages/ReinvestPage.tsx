@@ -153,7 +153,7 @@ export function ReinvestPage() {
           {sendError && <Alert tone="danger">{sendError}</Alert>}
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:items-start">
-            <section className="flex flex-col gap-5 rounded-md border border-border bg-surface p-5 shadow-card sm:p-6">
+            <section className="flex flex-col gap-5 rounded-md border border-border bg-surface p-4 shadow-card sm:p-6">
               <AmountInputCard
                 id="reinvest-amount"
                 question={t('shareholderRequests.reinvest.amountQuestion')}

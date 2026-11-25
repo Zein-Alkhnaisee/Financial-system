@@ -65,7 +65,7 @@ interface StatTileProps {
 
 function StatTile({ icon: Icon, label, value, hint, tone = 'primary' }: StatTileProps) {
   return (
-    <div className="flex min-w-0 items-center gap-3 px-5 py-4">
+    <div className="flex min-w-0 items-center gap-3 px-4 py-3.5 sm:px-5 sm:py-4">
       <span
         className={cx(
           'inline-flex size-11 shrink-0 items-center justify-center rounded-xl',
@@ -92,7 +92,7 @@ export function AdminHero({ details }: { details: AdminDetails }) {
 
   return (
     <section className={cx(DETAILS_CARD, 'overflow-hidden')}>
-      <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
         <div className="flex min-w-0 items-center gap-4">
           <span
             className="relative inline-flex size-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-surface to-surface-2 text-xl font-semibold text-primary-text shadow-sm ring-1 ring-border"
@@ -148,7 +148,7 @@ export function AdminHero({ details }: { details: AdminDetails }) {
         </div>
       </div>
 
-      <div className="grid border-t border-border sm:grid-cols-3 max-sm:[&>*+*]:border-t sm:[&>*+*]:border-s [&>*+*]:border-border">
+      <div className="grid grid-cols-1 border-t border-border md:grid-cols-3 max-md:[&>*+*]:border-t md:[&>*+*]:border-s [&>*+*]:border-border">
         <StatTile icon={Users} label={t(`${k}.stats.shareholders`)} value={stats.shareholdersAdded} hint={t(`${k}.stats.shareholdersHint`)} />
         <StatTile
           icon={ReceiptText}
@@ -209,11 +209,11 @@ export function AdminAccountCard({ details }: { details: AdminDetails }) {
   ];
 
   return (
-    <section className={cx(DETAILS_CARD, 'flex flex-col gap-3 p-5')}>
+    <section className={cx(DETAILS_CARD, 'flex flex-col gap-3 p-4 sm:p-5')}>
       <CardTitle icon={UserCog} title={t('admins.editDialog.accountSection')} />
       <dl className="m-0 flex flex-col">
         {rows.map(({ icon: Icon, label, value }) => (
-          <div key={label} className="flex items-center gap-3 border-b border-dashed border-border py-3 text-sm last:border-b-0 last:pb-0">
+          <div key={label} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-dashed border-border py-3 text-sm last:border-b-0 last:pb-0">
             <Icon size={16} strokeWidth={1.9} className="shrink-0 text-text-muted" aria-hidden="true" />
             <dt className="flex-1 text-text-muted">{label}</dt>
             <dd className="m-0 min-w-0 truncate text-end font-medium text-heading">{value}</dd>
@@ -234,7 +234,7 @@ export function AdminPermissionsCard({ details }: { details: AdminDetails }) {
   const k = 'admins.detailsPage.permissions';
 
   return (
-    <section className={cx(DETAILS_CARD, 'flex flex-col gap-4 p-5')}>
+    <section className={cx(DETAILS_CARD, 'flex flex-col gap-4 p-4 sm:p-5')}>
       <CardTitle
         icon={ShieldCheck}
         title={t(`${k}.title`)}

@@ -19,13 +19,13 @@ export function SessionWarningDialog({ remaining, total, onContinue, onLogout }:
   const progress = Math.min(1, Math.max(0, total > 0 ? remaining / total : 0));
 
   return (
-    <div className="fixed inset-0 z-(--z-overlay) flex items-center justify-center bg-scrim p-4 backdrop-blur-sm">
+    <div className="fixed inset-0 z-(--z-overlay) flex items-center justify-center bg-scrim p-3 backdrop-blur-sm sm:p-4">
       <div
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="session-warning-title"
         aria-describedby="session-warning-body"
-        className="box-border flex max-h-[calc(100dvh-2rem)] w-full max-w-96 flex-col items-center gap-4 overflow-y-auto rounded-md border border-border bg-surface p-6 text-center text-text shadow-overlay"
+        className="box-border flex max-h-[calc(100dvh-1.5rem)] w-full max-w-96 flex-col items-center gap-4 overflow-y-auto rounded-md border border-border bg-surface p-4 text-center text-text shadow-overlay sm:max-h-[calc(100dvh-2rem)] sm:p-6"
       >
         <div className="relative size-20">
           <svg viewBox="0 0 80 80" className="size-20 -rotate-90" aria-hidden="true">

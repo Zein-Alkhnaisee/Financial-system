@@ -51,7 +51,7 @@ export function RequestSubmittedCard({
 
       <section
         aria-label={t('shareholderRequests.submitted.title')}
-        className="flex w-full flex-col gap-4 rounded-md border border-border bg-surface p-6 shadow-card"
+        className="flex w-full flex-col gap-4 rounded-md border border-border bg-surface p-4 shadow-card sm:p-6"
       >
         <div className="flex flex-col items-center gap-1">
           <span className="text-xs/4.5 text-text-muted">{typeLabel}</span>
@@ -59,7 +59,7 @@ export function RequestSubmittedCard({
         </div>
 
         <dl className="m-0 flex flex-col gap-3 border-t border-dashed border-border pt-4 text-sm/5">
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
             <dt className="text-xs/4.5 text-text-muted">{t('shareholderRequests.submitted.reference')}</dt>
             <dd className="m-0 inline-flex items-center gap-1.5 font-semibold text-heading">
               <bdi dir="ltr" className="tabular-nums">{receipt.reference}</bdi>
@@ -74,7 +74,7 @@ export function RequestSubmittedCard({
             </dd>
           </div>
 
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
             <dt className="text-xs/4.5 text-text-muted">{t('shareholderRequests.submitted.date')}</dt>
             <dd className="m-0 font-medium text-heading">
               <bdi dir="ltr" className="tabular-nums">{receipt.createdAt}</bdi>
@@ -82,20 +82,20 @@ export function RequestSubmittedCard({
           </div>
 
           {deliveryLabel && (
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
               <dt className="text-xs/4.5 text-text-muted">{t('shareholderRequests.submitted.delivery')}</dt>
               <dd className="m-0 font-medium text-heading">{deliveryLabel}</dd>
             </div>
           )}
 
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
             <dt className="text-xs/4.5 text-text-muted">{t('shareholderRequests.submitted.status')}</dt>
             <dd className="m-0">
               <StatusBadge status="pending" label={t('shareholderRequests.submitted.statusPending')} />
             </dd>
           </div>
 
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
             <dt className="text-xs/4.5 text-text-muted">{t('shareholderRequests.submitted.amountNow')}</dt>
             <dd className="m-0 font-medium text-heading">{t('shareholderRequests.submitted.amountReserved')}</dd>
           </div>

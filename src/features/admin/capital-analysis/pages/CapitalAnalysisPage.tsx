@@ -72,7 +72,7 @@ export function CapitalAnalysisPage() {
   return (
     <div className="flex flex-1 flex-col gap-5">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="w-fit rounded-md border border-border bg-surface px-1 shadow-card [&_[role=tablist]]:border-b-0">
+        <div className="w-fit max-w-full rounded-md border border-border bg-surface px-1 shadow-card [&_[role=tablist]]:border-b-0">
           <Tabs
             id="capital-analysis-currency-tabs"
             label={t('capitalAnalysis.currencyTabsLabel')}
@@ -102,7 +102,7 @@ export function CapitalAnalysisPage() {
       >
         {summary && (
           <div className="flex flex-col gap-5">
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
               <StatCard
                 label={t('capitalAnalysis.kpi.totalCapital')}
                 value={

@@ -24,13 +24,13 @@ export function OnboardingChecklist() {
       <p className="m-0 text-[13px] text-text-muted">شركتك جاهزة. ثلاث خطوات لتبدأ:</p>
       <ol className="m-0 list-none overflow-hidden rounded-md border border-border bg-surface p-0 shadow-card">
         {steps.map((s, i) => (
-          <li key={s.key} className="flex items-center gap-4 border-t border-border px-6 py-3 first:border-t-0">
+          <li key={s.key} className="flex flex-wrap items-center gap-3 border-t border-border px-4 py-3.5 first:border-t-0 sm:flex-nowrap sm:gap-4 sm:px-6 sm:py-3">
             <span className="inline-flex size-8 flex-none items-center justify-center rounded-full bg-primary-soft font-semibold text-primary-text tabular-nums" aria-hidden="true">{i + 1}</span>
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="text-sm font-semibold text-heading">{s.title}</span>
               <span className="text-xs text-text-muted">{s.desc}</span>
             </div>
-            <Button variant={s.variant} size="sm" onClick={() => navigate(s.to)}>{s.cta}</Button>
+            <Button variant={s.variant} size="sm" onClick={() => navigate(s.to)} className="shrink-0 max-sm:ms-11">{s.cta}</Button>
           </li>
         ))}
       </ol>

@@ -67,7 +67,7 @@ export function ShareholderLayout() {
             </span>
           </div>
 
-          <nav aria-label={t('common.shareholderPortal')} className="order-3 flex w-full min-w-0 items-center gap-1 overflow-x-auto sm:order-none sm:w-auto sm:flex-1">
+          <nav aria-label={t('common.shareholderPortal')} className="order-3 flex w-full min-w-0 items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:order-none sm:w-auto sm:flex-1">
             {NAV.map(({ key, path, Icon }) => (
               <NavLink
                 key={key}

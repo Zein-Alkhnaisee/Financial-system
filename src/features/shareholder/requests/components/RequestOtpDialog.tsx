@@ -77,7 +77,7 @@ function RequestOtpDialogContent({
 
   return (
     <div
-      className="fixed inset-0 z-(--z-overlay) flex items-center justify-center bg-scrim p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-(--z-overlay) flex items-center justify-center bg-scrim p-3 backdrop-blur-sm sm:p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget && !verifying) onClose();
       }}
@@ -86,7 +86,7 @@ function RequestOtpDialogContent({
         role="dialog"
         aria-modal="true"
         aria-labelledby="request-otp-title"
-        className="relative box-border flex max-h-[calc(100dvh-2rem)] w-full max-w-md flex-col items-center gap-4 overflow-y-auto rounded-md border border-border bg-surface p-6 text-center text-text shadow-overlay"
+        className="relative box-border flex max-h-[calc(100dvh-1.5rem)] w-full max-w-md flex-col items-center gap-4 overflow-y-auto rounded-md border border-border bg-surface p-4 text-center text-text shadow-overlay sm:max-h-[calc(100dvh-2rem)] sm:p-6"
       >
         <button
           type="button"

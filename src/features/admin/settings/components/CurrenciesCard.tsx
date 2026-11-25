@@ -122,7 +122,7 @@ export function CurrenciesCard({
       className="flex min-w-0 flex-col overflow-hidden rounded-md border border-border bg-surface shadow-card"
       aria-labelledby="settings-currencies-title"
     >
-      <div className="flex flex-wrap items-start justify-between gap-3 px-6 py-4">
+      <div className="flex flex-wrap items-start justify-between gap-3 px-4 py-3.5 sm:px-6 sm:py-4">
         <div className="flex min-w-0 flex-col gap-0.5">
           <h2 id="settings-currencies-title" className="m-0 text-lg/7 font-semibold text-heading">
             {t('settings.company.currencies.title')}

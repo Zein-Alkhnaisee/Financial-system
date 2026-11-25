@@ -140,7 +140,7 @@ export function CompanySettingsTab({ previewLoading, scenario }: CompanySettings
           />
 
           <section
-            className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-border bg-surface px-6 py-4 shadow-card"
+            className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-border bg-surface px-4 py-3.5 shadow-card sm:px-6 sm:py-4"
             aria-labelledby="settings-admins-summary-title"
           >
             <div className="flex flex-col gap-0.5">
@@ -188,7 +188,7 @@ export function CompanySettingsTab({ previewLoading, scenario }: CompanySettings
           />
 
           {notice && (
-            <div className="fixed bottom-6 end-6 z-(--z-toast)">
+            <div className="fixed inset-x-4 bottom-4 z-(--z-toast) sm:inset-x-auto sm:bottom-6 sm:end-6">
               <Toast
                 tone={notice.tone}
                 message={notice.message}

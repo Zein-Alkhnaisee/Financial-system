@@ -12,7 +12,7 @@ export function isInteractiveClick(e) {
 export function DataTable(props) {
   var cols = props.columns || [];
   var rows = props.rows || [];
-  return h('div', { className: 'rounded-md border border-border bg-surface max-sm:overflow-x-auto' },
+  return h('div', { className: 'overflow-x-auto rounded-md border border-border bg-surface' },
     h('table', { className: 'w-full border-collapse text-sm/5.5' },
       h('thead', null, h('tr', null, cols.map(function (c) {
         return h('th', { key: c.key, scope: 'col', className: cx(TH, c.align === 'end' ? 'text-end' : 'text-start') }, c.label);

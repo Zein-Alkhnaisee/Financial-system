@@ -59,7 +59,7 @@ export function ApproveDistributionDialog({
     >
       <div className="flex flex-col gap-3.5">
         {/* بطاقة المبلغ الموزع على المساهمين */}
-        <div className="flex items-center justify-between gap-3 rounded-lg border border-success/30 bg-success-soft/45 p-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-success/30 bg-success-soft/45 p-3.5">
           <div className="flex items-center gap-2.5">
             <span
               className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-success/25 bg-surface text-success"
@@ -81,7 +81,7 @@ export function ApproveDistributionDialog({
 
         {/* بطاقة تفاصيل التوزيع وما يبقى للشركة */}
         <div className="divide-y divide-border rounded-lg border border-border bg-surface-2/50 text-xs/5">
-          <div className="flex items-center justify-between gap-3 px-3.5 py-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5">
             <span className="flex items-center gap-2 text-text-muted">
               <Percent size={14} className="text-capital" aria-hidden="true" />
               {t('profits.step4.rows.companyRemainder')}
@@ -89,7 +89,7 @@ export function ApproveDistributionDialog({
             <Amount value={summary.totalCompanyRemainder} currency="USD" tone="capital" />
           </div>
 
-          <div className="flex items-center justify-between gap-3 px-3.5 py-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5">
             <span className="flex items-center gap-2 text-text-muted">
               <Users size={14} className="text-primary-text" aria-hidden="true" />
               {t('profits.step4.rows.included')}
@@ -104,7 +104,7 @@ export function ApproveDistributionDialog({
             </span>
           </div>
 
-          <div className="flex items-center justify-between gap-3 px-3.5 py-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5">
             <span className="flex items-center gap-2 text-text-muted">
               <Calendar size={14} className="text-primary-text" aria-hidden="true" />
               {t('profits.step4.rows.distributionDate')}

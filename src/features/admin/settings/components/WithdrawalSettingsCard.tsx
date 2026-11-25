@@ -10,7 +10,7 @@ interface WithdrawalSettingsCardProps {
   onSave: (next: WithdrawalSettings) => Promise<void>;
 }
 
-const CARD = 'flex flex-col gap-5 rounded-md border border-border bg-surface p-6 shadow-card';
+const CARD = 'flex flex-col gap-5 rounded-md border border-border bg-surface p-4 shadow-card sm:p-6';
 
 export function WithdrawalSettingsCard({ withdrawal, isSaving, onSave }: WithdrawalSettingsCardProps) {
   return (

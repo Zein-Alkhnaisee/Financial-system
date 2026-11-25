@@ -215,7 +215,7 @@ export function WithdrawCapitalPage() {
           {sendError && <Alert tone="danger">{sendError}</Alert>}
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:items-start">
-            <section className="flex flex-col gap-5 rounded-md border border-border bg-surface p-5 shadow-card sm:p-6">
+            <section className="flex flex-col gap-5 rounded-md border border-border bg-surface p-4 shadow-card sm:p-6">
               <AmountInputCard
                 id="capital-withdrawal-amount"
                 question={t('shareholderRequests.capitalWithdrawal.amountQuestion')}
@@ -232,7 +232,7 @@ export function WithdrawCapitalPage() {
                 <h2 className="m-0 text-sm/5 font-semibold text-heading">
                   {t('shareholderRequests.capitalWithdrawal.howItWorks')}
                 </h2>
-                <ol className="m-0 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2 lg:grid-cols-4">
+                <ol className="m-0 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2 xl:grid-cols-4">
                   {steps.map((step) => (
                     <li
                       key={step.num}

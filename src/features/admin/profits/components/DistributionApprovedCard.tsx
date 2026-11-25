@@ -52,7 +52,7 @@ export function DistributionApprovedCard({
       className="mx-auto w-full max-w-3xl overflow-hidden rounded-[16px] border border-border bg-surface shadow-[var(--shadow-card)]"
     >
       {/* Hero */}
-      <div className="relative flex flex-col items-center gap-3 bg-gradient-to-b from-success-soft/70 to-transparent px-6 pt-10 pb-6 text-center">
+      <div className="relative flex flex-col items-center gap-3 bg-gradient-to-b from-success-soft/70 to-transparent px-4 pt-8 pb-5 text-center sm:px-6 sm:pt-10 sm:pb-6">
         <span className="relative inline-flex size-16 items-center justify-center" aria-hidden="true">
           <span className="absolute inset-0 animate-ping rounded-full bg-success/20 [animation-iteration-count:2]" />
           <span className="absolute inset-0 rounded-full bg-success-soft ring-8 ring-success/10" />
@@ -73,7 +73,7 @@ export function DistributionApprovedCard({
       </div>
 
       {/* Results */}
-      <div className="grid gap-3 px-6 sm:grid-cols-3">
+      <div className="grid gap-3 px-4 sm:grid-cols-3 sm:px-6">
         <ResultTile
           icon={<Wallet size={15} />}
           iconClassName="bg-success-soft text-success"
@@ -102,13 +102,13 @@ export function DistributionApprovedCard({
       </div>
 
       {/* Notification note */}
-      <div className="mx-6 mt-4 flex items-start gap-2.5 rounded-[10px] bg-primary-soft/60 px-4 py-3 text-start text-xs/5.5 text-text">
+      <div className="mx-4 mt-4 flex items-start gap-2.5 rounded-[10px] bg-primary-soft/60 px-4 py-3 text-start text-xs/5.5 text-text sm:mx-6">
         <Bell size={15} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
         <span>{t('profits.approved.notified', { count: summary.selectedCount })}</span>
       </div>
 
       {/* Actions */}
-      <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5 border-t border-border bg-bg/50 px-6 py-4">
+      <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5 border-t border-border bg-bg/50 px-4 py-4 sm:px-6">
         <Button variant="primary" onClick={onViewDistribution}>
           <Eye size={16} aria-hidden="true" />
           {t('profits.approved.viewDistribution')}

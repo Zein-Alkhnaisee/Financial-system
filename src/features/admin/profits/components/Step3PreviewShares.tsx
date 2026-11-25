@@ -283,7 +283,7 @@ export function Step3PreviewShares({
         })}
       </p>
 
-      <div className="flex items-center justify-between border-t border-border pt-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
         <Button variant="ghost" onClick={onBack}>
           {t('profits.actions.previous')}
         </Button>

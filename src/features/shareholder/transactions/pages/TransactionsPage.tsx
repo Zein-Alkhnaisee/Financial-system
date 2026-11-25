@@ -260,7 +260,7 @@ export function TransactionsPage() {
       {/* بطاقات الملخص الثلاث */}
       {summary && !query.isLoading && !query.isError && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="flex items-center gap-3.5 rounded-md border border-border bg-surface px-5 py-4 shadow-card">
+          <div className="flex items-center gap-3.5 rounded-md border border-border bg-surface px-4 py-3.5 shadow-card sm:px-5 sm:py-4">
             <span
               aria-hidden="true"
               className="inline-flex size-10 shrink-0 items-center justify-center rounded-sm bg-success-soft text-success"
@@ -285,7 +285,7 @@ export function TransactionsPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-3.5 rounded-md border border-border bg-surface px-5 py-4 shadow-card">
+          <div className="flex items-center gap-3.5 rounded-md border border-border bg-surface px-4 py-3.5 shadow-card sm:px-5 sm:py-4">
             <span
               aria-hidden="true"
               className="inline-flex size-10 shrink-0 items-center justify-center rounded-sm bg-surface-2 text-text-muted"
@@ -309,7 +309,7 @@ export function TransactionsPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-3.5 rounded-md border border-border bg-surface px-5 py-4 shadow-card">
+          <div className="flex items-center gap-3.5 rounded-md border border-border bg-surface px-4 py-3.5 shadow-card sm:px-5 sm:py-4">
             <span
               aria-hidden="true"
               className="inline-flex size-10 shrink-0 items-center justify-center rounded-sm bg-primary-soft text-primary-text"

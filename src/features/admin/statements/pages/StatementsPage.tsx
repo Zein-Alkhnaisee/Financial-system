@@ -24,7 +24,7 @@ interface Notice {
   message: string;
 }
 
-const CARD = 'flex flex-col gap-5 rounded-md border border-border bg-surface p-5 shadow-card';
+const CARD = 'flex flex-col gap-5 rounded-md border border-border bg-surface p-4 shadow-card sm:p-5';
 const CARD_TITLE = 'm-0 text-lg/7 font-semibold text-heading';
 
 /** معاينة الحالات في وضع المحاكاة فقط: ‎#/admin/statements?preview=loading أو ‎?preview=error */
@@ -188,7 +188,7 @@ export function StatementsPage() {
       )}
 
       {notice && (
-        <div className="fixed bottom-6 end-6 z-(--z-toast)">
+        <div className="fixed inset-x-4 bottom-4 z-(--z-toast) sm:inset-x-auto sm:bottom-6 sm:end-6">
           <Toast tone={notice.tone} message={notice.message} onClose={() => setNotice(null)} />
         </div>
       )}

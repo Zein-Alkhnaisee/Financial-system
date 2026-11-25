@@ -53,7 +53,7 @@ export function NotificationsMenu() {
         <div
           role="region"
           aria-label={t('shareholderPortfolio.notifications.title')}
-          className="z-(--z-dropdown) flex flex-col overflow-hidden rounded-md border border-border bg-surface text-text shadow-overlay max-sm:fixed max-sm:inset-x-4 max-sm:top-16 sm:absolute sm:end-0 sm:top-full sm:mt-2 sm:w-80"
+          className="z-(--z-dropdown) flex max-h-[calc(100dvh-5rem)] flex-col overflow-hidden rounded-md border border-border bg-surface text-text shadow-overlay max-sm:fixed max-sm:inset-x-4 max-sm:top-16 sm:absolute sm:end-0 sm:top-full sm:mt-2 sm:w-80"
         >
           <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
             <h2 className="m-0 text-sm/5 font-semibold text-heading">{t('shareholderPortfolio.notifications.title')}</h2>

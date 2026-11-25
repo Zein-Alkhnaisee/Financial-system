@@ -38,11 +38,11 @@ export function WalletPage() {
             onReinvest={() => navigate(PATHS.shareholder.reinvest)}
             onWithdrawCapital={() => navigate(PATHS.shareholder.withdrawCapital)}
           />
-          <div className="relative mx-auto -mt-8 grid w-full max-w-[1200px] grid-cols-1 gap-4 px-4 pb-8 sm:px-6 lg:-mt-10 lg:grid-cols-[minmax(0,278fr)_minmax(0,318fr)_minmax(0,360fr)] lg:items-start lg:gap-6">
+          <div className="relative mx-auto -mt-8 grid w-full max-w-[1200px] grid-cols-1 gap-4 px-4 pb-8 sm:px-6 md:grid-cols-2 lg:-mt-10 lg:grid-cols-[minmax(0,278fr)_minmax(0,318fr)_minmax(0,360fr)] lg:items-start lg:gap-6">
             <div className="flex flex-col gap-4">
               <section
                 aria-label={t('shareholderPortfolio.available.title')}
-                className="flex flex-col gap-4 rounded-md border border-border bg-surface p-6 shadow-card"
+                className="flex flex-col gap-4 rounded-md border border-border bg-surface p-4 shadow-card sm:p-6"
               >
                 <div className="flex items-start justify-between gap-2">
                   <span className="text-xs/4.5 text-text-muted">{t('shareholderPortfolio.available.title')}</span>
@@ -80,7 +80,9 @@ export function WalletPage() {
               )}
             </div>
             <ProfitChart data={data} hidden={hidden} />
-            <RecentMovements items={data.movements} hidden={hidden} onViewAll={() => navigate(`${base}/transactions`)} />
+            <div className="md:col-span-2 lg:col-span-1">
+              <RecentMovements items={data.movements} hidden={hidden} onViewAll={() => navigate(`${base}/transactions`)} />
+            </div>
           </div>
         </>
       )}

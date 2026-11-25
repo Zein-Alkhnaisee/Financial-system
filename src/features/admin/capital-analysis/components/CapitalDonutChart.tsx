@@ -62,7 +62,7 @@ export function CapitalDonutChart({ summary }: CapitalDonutChartProps) {
 
   return (
     <section
-      className="flex min-w-0 flex-col gap-5 rounded-md border border-border bg-surface p-6 shadow-card"
+      className="flex min-w-0 flex-col gap-5 rounded-md border border-border bg-surface p-4 shadow-card sm:p-6"
       aria-labelledby="capital-donut-title"
     >
       <div className="flex flex-col gap-0.5">
@@ -76,7 +76,7 @@ export function CapitalDonutChart({ summary }: CapitalDonutChartProps) {
         </p>
       </div>
 
-      <div className="relative mx-auto flex size-52 items-center justify-center">
+      <div className="relative mx-auto flex size-44 items-center justify-center sm:size-52">
         <svg
           viewBox={`0 0 ${SIZE} ${SIZE}`}
           className="size-full overflow-visible"
@@ -113,9 +113,9 @@ export function CapitalDonutChart({ summary }: CapitalDonutChartProps) {
           <span className="text-xs/4.5 text-text-muted">{t('capitalAnalysis.donut.centerTotal')}</span>
           <Amount
             value={summary.totalCapital}
-            tone="neutral"
+            tone="heading"
             size="lg"
-            className="mt-0.5 text-heading"
+            className="mt-0.5"
           />
           <span className="text-xs/4.5 text-text-muted">{currencyName}</span>
         </div>

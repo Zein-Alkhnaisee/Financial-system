@@ -21,7 +21,7 @@ export function ShareholderPicker({ selected, onSelect, onClear }: ShareholderPi
 
   if (selected) {
     return (
-      <div className="flex items-center gap-3 rounded-sm bg-surface-2 px-3 py-3">
+      <div className="flex flex-wrap items-center gap-3 rounded-sm bg-surface-2 px-3 py-3">
         <span
           aria-hidden="true"
           className="inline-flex size-9 flex-none items-center justify-center rounded-full bg-primary-soft font-semibold text-primary-text"

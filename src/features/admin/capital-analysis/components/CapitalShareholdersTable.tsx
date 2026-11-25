@@ -55,7 +55,7 @@ export function CapitalShareholdersTable({ currency, rows }: CapitalShareholders
         label: t('capitalAnalysis.table.columns.sharePercent'),
         render: (row) => (
           <div className="flex items-center gap-3">
-            <div className="h-1.5 w-20 shrink-0 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
+            <div className="h-1.5 w-16 shrink-0 overflow-hidden rounded-full bg-surface-2 sm:w-20" aria-hidden="true">
               <span
                 className="block h-full rounded-full bg-primary"
                 style={{ width: `${Math.max(row.relativeBarPercent, 2)}%` }}
@@ -76,8 +76,8 @@ export function CapitalShareholdersTable({ currency, rows }: CapitalShareholders
               <Amount
                 value={row.inWithdrawalGrace.amount}
                 currency={unit}
-                tone="neutral"
-                className="font-medium text-warning"
+                tone="warning"
+                className="font-medium"
               />
               <span className="text-xs/4.5 text-text-muted">
                 {t('capitalAnalysis.table.maturesAt', {
@@ -98,7 +98,7 @@ export function CapitalShareholdersTable({ currency, rows }: CapitalShareholders
       className="flex min-w-0 flex-col overflow-hidden rounded-md border border-border bg-surface shadow-card"
       aria-labelledby="capital-ranking-title"
     >
-      <div className="flex flex-col gap-0.5 px-6 py-4">
+      <div className="flex flex-col gap-0.5 px-4 py-3.5 sm:px-6 sm:py-4">
         <h2 id="capital-ranking-title" className="m-0 text-lg/7 font-semibold text-heading">
           {t('capitalAnalysis.table.title')}
         </h2>

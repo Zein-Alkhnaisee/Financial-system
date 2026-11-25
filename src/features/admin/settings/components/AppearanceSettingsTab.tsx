@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/ui';
 import { changeLanguage, getCurrentLanguage, LANGUAGES, type Language } from '@/i18n';
 
-const CARD = 'flex flex-col gap-4 rounded-md border border-border bg-surface p-6 shadow-card';
+const CARD = 'flex flex-col gap-4 rounded-md border border-border bg-surface p-4 shadow-card sm:p-6';
 
 export function AppearanceSettingsTab() {
   const { t } = useTranslation();

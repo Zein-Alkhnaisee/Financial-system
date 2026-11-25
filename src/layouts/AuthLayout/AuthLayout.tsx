@@ -52,7 +52,7 @@ export function AuthSplitLayout({ brand = 'ريملينك', tagline, headline, h
   );
   return (
     <div className={`grid min-h-full grid-cols-[minmax(0,1fr)] bg-bg ${balanced ? 'lg:grid-cols-2' : 'lg:grid-cols-[minmax(0,5fr)_minmax(0,3fr)]'}`}>
-      <main className="flex flex-col items-center justify-center gap-8 px-6 py-8">
+      <main className="flex flex-col items-center justify-center gap-6 px-4 py-6 sm:gap-8 sm:px-6 sm:py-8">
         <div className="self-stretch lg:hidden"><Logo brand={brand} tagline={tagline} onLight /></div>
         <div className="flex w-full max-w-95 flex-col">{children}</div>
       </main>
@@ -81,9 +81,9 @@ export function AuthSplitLayout({ brand = 'ريملينك', tagline, headline, h
 export function AuthCardLayout({ brand = 'ريملينك', children }: { brand?: string; children: ReactNode }) {
   return (
     <div className="flex min-h-full flex-col bg-bg">
-      <header className="flex h-13 flex-none items-center bg-sidebar px-5"><Logo brand={brand} small /></header>
-      <main className="flex flex-1 items-start justify-center px-6 py-13">
-        <div className="box-border flex w-full max-w-100 flex-col rounded-md border border-border bg-surface p-8 shadow-card">{children}</div>
+      <header className="flex h-13 flex-none items-center bg-sidebar px-4 sm:px-5"><Logo brand={brand} small /></header>
+      <main className="flex flex-1 items-start justify-center px-4 py-8 sm:px-6 sm:py-13">
+        <div className="box-border flex w-full max-w-100 flex-col rounded-md border border-border bg-surface p-5 shadow-card sm:p-8">{children}</div>
       </main>
     </div>
   );

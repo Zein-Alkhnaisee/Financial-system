@@ -51,7 +51,7 @@ function ShareholderIdentityCard({
     shareholder.wallets[0];
 
   return (
-    <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface-2/60 p-3">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface-2/60 p-3">
       <div className="flex min-w-0 items-center gap-3">
         <span
           className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-surface to-surface-2 text-sm font-semibold text-primary-text shadow-sm ring-1 ring-border"
@@ -174,10 +174,10 @@ export function DepositCapitalDialog({
           />
 
           {/* بطاقة مبلغ الإيداع بلون رأس المال */}
-          <div className="flex items-center justify-between gap-3 rounded-lg border border-capital/35 bg-capital-soft/55 p-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-capital/35 bg-capital-soft/55 p-3.5">
             <div className="flex items-center gap-2.5">
               <span
-                className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-capital/25 bg-surface text-capital"
+                className="inline-flex size-9 shrink-0 items-center justify-center rounded-sm border border-capital/25 bg-surface text-capital"
                 aria-hidden="true"
               >
                 <Wallet size={17} strokeWidth={2} />
@@ -195,8 +195,8 @@ export function DepositCapitalDialog({
           </div>
 
           {/* تفاصيل الحركة */}
-          <div className="divide-y divide-border rounded-lg border border-border bg-surface-2/50 text-xs/5">
-            <div className="flex items-center justify-between gap-3 px-3.5 py-2.5">
+          <div className="divide-y divide-border rounded-md border border-border bg-surface-2/50 text-xs/5">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5">
               <span className="flex items-center gap-2 text-text-muted">
                 <Calendar size={14} className="text-primary-text" aria-hidden="true" />
                 {t('shareholders.depositDialog.dateLabel')}
@@ -205,12 +205,12 @@ export function DepositCapitalDialog({
                 {pendingConfirm.date}
               </bdi>
             </div>
-            <div className="flex items-center justify-between gap-3 px-3.5 py-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5">
               <span className="flex shrink-0 items-center gap-2 text-text-muted">
                 <FileText size={14} className="text-primary-text" aria-hidden="true" />
                 {t('shareholders.depositDialog.noteLabel')}
               </span>
-              <span className="truncate font-semibold text-heading">{pendingConfirm.note}</span>
+              <span className="break-words text-end font-semibold text-heading">{pendingConfirm.note}</span>
             </div>
           </div>
         </div>
@@ -513,7 +513,7 @@ export function EditShareholderDialog({
             hint={t('shareholders.editDialog.phoneHint')}
           />
 
-          <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface-2/50 px-3.5 py-2.5 text-xs/5">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-surface-2/50 px-3.5 py-2.5 text-xs/5">
             <span className="flex items-center gap-2 font-medium text-text-muted">
               <Calendar size={14} className="text-primary-text" aria-hidden="true" />
               {t('shareholders.columns.joinedAt')}

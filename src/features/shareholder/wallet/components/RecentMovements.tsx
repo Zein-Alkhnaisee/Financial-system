@@ -15,7 +15,7 @@ export function RecentMovements({ items, hidden, onViewAll }: { items: Portfolio
   return (
     <section
       aria-label={t('shareholderPortfolio.movements.title')}
-      className="flex flex-col gap-1 rounded-md border border-border bg-surface p-6 shadow-card"
+      className="flex flex-col gap-1 rounded-md border border-border bg-surface p-4 shadow-card sm:p-6"
     >
       <div className="mb-2 flex items-center justify-between gap-2">
         <h2 className="m-0 text-lg/7 font-semibold text-heading">{t('shareholderPortfolio.movements.title')}</h2>
@@ -35,13 +35,13 @@ export function RecentMovements({ items, hidden, onViewAll }: { items: Portfolio
           {items.map((m) => {
             const { Icon, box } = ICON[m.type];
             return (
-              <li key={m.id} className="flex items-center gap-3 border-t border-border py-3 first:border-t-0">
+              <li key={m.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-border py-3 first:border-t-0 sm:flex-nowrap">
                 <span aria-hidden="true" className={`inline-flex size-9 shrink-0 items-center justify-center rounded-sm ${box}`}>
                   <Icon size={16} strokeWidth={1.5} />
                 </span>
                 <div className="flex min-w-0 flex-1 flex-col">
-                  <span className="text-sm/5 font-medium text-heading">{t(`shareholderPortfolio.movements.types.${m.type}`)}</span>
-                  <bdi dir="ltr" className="text-xs/4.5 text-text-muted tabular-nums">
+                  <span className="truncate text-sm/5 font-medium text-heading">{t(`shareholderPortfolio.movements.types.${m.type}`)}</span>
+                  <bdi dir="ltr" className="w-fit max-w-full truncate text-xs/4.5 text-text-muted tabular-nums">
                     {m.reference} · {m.date}
                   </bdi>
                 </div>

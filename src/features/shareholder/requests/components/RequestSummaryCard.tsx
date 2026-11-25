@@ -37,7 +37,7 @@ export function RequestSummaryCard({
     <aside
       aria-label={t('shareholderRequests.summary.title')}
       style={BRAND_PATTERN_STYLE}
-      className="flex flex-col gap-5 rounded-md border border-on-sidebar/10 bg-sidebar p-6 text-on-sidebar shadow-card"
+      className="flex flex-col gap-5 rounded-md border border-on-sidebar/10 bg-sidebar p-4 text-on-sidebar shadow-card sm:p-6"
     >
       <div className="flex flex-col gap-1">
         <span className="text-xs/4.5 text-on-sidebar-muted">{t('shareholderRequests.summary.title')}</span>
@@ -51,7 +51,7 @@ export function RequestSummaryCard({
 
       <dl className="m-0 flex flex-col gap-3 border-t border-on-sidebar/15 pt-4 text-sm/5">
         {rows.map((row) => (
-          <div key={row.label} className="flex items-center justify-between gap-3">
+          <div key={row.label} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
             <dt className="text-xs/4.5 text-on-sidebar-muted">{row.label}</dt>
             <dd className="m-0 text-end font-medium text-on-sidebar">{row.value}</dd>
           </div>

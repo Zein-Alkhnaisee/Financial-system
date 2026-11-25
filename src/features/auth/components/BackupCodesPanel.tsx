@@ -42,7 +42,7 @@ export function BackupCodesPanel({ codes, variant = 'plain' }: BackupCodesPanelP
         dir="ltr"
         aria-label={t('twoFactor.backupCodes.listLabel')}
         className={cx(
-          'backup-codes-print m-0 grid list-none grid-cols-2 gap-x-8 gap-y-2.5 rounded-sm p-4 font-mono text-xs/5 tracking-wider text-heading',
+          'backup-codes-print m-0 grid list-none grid-cols-1 gap-x-6 gap-y-2.5 rounded-sm p-4 font-mono text-xs/5 tracking-wider text-heading sm:grid-cols-2 sm:gap-x-8',
           variant === 'muted' ? 'bg-surface-2' : 'border border-border bg-surface',
         )}
       >

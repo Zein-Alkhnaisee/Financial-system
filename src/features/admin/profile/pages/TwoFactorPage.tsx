@@ -9,7 +9,7 @@ import { useAuthStore } from '@/store/authStore';
 import { DisableTwoFactorDialog } from '../components/DisableTwoFactorDialog.tsx';
 import { RegenerateBackupCodesDialog } from '../components/RegenerateBackupCodesDialog.tsx';
 
-const CARD = 'rounded-md border border-border bg-surface p-6 shadow-card';
+const CARD = 'rounded-md border border-border bg-surface p-4 shadow-card sm:p-6';
 
 type Notice = 'enabled' | 'disabled' | null;
 
@@ -75,7 +75,7 @@ export function TwoFactorPage() {
                     {status.data && !setupChallengeId && !status.data.enabled && (
                         <div className="flex flex-col gap-4">
                             <div className="flex flex-col gap-2">
-                                <span className="flex items-center gap-2 text-base/6 font-semibold text-heading">
+                                <span className="flex flex-wrap items-center gap-2 text-base/6 font-semibold text-heading">
                                     {t('twoFactor.profile.title')}
                                     <StatusBadge status="closed" label={t('twoFactor.profile.disabled')} />
                                 </span>
@@ -92,7 +92,7 @@ export function TwoFactorPage() {
                     {status.data && !setupChallengeId && status.data.enabled && (
                         <div className="flex flex-col gap-4">
                             <div className="flex flex-col gap-1">
-                                <span className="flex items-center gap-2 text-base/6 font-semibold text-heading">
+                                <span className="flex flex-wrap items-center gap-2 text-base/6 font-semibold text-heading">
                                     {t('twoFactor.profile.title')}
                                     <StatusBadge status="active" label={t('twoFactor.profile.enabled')} />
                                 </span>

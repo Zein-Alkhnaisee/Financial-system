@@ -407,7 +407,7 @@ export function AdminsInvitationsPage() {
       />
 
       {toast && (
-        <div className="fixed bottom-6 inset-inline-end-6 z-[var(--z-toast)]">
+        <div className="fixed inset-x-4 bottom-4 z-[var(--z-toast)] sm:inset-x-auto sm:bottom-6 sm:end-6">
           <Toast tone={toast.tone} message={toast.message} onClose={() => setToast(null)} />
         </div>
       )}

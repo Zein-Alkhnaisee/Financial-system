@@ -66,7 +66,7 @@ export function ResponsiveDataTable<Row extends { id?: string | number }>({
               <li
                 key={row.id ?? i}
                 onClick={onRowClick ? (e) => !isInteractiveClick(e) && onRowClick(row) : undefined}
-                className={`flex flex-col gap-3 rounded-lg border border-border bg-surface p-4 shadow-card ${onRowClick ? 'cursor-pointer transition-colors hover:border-primary/40' : ''}`}
+                className={`flex flex-col gap-3 rounded-md border border-border bg-surface p-4 shadow-card ${onRowClick ? 'cursor-pointer transition-colors hover:border-primary/40' : ''}`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">{cell(primary, row)}</div>
@@ -77,7 +77,7 @@ export function ResponsiveDataTable<Row extends { id?: string | number }>({
                     {details.map((c) => (
                       <div key={c.key} className="flex flex-col gap-1">
                         <dt className="text-xs font-medium text-text-muted">{c.label}</dt>
-                        <dd className="m-0 min-w-0 text-sm">{cell(c, row)}</dd>
+                        <dd className="m-0 min-w-0 break-words text-sm">{cell(c, row)}</dd>
                       </div>
                     ))}
                   </dl>

@@ -14,9 +14,9 @@ import { getProfileExtras } from '../services/profileApi.ts';
 
 export const CHANGE_PASSWORD_ACTION = 'change-password';
 
-const CARD = 'rounded-md border border-border bg-surface p-6 shadow-card';
-const ROW_LABEL = 'text-sm/5.5 text-text-muted';
-const ROW_VALUE = 'min-w-0 text-sm/5.5 font-medium text-text';
+const CARD = 'rounded-md border border-border bg-surface p-4 shadow-card sm:p-6';
+const ROW_LABEL = 'text-sm/5.5 text-text-muted max-sm:mt-2 max-sm:first:mt-0';
+const ROW_VALUE = 'min-w-0 break-words text-sm/5.5 font-medium text-text';
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
     return (
@@ -70,7 +70,7 @@ export function ProfilePage() {
                         <span className="text-xs/5.5 text-text-muted">{[user?.roleLabel, extras.companyName].filter(Boolean).join(' · ')}</span>
                     </div>
                 </div>
-                <dl className="mt-6 mb-0 grid grid-cols-[7.5rem_minmax(0,1fr)] gap-x-4 gap-y-3">
+                <dl className="mt-6 mb-0 grid grid-cols-1 gap-y-0.5 sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:gap-x-4 sm:gap-y-3">
                     <Row label="البريد الإلكتروني"><bdi dir="ltr">{user?.email}</bdi></Row>
                     <Row label="الهاتف"><bdi dir="ltr">{extras.phone}</bdi></Row>
                     <Row label="الصلاحيات">{permissionsLabel}</Row>
@@ -91,7 +91,7 @@ export function ProfilePage() {
                 </div>
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
                     <div className="flex flex-col gap-1">
-                        <span className="flex items-center gap-2 text-sm/5.5 font-semibold text-heading">
+                        <span className="flex flex-wrap items-center gap-2 text-sm/5.5 font-semibold text-heading">
                             {t('twoFactor.profile.title')}
                             {twoFactor.data && (twoFactor.data.enabled
                                 ? <StatusBadge status="active" label={t('twoFactor.profile.enabled')} />

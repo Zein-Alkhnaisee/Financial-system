@@ -84,12 +84,12 @@ function Content({ data }: { data: DashboardData }) {
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
         <Panel title="آخر الإيداعات" linkLabel="عرض الكل" linkTo={can(PERM.shareholdersView) ? PATHS.admin.shareholders : undefined}>
           {data.recentDeposits.map((d) => (
-            <li key={d.id} className="flex min-h-16 items-center justify-between gap-4 border-t border-border px-6 py-3 first:border-t-0">
+            <li key={d.id} className="flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border px-4 py-3 first:border-t-0 sm:flex-nowrap sm:px-6">
               <div className="flex min-w-0 flex-col gap-0.5">
-                <span className="text-sm font-medium text-heading">{d.shareholderName}</span>
+                <span className="truncate text-sm font-medium text-heading">{d.shareholderName}</span>
                 <span className="text-xs text-text-muted"><bdi dir="ltr">{d.date}</bdi> · سجّله {d.recordedBy}</span>
               </div>
-              <Amount value={d.money.amount} currency={currencyLabel(d.money.currency)} tone="capital" size="md" />
+              <Amount value={d.money.amount} currency={currencyLabel(d.money.currency)} tone="capital" size="md" className="shrink-0" />
             </li>
           ))}
         </Panel>
@@ -98,10 +98,10 @@ function Content({ data }: { data: DashboardData }) {
             {showInvites && (
               <Panel title="دعوات بانتظار القبول" linkLabel="الدعوات" linkTo={PATHS.admin.security}>
                 {data.pendingInvites.map((inv) => (
-                  <li key={inv.id} className="flex min-h-16 items-center justify-between gap-4 border-t border-border px-6 py-3 first:border-t-0">
+                  <li key={inv.id} className="flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border px-4 py-3 first:border-t-0 sm:flex-nowrap sm:px-6">
                     <div className="flex min-w-0 flex-col gap-0.5">
-                      <span className="text-sm font-medium text-heading">{inv.name}</span>
-                      <bdi dir="ltr" className="text-xs text-text-muted">{inv.email}</bdi>
+                      <span className="truncate text-sm font-medium text-heading">{inv.name}</span>
+                      <bdi dir="ltr" className="w-fit max-w-full truncate text-xs text-text-muted">{inv.email}</bdi>
                     </div>
                     {inv.status === 'pending'
                       ? <StatusBadge status="pending" label={`تنتهي خلال ${hoursLabel(inv.expiresInHours ?? 0)}`} />
@@ -113,7 +113,7 @@ function Content({ data }: { data: DashboardData }) {
             {showOperations && (
               <Panel title="آخر العمليات" linkLabel="سجل التدقيق" linkTo={PATHS.admin.auditLogs}>
                 {data.recentOperations.map((op) => (
-                  <li key={op.id} className="flex min-h-16 items-center justify-between gap-4 border-t border-border px-6 py-3 first:border-t-0">
+                  <li key={op.id} className="flex min-h-16 items-center justify-between gap-4 border-t border-border px-4 py-3 first:border-t-0 sm:px-6">
                     <div className="flex min-w-0 flex-col gap-0.5">
                       <span className="text-sm font-medium text-heading"><b className="font-semibold">{op.action}</b> · <span className="text-xs text-text-muted">{op.target}</span></span>
                       <span className="text-xs text-text-muted">{op.actor} · <bdi dir="ltr">{op.at}</bdi></span>

@@ -23,7 +23,7 @@ export function Step1DistributionDetails({
   const breakdown = computeDistributionBreakdown(draft.externalProfit, draft.distributionPercent);
 
   return (
-    <section className="flex flex-col gap-5 rounded-[12px] border border-border bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6">
+    <section className="flex flex-col gap-5 rounded-[12px] border border-border bg-surface p-4 shadow-[var(--shadow-card)] sm:p-6">
       <h2 className="m-0 text-base/6 font-semibold text-heading">{t('profits.step1.sectionTitle')}</h2>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
@@ -58,7 +58,7 @@ export function Step1DistributionDetails({
         aria-live="polite"
       >
         {/* السطر الأول في الموبايل / الطرف الأيمن في سطح المكتب */}
-        <div className="flex items-center justify-between gap-2 sm:flex-wrap sm:justify-start sm:gap-x-2.5 sm:gap-y-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-start sm:gap-x-2.5 sm:gap-y-1.5">
           <div className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-2.5">
             <span className="font-semibold text-primary-text">{t('profits.step1.distributableLabel')}</span>
             <span className="hidden font-medium text-text-muted sm:inline">=</span>
@@ -137,7 +137,7 @@ export function Step1DistributionDetails({
 
         <p className="m-0 text-xs/5 text-text-muted">{t('profits.step1.exchangeRatesDesc')}</p>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
           <TextField
             id="rate-eur"
             label={t('profits.step1.rateEurLabel')}
@@ -175,7 +175,7 @@ export function Step1DistributionDetails({
         hint={t('profits.step1.noteHint')}
       />
 
-      <div className="flex items-center justify-between pt-1">
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
         <Button variant="ghost" onClick={onCancel}>
           {t('common.cancel')}
         </Button>

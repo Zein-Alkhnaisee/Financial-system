@@ -6,9 +6,9 @@ import { USER_AVATAR, USER_NAME, USER_ROLE, USER_TEXT } from '../_styles.ts';
 
 export function Header(props) {
   var crumbs = props.breadcrumb || [];
-  return h('header', { className: 'sticky top-0 z-(--z-sticky) flex items-center gap-3 border-b border-border bg-surface px-4 py-3 sm:gap-4 sm:px-6 sm:py-4' },
+  return h('header', { className: 'sticky top-0 z-(--z-sticky) flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border bg-surface px-4 py-3 sm:flex-nowrap sm:gap-4 sm:px-6 sm:py-4' },
     props.leading || null,
-    h('div', { className: 'flex min-w-0 flex-1 flex-col gap-0.5' },
+    h('div', { className: 'flex min-w-[9rem] flex-1 flex-col gap-0.5' },
       crumbs.length ? h('nav', { className: 'hidden items-center gap-2 text-xs/5.5 text-text-muted sm:flex', 'aria-label': 'مسار الصفحة' }, crumbs.map(function (c, i) {
         var lastOne = i === crumbs.length - 1;
         return h(React.Fragment, { key: i },
@@ -16,7 +16,7 @@ export function Header(props) {
           lastOne ? h('span', { 'aria-current': 'page' }, c.label) : h('a', { href: c.href || '#', className: 'text-text-muted no-underline hover:text-primary-text hover:underline' }, c.label));
       })) : null,
       h('h1', { className: 'm-0 truncate text-lg/7 font-semibold text-heading sm:text-2xl/8' }, props.title)),
-    h('div', { className: 'flex shrink-0 items-center gap-2 sm:gap-3' },
+    h('div', { className: 'ms-auto flex shrink-0 flex-wrap items-center justify-end gap-2 sm:flex-nowrap sm:gap-3' },
       props.actions || null,
       props.showLanguageToggle === false ? null : h(LanguageToggle),
       props.showThemeToggle === false ? null : h(ThemeToggle, { value: props.theme, onChange: props.onThemeChange }),

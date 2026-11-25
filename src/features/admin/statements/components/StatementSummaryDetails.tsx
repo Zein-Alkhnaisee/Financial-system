@@ -6,16 +6,16 @@ import type { AccountStatementSummary } from '../types/statements.types.ts';
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex items-baseline gap-3 text-sm/6">
+    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-sm/6 sm:flex-nowrap">
       <dt className="w-20 flex-none text-text-muted">{label}</dt>
-      <dd className="m-0 min-w-0 text-heading">{children}</dd>
+      <dd className="m-0 min-w-0 break-words text-heading">{children}</dd>
     </div>
   );
 }
 
 function Tile({ label, children, wide }: { label: string; children: ReactNode; wide?: boolean }) {
   return (
-    <div className={`flex flex-col gap-1 rounded-sm bg-surface-2 px-4 py-3 ${wide ? 'col-span-2' : ''}`}>
+    <div className={`flex flex-col gap-1 rounded-sm bg-surface-2 px-4 py-3 ${wide ? 'sm:col-span-2' : ''}`}>
       <span className="text-xs/5 text-text-muted">{label}</span>
       {children}
     </div>
@@ -31,12 +31,12 @@ export function StatementSummarySkeleton() {
         <Skeleton height={10} width="85%" />
         <Skeleton height={10} width="50%" />
       </div>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Skeleton height={52} radius={8} />
         <Skeleton height={52} radius={8} />
         <Skeleton height={52} radius={8} />
         <Skeleton height={52} radius={8} />
-        <div className="col-span-2">
+        <div className="sm:col-span-2">
           <Skeleton height={52} radius={8} />
         </div>
       </div>
@@ -75,7 +75,7 @@ export function StatementSummaryDetails({ summary, onPreview }: StatementSummary
         </Alert>
       )}
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Tile label={t('statements.summary.opening')}>
           <Amount value={summary.openingBalance} currency={unit} size="md" />
         </Tile>

@@ -84,7 +84,7 @@ export function OtpBoxes({
   }
 
   return (
-    <div role="group" aria-label={label} aria-describedby={describedBy} dir="ltr" className="flex justify-center gap-2">
+    <div role="group" aria-label={label} aria-describedby={describedBy} dir="ltr" className="flex justify-center gap-1.5 sm:gap-2">
       {Array.from({ length }, (_, i) => {
         const digit = value[i] ?? '';
         return (
