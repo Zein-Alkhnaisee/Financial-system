@@ -849,5 +849,376 @@
       "languageTitle": "Language & Direction",
       "languageSubtitle": "Switch interface language and reading direction (RTL / LTR)."
     }
+  },
+  "shareholderAuth": {
+    "brandTagline": "Shareholder portal",
+    "split": {
+      "headline": "Your money in the company,",
+      "highlight": "perfectly clear.",
+      "description": "The same account as in the app, from any browser.",
+      "chips": {
+        "profit": "Your profit",
+        "capital": "Your capital",
+        "requests": "Your requests"
+      }
+    },
+    "phone": {
+      "title": "Sign in",
+      "subtitle": "Use the phone number registered with the company. We send you a code on WhatsApp every time you sign in.",
+      "label": "Phone number",
+      "submit": "Send code",
+      "submitting": "Sending…",
+      "footnote": "We don't remember your sign-in on this browser, and the session ends when you close the tab."
+    },
+    "otp": {
+      "back": "Change number",
+      "title": "Enter the verification code",
+      "subtitle": "If the number is registered and active, you received a 6-digit code on WhatsApp",
+      "groupLabel": "Verification code",
+      "digitLabel": "Digit {{index}} of {{total}}",
+      "verifying": "Verifying…",
+      "resendIn": "Resend in {{time}}",
+      "resend": "Resend code",
+      "validity": "Valid for {{count}} minutes",
+      "validity_one": "Valid for 1 minute"
+    },
+    "errors": {
+      "phone": "Enter a valid phone number",
+      "invalidCode": "Incorrect code",
+      "attemptsLeft": "{{count}} attempts left before sign-in is temporarily paused.",
+      "attemptsLeft_one": "1 attempt left before sign-in is temporarily paused."
+    },
+    "notices": {
+      "sessionExpired": {
+        "title": "Your session ended",
+        "body": "{{minutes}} minutes passed with no activity. We signed you out to protect your account."
+      },
+      "loggedOut": {
+        "title": "Signed out",
+        "body": "You signed out of this device."
+      },
+      "rateLimited": {
+        "title": "Too many attempts",
+        "body": "Sign-in is temporarily paused. Try again in {{minutes}} minutes."
+      },
+      "unknown": {
+        "title": "Couldn't complete the request",
+        "body": "Please try again shortly."
+      }
+    }
+  },
+  "shareholderPortfolio": {
+    "nav": {
+      "wallet": "Wallet",
+      "requests": "My requests",
+      "transactions": "Movements"
+    },
+    "session": {
+      "title": "Are you still there?",
+      "body": "We haven't noticed any activity for about 15 minutes. We'll sign you out automatically to protect your account.",
+      "seconds": "sec",
+      "continue": "Continue session",
+      "logout": "Sign out",
+      "chip": "Secure session · {{minutes}} min"
+    },
+    "notifications": {
+      "label": "Notifications",
+      "labelUnread": "Notifications ({{count}} unread)",
+      "title": "Notifications",
+      "markAllRead": "Mark all as read",
+      "empty": "No notifications"
+    },
+    "hero": {
+      "label": "Wallet summary",
+      "greeting": {
+        "morning": "Good morning",
+        "evening": "Good evening"
+      },
+      "total": "your total balance",
+      "capital": "Capital",
+      "profit": "Available profit",
+      "reserved": "Reserved for a request",
+      "profitShare": "Profit share",
+      "ofTotal": "of total balance",
+      "show": "Show balances",
+      "hide": "Hide balances",
+      "donut": "Profit share {{percent}}% of total balance"
+    },
+    "actions": {
+      "withdrawProfit": "Withdraw profit",
+      "reinvest": "Add to capital",
+      "withdrawCapital": "Withdraw capital"
+    },
+    "available": {
+      "title": "Available to withdraw now"
+    },
+    "chart": {
+      "title": "Monthly profits",
+      "since": "Your profits since {{month}}",
+      "newToday": "New distribution today",
+      "empty": "No profits distributed yet"
+    },
+    "months": {
+      "1": "Jan",
+      "2": "Feb",
+      "3": "Mar",
+      "4": "Apr",
+      "5": "May",
+      "6": "Jun",
+      "7": "Jul",
+      "8": "Aug",
+      "9": "Sep",
+      "10": "Oct",
+      "11": "Nov",
+      "12": "Dec"
+    },
+    "movements": {
+      "title": "Recent movements",
+      "viewAll": "All movements",
+      "empty": "No movements yet",
+      "types": {
+        "profit": "Profit distributed",
+        "deposit": "Capital deposit",
+        "withdrawal": "Withdrawal",
+        "reinvest": "Added to capital"
+      }
+    },
+    "pending": {
+      "profit": "Profit withdrawal under review",
+      "capital": "Capital withdrawal under review"
+    }
+  },
+  "shareholderRequests": {
+    "backToWallet": "Wallet",
+    "presets": {
+      "quarter": "25%",
+      "half": "50%",
+      "all": "All"
+    },
+    "amount": {
+      "available": "Available",
+      "belowMinimum": "Minimum withdrawal is",
+      "exceedsAvailable": "Amount exceeds available balance",
+      "invalid": "Enter a valid amount with up to 2 decimal places"
+    },
+    "summary": {
+      "title": "Request Summary",
+      "afterSubmit": "After submission",
+      "pendingApproval": "Awaiting admin approval",
+      "otpHint": "You'll confirm this request with a new WhatsApp code.",
+      "continue": "Continue",
+      "sendingOtp": "Sending code…",
+      "offlineNotice": "Financial actions are paused while offline."
+    },
+    "profitWithdrawal": {
+      "title": "Withdraw Profit",
+      "amountQuestion": "How much would you like to withdraw?",
+      "amountAria": "Profit withdrawal amount",
+      "methodLabel": "Payout method",
+      "methods": {
+        "cash_office": {
+          "title": "Cash at office",
+          "description": "Collect directly from the company office"
+        },
+        "bank_transfer": {
+          "title": "Bank transfer",
+          "description": "To your bank account registered with the company"
+        },
+        "company_transfer": {
+          "title": "Company transfer",
+          "description": "Via an exchange office approved by the company"
+        }
+      },
+      "noteLabel": "Note (optional)",
+      "notePlaceholder": "e.g. Prefer morning pickup",
+      "summaryDelivery": "Payout",
+      "summaryRemaining": "Remaining available",
+      "footerLock": "The amount is reserved immediately and deducted upon pickup.",
+      "otpActionLabel": "Profit withdrawal of",
+      "receiptType": "Profit withdrawal"
+    },
+    "reinvest": {
+      "title": "Add Profit to Capital",
+      "amountQuestion": "How much profit would you like to add to capital?",
+      "amountAria": "Amount to add to capital",
+      "capitalNow": "Capital now",
+      "afterApproval": "After admin approval",
+      "infoNotice": "Reviewed by the company team. The amount is reserved from your profit now and moves to your capital upon approval to increase your share in upcoming distributions.",
+      "summaryCapitalAfter": "Capital after",
+      "summaryProfitAfter": "Available profit after",
+      "otpActionLabel": "Add to capital of",
+      "receiptType": "Add to capital"
+    },
+    "capitalWithdrawal": {
+      "title": "Withdraw Capital",
+      "amountQuestion": "How much capital would you like to withdraw?",
+      "amountAria": "Capital withdrawal amount",
+      "howItWorks": "How withdrawal works",
+      "steps": {
+        "sendTitle": "Submit request",
+        "sendDesc": "Today, amount is reserved",
+        "approveTitle": "Admin approves",
+        "approveDesc": "You get notified of the decision",
+        "graceTitle": "{{days}}-day notice",
+        "graceDesc": "No profit earned during notice",
+        "receiveTitle": "Receive funds",
+        "receiveDesc": "Deducted from your capital"
+      },
+      "summaryReceiveWhen": "Receive",
+      "summaryReceiveValue": "{{days}} days after approval",
+      "summaryRemainingCapital": "Remaining capital",
+      "otpActionLabel": "Capital withdrawal of",
+      "receiptType": "Capital withdrawal",
+      "openRequest": {
+        "title": "You already have an open capital withdrawal",
+        "subtitle": "Only one open capital withdrawal request is allowed at a time. Wait for delivery, or cancel it to change the amount.",
+        "cardTitle": "Capital withdrawal",
+        "daysUnit": "days",
+        "dueLabel": "Due {{date}}"
+      }
+    },
+    "otpDialog": {
+      "title": "Confirm your request",
+      "sentTo": "We sent a new code via WhatsApp to",
+      "groupLabel": "Request confirmation code",
+      "verifying": "Confirming request…",
+      "invalidCode": "Incorrect code",
+      "attemptsLeft": "{{count}} attempts left before confirmation is temporarily paused.",
+      "attemptsLeft_one": "1 attempt left before confirmation is temporarily paused.",
+      "rateLimited": "Too many attempts. Close this dialog and try again later.",
+      "unknownError": "Couldn't confirm the request. Please try again."
+    },
+    "submitted": {
+      "title": "Request received",
+      "subtitle": "We'll notify you as soon as management approves or declines it.",
+      "reference": "Request ID",
+      "copyReference": "Copy request ID",
+      "copiedReference": "Request ID copied",
+      "date": "Date",
+      "delivery": "Payout",
+      "status": "Status",
+      "statusPending": "Under review",
+      "amountNow": "Amount status",
+      "amountReserved": "Reserved from your balance",
+      "trackRequest": "Track request",
+      "backToWallet": "Back to wallet"
+    },
+    "myRequests": {
+      "title": "My Requests",
+      "subtitle": "All your requests and their status. Pending requests can be cancelled, and capital withdrawals until delivery.",
+      "tabsLabel": "Filter requests",
+      "tabs": {
+        "current": "Current",
+        "past": "Past"
+      },
+      "columns": {
+        "request": "Request",
+        "date": "Date",
+        "amount": "Amount",
+        "status": "Status"
+      },
+      "kinds": {
+        "profit_withdrawal": "Profit withdrawal",
+        "capital_withdrawal": "Capital withdrawal",
+        "reinvest": "Add to capital"
+      },
+      "statuses": {
+        "pending": "Under review",
+        "approved": "In 30-day notice",
+        "approvedProfit": "Approved",
+        "ready": "Ready for pickup",
+        "completed": "Delivered",
+        "rejected": "Rejected",
+        "cancelled": "Cancelled"
+      },
+      "dueLabel": "Due {{date}}",
+      "details": "Details",
+      "cancel": "Cancel",
+      "emptyCurrentTitle": "No active requests",
+      "emptyCurrentDesc": "When you submit a profit withdrawal, capital withdrawal, or reinvest request, it will appear here.",
+      "emptyPastTitle": "No past requests",
+      "emptyPastDesc": "Completed, rejected, or cancelled requests will appear here.",
+      "drawer": {
+        "daysLeft": "days left",
+        "receiveSummary": "You receive {{amount}} on {{date}}",
+        "graceWarning": "This amount earns no profit during the notice period. The remaining {{remaining}} of your capital earns full profit.",
+        "steps": {
+          "submitted": "Request submitted",
+          "approved": "Admin approved",
+          "grace": "{{days}}-day notice",
+          "ready": "Ready for pickup",
+          "delivered": "Funds delivered"
+        },
+        "now": "Now",
+        "canCancelNote": "You can cancel until the moment of delivery.",
+        "cancelButton": "Cancel request"
+      },
+      "cancelDialog": {
+        "titleProfit": "Cancel profit withdrawal?",
+        "titleCapital": "Cancel capital withdrawal?",
+        "titleReinvest": "Cancel add-to-capital request?",
+        "body": "The hold is released and the amount becomes available immediately. This cannot be undone.",
+        "confirm": "Yes, cancel request",
+        "cancelling": "Cancelling…",
+        "back": "Back"
+      }
+    }
+  },
+  "shareholderTransactions": {
+    "title": "Movements",
+    "subtitle": "Everything that entered or left your account, each with a document number.",
+    "periodsLabel": "Filter by period",
+    "periods": {
+      "this_month": "This month",
+      "last_3_months": "Last 3 months",
+      "this_year": "This year",
+      "all": "All",
+      "custom": "Custom range"
+    },
+    "customFrom": "From date",
+    "customTo": "To date",
+    "summary": {
+      "totalIn": "Period inflow",
+      "totalOut": "Period outflow",
+      "currentBalance": "Current balance"
+    },
+    "columns": {
+      "date": "Date",
+      "narration": "Description",
+      "documentNo": "Document No.",
+      "bucket": "Type",
+      "amount": "Amount"
+    },
+    "buckets": {
+      "profit": "Profit",
+      "capital": "Capital"
+    },
+    "emptyTitle": "No movements in this period",
+    "emptyDesc": "Try selecting a wider period to view your account movements.",
+    "showAll": "Show all movements"
+  },
+  "shareholderProfile": {
+    "title": "My Account",
+    "accountNumber": "Account number",
+    "copyAccount": "Copy account number",
+    "copiedAccount": "Account number copied",
+    "currency": "Currency",
+    "currencyValue": "US Dollar (USD)",
+    "memberSince": "Member since",
+    "editNote": "Name and phone number can only be updated by the company team.",
+    "language": "Language",
+    "contactTitle": "Contact management",
+    "contactSubtitle": "For any questions about your account or requests",
+    "contactWhatsapp": "Shareholder support WhatsApp",
+    "contactHours": "Hours: Sat – Thu, 09:00 – 17:00",
+    "securityTitle": "Web session security",
+    "securityBody": "You sign in with a WhatsApp code each time, and the session ends when you close the tab or after {{minutes}} minutes of inactivity. Financial actions require a new code.",
+    "logout": "Sign out",
+    "logoutDialog": {
+      "title": "Sign out?",
+      "body": "To sign back in you will need a new code sent via WhatsApp.",
+      "confirm": "Sign out",
+      "back": "Back"
+    }
   }
 }

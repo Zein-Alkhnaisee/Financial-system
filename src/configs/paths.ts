@@ -20,7 +20,17 @@ export const PATHS = {
     profile: '/admin/profile',
     twoFactor: '/admin/two-factor',
   },
-  shareholder: { base: '/app', login: '/app/login', home: '/app/wallet' },
+  shareholder: {
+    base: '/app',
+    login: '/app/login',
+    home: '/app/wallet',
+    withdrawProfit: '/app/withdraw-profit',
+    reinvest: '/app/reinvest',
+    withdrawCapital: '/app/withdraw-capital',
+    requests: '/app/requests',
+    transactions: '/app/transactions',
+    profile: '/app/profile',
+  },
 };
 
 /** مسار صفحة تفاصيل أدمن */

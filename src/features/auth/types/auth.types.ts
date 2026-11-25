@@ -41,3 +41,8 @@ export interface ShareholderSession {
   token: string;
   user: AuthUser;
 }
+
+/** نتيجة طلب رمز الدخول: متى يُسمح بإعادة الإرسال (الرسالة نفسها سواء كان الرقم مسجّلًا أم لا) */
+export interface OtpRequestResult {
+  resendAfterSeconds: number;
+}

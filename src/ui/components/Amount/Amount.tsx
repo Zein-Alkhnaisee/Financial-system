@@ -29,6 +29,9 @@ var TONE = {
   negative: 'text-danger',
   capital: 'text-capital',
   profit: 'text-success',
+  warning: 'text-warning',
+  heading: 'text-heading',
+  'on-sidebar': 'text-on-sidebar',
   neutral: 'text-text'
 };
 export function Amount(props) {
@@ -40,5 +43,5 @@ export function Amount(props) {
   var sign = f.negative ? '−' : (props.showSign && !f.zero ? '+' : '');
   return h('bdi', { dir: 'ltr', className: cx('whitespace-nowrap tabular-nums [unicode-bidi:isolate]', SIZE[props.size || 'md'], TONE[cls], props.className) },
     sign + f.text,
-    props.currency ? h('span', { className: 'ms-1 text-[0.8em] font-normal text-text-muted' }, props.currency) : null);
+    props.currency ? h('span', { className: cx('ms-1 text-[0.8em] font-normal', cls === 'on-sidebar' ? 'text-on-sidebar-muted' : 'text-text-muted') }, props.currency) : null);
 }
