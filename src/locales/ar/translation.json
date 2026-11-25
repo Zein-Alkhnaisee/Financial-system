@@ -686,5 +686,96 @@
       "resultDescription": "تُعرض مرة واحدة فقط. احفظها قبل الإغلاق.",
       "saved": "حفظتها"
     }
+  },
+  "shareholders": {
+    "addButton": "إضافة مساهم",
+    "permissionsBanner": {
+      "title": "صلاحياتك: عرض المساهمين، عرض سجل التدقيق",
+      "body": "تظهر لك فقط الأزرار والصفحات المسموحة. لطلب صلاحية إضافية تواصل مع السوبر أدمن."
+    },
+    "stats": {
+      "activeShareholders": "المساهمون النشطون",
+      "suspendedHint": "{{count}} موقوفون",
+      "totalCapital": "إجمالي رأس المال",
+      "availableProfit": "إجمالي الأرباح المتاحة",
+      "perCurrencyHint": "لكل عملة على حدة، بلا تحويل"
+    },
+    "filters": {
+      "searchPlaceholder": "بحث بالاسم أو رقم الهاتف",
+      "statusLabel": "الحالة",
+      "allStatuses": "كل الحالات",
+      "currencyLabel": "العملة",
+      "allCurrencies": "كل العملات",
+      "resultCount": "{{count}} مساهمًا"
+    },
+    "currency": {
+      "gramSuffix": "غرام"
+    },
+    "columns": {
+      "shareholder": "المساهم",
+      "currency": "العملة",
+      "joinedAt": "تاريخ الانضمام",
+      "capital": "رأس المال",
+      "availableProfit": "الربح المتاح",
+      "status": "الحالة"
+    },
+    "actions": {
+      "menuAria": "إجراءات {{name}}",
+      "viewProfile": "عرض الملف",
+      "statement": "عرض كشف الحساب",
+      "depositCapital": "تسجيل إيداع",
+      "edit": "تعديل البيانات",
+      "suspend": "إيقاف المساهم",
+      "reactivate": "إعادة التفعيل"
+    },
+    "depositDialog": {
+      "title": "تسجيل إيداع رأس مال",
+      "description": "للمساهم {{name}}. يُضاف المبلغ إلى رأس المال، ولا يمكن حذف الحركة بعد تسجيلها.",
+      "amountLabel": "المبلغ ({{currency}})",
+      "amountHint": "خانتان عشريتان كحد أقصى.",
+      "amountError": "أدخل مبلغًا صالحًا أكبر من صفر.",
+      "dateLabel": "تاريخ الإيداع الفعلي",
+      "dateHint": "يُحسب منه نصيب المساهم من الأرباح.",
+      "dateError": "حدّد تاريخ الإيداع الفعلي.",
+      "noteLabel": "البيان",
+      "noteHint": "يظهر في كشف الحساب. إذا تُرك فارغًا يُكتب «إيداع رأس مال».",
+      "defaultNote": "إيداع رأس مال",
+      "continue": "متابعة",
+      "confirmTitle": "تسجيل إيداع رأس مال؟",
+      "confirmAmountLabel": "مبلغ الإيداع",
+      "confirmBody": "سيُضاف إلى رأس مال {{name}} بتاريخ {{date}}.",
+      "confirmSubmit": "تسجيل الإيداع",
+      "successToast": "تم تسجيل إيداع رأس المال بنجاح"
+    },
+    "statusDialog": {
+      "suspendTitle": "إيقاف {{name}}؟",
+      "suspendIntro": "ما الذي يتغير بعد الإيقاف:",
+      "suspendPoints": [
+        "لا يمكن تسجيل إيداعات جديدة له.",
+        "رصيده الحالي يبقى كما هو ولا يُحذف شيء من كشف حسابه.",
+        "يمكن إعادة تفعيله في أي وقت من نفس القائمة."
+      ],
+      "reactivateTitle": "إعادة تفعيل {{name}}؟",
+      "reactivateBody": "يعود المساهم نشطًا، ويمكن تسجيل إيداعات له من جديد. رصيده لم يتغير أثناء الإيقاف.",
+      "reactivateConfirm": "إعادة التفعيل",
+      "suspendedToast": "تم إيقاف المساهم {{name}}",
+      "reactivatedToast": "تمت إعادة تفعيل المساهم {{name}}"
+    },
+    "editDialog": {
+      "title": "تعديل بيانات {{name}}",
+      "fullNameLabel": "الاسم الكامل",
+      "phoneLabel": "رقم الهاتف",
+      "phoneHint": "تغيير الرقم يُسجَّل في سجل التدقيق، ويدخل المساهم بعده بالرقم الجديد.",
+      "notesLabel": "ملاحظات",
+      "joinedAtImmutable": "لا يمكن تعديله",
+      "saveChanges": "حفظ التعديلات",
+      "nameError": "أدخل اسم المساهم.",
+      "savedToast": "تم تحديث بيانات المساهم"
+    },
+    "empty": {
+      "title": "لا يوجد مساهمون بعد",
+      "description": "أضف أول مساهم ليظهر هنا.",
+      "filtered": "لا يوجد مساهمون يطابقون معايير البحث الحالية."
+    }
   }
 }

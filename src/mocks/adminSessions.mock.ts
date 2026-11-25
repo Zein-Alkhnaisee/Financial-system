@@ -25,6 +25,6 @@ export function mockAdminSession(email: string): MockAdminSession {
   return {
     token: 'mock-admin-token',
     user: { name: 'سامر خليل', email, roleLabel: 'سوبر أدمن' },
-    permissions: [...BASE, PERM.shareholdersCreate, PERM.invitesManage, PERM.profitsDistribute, PERM.securityView],
+    permissions: Object.values(PERM),
   };
 }
