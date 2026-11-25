@@ -1220,5 +1220,96 @@
       "confirm": "Sign out",
       "back": "Back"
     }
+  },
+  "shareholders": {
+    "addButton": "Add Shareholder",
+    "permissionsBanner": {
+      "title": "Your permissions: View shareholders, View audit log",
+      "body": "Only allowed buttons and pages are shown to you. To request additional permissions, contact the Super Admin."
+    },
+    "stats": {
+      "activeShareholders": "Active shareholders",
+      "suspendedHint": "{{count}} suspended",
+      "totalCapital": "Total capital",
+      "availableProfit": "Total available profit",
+      "perCurrencyHint": "Per currency separately, without conversion"
+    },
+    "filters": {
+      "searchPlaceholder": "Search by name or phone number",
+      "statusLabel": "Status",
+      "allStatuses": "All statuses",
+      "currencyLabel": "Currency",
+      "allCurrencies": "All currencies",
+      "resultCount": "{{count}} shareholders"
+    },
+    "currency": {
+      "gramSuffix": "g"
+    },
+    "columns": {
+      "shareholder": "Shareholder",
+      "currency": "Currency",
+      "joinedAt": "Joined date",
+      "capital": "Capital",
+      "availableProfit": "Available profit",
+      "status": "Status"
+    },
+    "actions": {
+      "menuAria": "Actions for {{name}}",
+      "viewProfile": "View profile",
+      "statement": "View account statement",
+      "depositCapital": "Record deposit",
+      "edit": "Edit details",
+      "suspend": "Suspend shareholder",
+      "reactivate": "Reactivate"
+    },
+    "depositDialog": {
+      "title": "Record capital deposit",
+      "description": "For shareholder {{name}}. The amount is added to capital, and the transaction cannot be deleted once recorded.",
+      "amountLabel": "Amount ({{currency}})",
+      "amountHint": "Up to two decimal places.",
+      "amountError": "Enter a valid amount greater than zero.",
+      "dateLabel": "Actual deposit date",
+      "dateHint": "Used to calculate the shareholder's profit share.",
+      "dateError": "Select the actual deposit date.",
+      "noteLabel": "Statement note",
+      "noteHint": "Appears on the statement. If left empty, 'Capital deposit' is written.",
+      "defaultNote": "Capital deposit",
+      "continue": "Continue",
+      "confirmTitle": "Record capital deposit?",
+      "confirmAmountLabel": "Deposit amount",
+      "confirmBody": "Will be added to {{name}}'s capital dated {{date}}.",
+      "confirmSubmit": "Record deposit",
+      "successToast": "Capital deposit recorded successfully"
+    },
+    "statusDialog": {
+      "suspendTitle": "Suspend {{name}}?",
+      "suspendIntro": "What changes after suspension:",
+      "suspendPoints": [
+        "New deposits cannot be recorded for them.",
+        "Their current balance remains intact and nothing is removed from their statement.",
+        "They can be reactivated at any time from the same menu."
+      ],
+      "reactivateTitle": "Reactivate {{name}}?",
+      "reactivateBody": "The shareholder becomes active again, and new deposits can be recorded. Their balance did not change during suspension.",
+      "reactivateConfirm": "Reactivate",
+      "suspendedToast": "{{name}} has been suspended",
+      "reactivatedToast": "{{name}} has been reactivated"
+    },
+    "editDialog": {
+      "title": "Edit {{name}}'s details",
+      "fullNameLabel": "Full name",
+      "phoneLabel": "Phone number",
+      "phoneHint": "Changing the number is logged in the audit log, and the shareholder signs in with the new number afterwards.",
+      "notesLabel": "Notes",
+      "joinedAtImmutable": "Cannot be changed",
+      "saveChanges": "Save changes",
+      "nameError": "Enter the shareholder's name.",
+      "savedToast": "Shareholder details updated"
+    },
+    "empty": {
+      "title": "No shareholders yet",
+      "description": "Add your first shareholder to appear here.",
+      "filtered": "No shareholders match the current filters."
+    }
   }
 }
