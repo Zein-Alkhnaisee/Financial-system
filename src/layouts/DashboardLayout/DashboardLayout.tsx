@@ -40,7 +40,7 @@ export function DashboardLayout({ nav, brand, subtitle, user, onLogout = undefin
   }, [open]);
 
   const active = nav.find((i) => pathname.startsWith(i.path));
-  const items = nav.filter((i) => !i.hidden).map(({ key, label, path }) => ({ key, label, href: `#${path}` }));
+  const items = nav.filter((i) => !i.hidden).map(({ key, label, path, count }) => ({ key, label, href: `#${path}`, count }));
 
   const legacyFooter = (
     <button

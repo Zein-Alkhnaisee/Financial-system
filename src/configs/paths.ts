@@ -12,10 +12,12 @@ export const PATHS = {
     statements: '/admin/statements',
     profits: '/admin/profits',
     newProfit: '/admin/profits/new',
+    requests: '/admin/requests',
     security: '/admin/security',
     /** تفاصيل أدمن: `${adminDetails}/:adminId` — استخدم adminDetailsPath(id) */
     adminDetails: '/admin/security/admins',
     auditLogs: '/admin/audit-logs',
+    companies: '/admin/companies',
     settings: '/admin/settings',
     profile: '/admin/profile',
     twoFactor: '/admin/two-factor',
@@ -35,3 +37,7 @@ export const PATHS = {
 
 /** مسار صفحة تفاصيل أدمن */
 export const adminDetailsPath = (adminId: string) => `${PATHS.admin.adminDetails}/${encodeURIComponent(adminId)}`;
+
+/** مسار صفحة تفاصيل مساهم */
+export const shareholderDetailsPath = (shareholderId: string) =>
+  `${PATHS.admin.shareholders}/${encodeURIComponent(shareholderId)}`;

@@ -14,7 +14,7 @@ export function Sidebar(props) {
           href: it.href || '#', className: cx('flex items-center gap-3 rounded-sm px-3 py-2 no-underline focus-visible:outline-on-sidebar', active ? 'bg-accent font-semibold text-on-accent' : 'font-medium text-on-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar'), 'aria-current': active ? 'page' : undefined,
           onClick: props.onSelect ? function (e) { e.preventDefault(); props.onSelect(it.key); } : undefined
         }, it.icon ? h('span', { className: 'inline-flex size-5', 'aria-hidden': 'true' }, it.icon) : null, h('span', null, it.label),
-          it.count != null ? h('span', { className: cx('ms-auto rounded-full px-2 text-xs/5 font-semibold tabular-nums', active ? 'bg-on-accent text-accent' : 'bg-accent text-on-accent') }, String(it.count)) : null));
+          it.count != null && it.count > 0 ? h('span', { className: cx('ms-auto rounded-full px-2 text-xs/5 font-semibold tabular-nums', active ? 'bg-on-accent text-accent' : 'bg-accent text-on-accent') }, String(it.count)) : null));
     })),
     props.footer ? h('div', { className: 'mt-auto px-3 pt-4 text-xs/5.5 text-on-sidebar-muted' }, props.footer) : null);
 }

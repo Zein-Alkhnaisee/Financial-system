@@ -5,6 +5,7 @@
     "switchToEn": "Switch to English",
     "switchToAr": "Switch to Arabic",
     "adminPanel": "Admin Panel",
+    "platformPanel": "Platform Admin",
     "shareholderPortal": "Shareholder Portal",
     "menu": "Menu",
     "closeMenu": "Close menu",
@@ -32,8 +33,11 @@
     "capital-analysis": "Capital Analysis",
     "statements": "Statements",
     "profits": "Profit Distribution",
+    "admin-requests": "Requests",
     "security": "Admins & Invitations",
     "audit-logs": "Audit Logs",
+    "platform": "Platform",
+    "companies": "Companies",
     "settings": "Settings",
     "profile": "Profile",
     "wallet": "Wallet",
@@ -80,6 +84,11 @@
     "superAdminBadge": "Super Admin",
     "allPermissions": "All permissions",
     "noPermissions": "No permissions",
+    "loadingLabel": "Loading admins list",
+    "error": {
+      "title": "Could not load admins list",
+      "body": "Check your internet connection and try again."
+    },
     "tabs": {
       "admins": "Admins",
       "invitations": "Invitations"
@@ -1310,6 +1319,474 @@
       "title": "No shareholders yet",
       "description": "Add your first shareholder to appear here.",
       "filtered": "No shareholders match the current filters."
+    },
+    "details": {
+      "depositButton": "Record deposit",
+      "moreActions": "Shareholder actions",
+      "viewProfile": "View profile",
+      "accountNumber": "Account number",
+      "copyAccount": "Copy account number",
+      "copiedAccount": "Account number copied",
+      "status": "Status",
+      "currency": "Currency",
+      "phone": "Phone",
+      "joinedAt": "Joined date",
+      "addedBy": "Added by",
+      "notes": "Notes",
+      "noNotes": "No notes recorded.",
+      "suspendedBannerTitle": "This shareholder is currently suspended",
+      "suspendedBannerBody": "New capital deposits are blocked and they are excluded from profit distributions until reactivated.",
+      "notFoundTitle": "Shareholder not found",
+      "notFoundBody": "We could not find this shareholder's profile.",
+      "backToList": "Back to shareholders",
+      "noWalletsTitle": "No capital yet",
+      "noWalletsBody": "No capital deposits have been recorded for this shareholder yet.",
+      "wallet": {
+        "title": "{{currencyName}} Wallet ({{currency}})",
+        "lastMovement": "Last movement {{date}}",
+        "capitalTitle": "Capital",
+        "capitalNote": "Profit basis · withdrawn via 30-day notice request",
+        "profitTitle": "Available profit",
+        "profitNote": "Distributed profits not yet withdrawn",
+        "withdrawableTitle": "Withdrawable now",
+        "reservedProfit": "Reserved for withdrawal: {{amount}}",
+        "reservedCapital": "In capital withdrawal grace: {{amount}}",
+        "withdrawableFormula": "Available profit minus reserved",
+        "noReserved": "No reserved amounts currently",
+        "totalLabel": "Total balance",
+        "totalFormula": "Capital + Available profit"
+      },
+      "tabs": {
+        "label": "Shareholder profile sections",
+        "requests": "Requests",
+        "statement": "Statement",
+        "info": "Details"
+      },
+      "requestsTab": {
+        "columns": {
+          "request": "Request",
+          "amount": "Amount",
+          "date": "Date",
+          "status": "Status"
+        },
+        "reservedFromProfit": "Amount reserved from available profit",
+        "reservedFromCapital": "In capital withdrawal grace period",
+        "deliveredDetail": "{{method}} · Ref {{reference}} · {{date}}",
+        "processLink": "Process requests in Requests page",
+        "emptyTitle": "No requests for this shareholder",
+        "emptyBody": "Profit withdrawal, capital withdrawal, and reinvestment requests will appear here."
+      },
+      "statementTab": {
+        "print": "Print",
+        "exportPdf": "Export PDF",
+        "previewA4": "Preview A4 sheet",
+        "hideA4": "Hide preview",
+        "allCurrencies": "All currencies",
+        "allTypes": "All types",
+        "fromDate": "From date",
+        "toDate": "To date",
+        "emptyTitle": "No movements in this period",
+        "emptyBody": "Try expanding the date range or selecting another currency.",
+        "exportDialogTitle": "Export & Print Account Statement",
+        "exportDialogDesc": "Choose the currency and period to generate an official A4 statement.",
+        "exportCurrency": "Currency",
+        "exportActionPrint": "Print statement",
+        "exportActionPdf": "Save PDF",
+        "exportSavedToast": "Prepared and saved {{filename}}",
+        "types": {
+          "capital_deposit": "Capital deposit",
+          "profit_distributed": "Distributed profit",
+          "profit_withdrawal": "Profit withdrawal",
+          "profit_reinvest": "Profit reinvested",
+          "capital_withdrawal": "Capital withdrawal",
+          "adjustment": "Adjustment"
+        },
+        "columns": {
+          "date": "Date",
+          "documentNo": "Document no.",
+          "type": "Description",
+          "debit": "Debit / Out",
+          "credit": "Credit / In",
+          "balanceAfter": "Balance after",
+          "createdBy": "By"
+        }
+      },
+      "printSheet": {
+        "title": "Account Statement",
+        "period": "From {{from}} to {{to}}",
+        "companyName": "Reemlink Exchange",
+        "viaBrand": "via Reemlink",
+        "shareholderName": "Shareholder",
+        "accountNumber": "Account number",
+        "currency": "Currency",
+        "joinedAt": "Joined date",
+        "issuedAt": "Issued at",
+        "issuedBy": "Issued by",
+        "openingTitle": "Opening balance {{date}}",
+        "periodTitle": "Period movements",
+        "closingTitle": "Closing balance {{date}}",
+        "capital": "Capital",
+        "availableProfit": "Available profit",
+        "totalBalance": "Total balance",
+        "capitalDeposits": "Capital deposits",
+        "distributedProfits": "Distributed profits",
+        "withdrawals": "Withdrawals",
+        "serialNo": "Serial no.",
+        "documentNo": "Document no.",
+        "date": "Date",
+        "narration": "Description",
+        "debit": "Debit\nOut",
+        "credit": "Credit\nIn",
+        "balanceAfter": "Balance\nafter",
+        "openingRowTitle": "Opening balance",
+        "openingRowSub": "Balance prior to period start, not a movement",
+        "closingRowTitle": "Closing balance",
+        "closingRowSub": "Balance at period end",
+        "totalsRow": "Period movements total ({{count}} movements)",
+        "recordedBy": "Recorded by {{name}}",
+        "bucketCapital": "Capital",
+        "bucketProfit": "Profit",
+        "legend": "Serial no.: unique sequence per movement. Document no.: operation reference (shared across shareholders for a distribution). Debit: outflow, Credit: inflow. Balance = Capital + Available profit after movement.",
+        "footerNote": "Automatically generated by Reemlink. Dates reflect effective movement dates. Amounts in {{currency}} without rounding.",
+        "statementRef": "Statement ref: {{ref}}",
+        "pageOf": "Page 1 of 1"
+      }
+    },
+    "addWizard": {
+      "title": "Add Shareholder",
+      "guardTitle": "You do not have permission to add shareholders",
+      "guardBody": "This screen is only available to Super Admins or admins with the add-shareholder permission.",
+      "steps": {
+        "basic": "Basic info",
+        "capital": "Capital",
+        "review": "Review"
+      },
+      "step1": {
+        "heading": "Basic information",
+        "nameLabel": "Full name",
+        "namePlaceholder": "Nour Qasem",
+        "nameRequired": "Full name is required.",
+        "nameTooShort": "Enter a valid name of at least 2 characters.",
+        "phoneLabel": "Phone number",
+        "phonePlaceholder": "944 123 456",
+        "phoneHint": "Used by the shareholder to sign in to the app with an OTP code.",
+        "phoneInvalid": "Phone number is invalid.",
+        "phoneDuplicate": "This phone number is already registered to {{name}}.",
+        "viewExisting": "Open profile",
+        "joinedAtLabel": "Joined date",
+        "joinedAtHint": "Cannot be changed after saving.",
+        "joinedAtRequired": "Joined date is required.",
+        "joinedAtFuture": "Joined date cannot be in the future.",
+        "notesLabel": "Notes",
+        "notesPlaceholder": "Optional notes about the shareholder…"
+      },
+      "step2": {
+        "heading": "Capital",
+        "subtitle": "The initial deposit is recorded as a movement in the account statement. You can leave it zero and add it later.",
+        "amountLabel": "Initial deposit amount",
+        "amountPlaceholder": "10000.00",
+        "amountInvalid": "Enter a valid non-negative amount (or leave it zero to add later).",
+        "currencyLabel": "Currency",
+        "currencies": {
+          "USD": "US Dollar (USD)",
+          "EUR": "Euro (EUR)",
+          "GOLD": "Gold — Gram (GOLD)"
+        },
+        "depositDateLabel": "Effective deposit date",
+        "depositDateHint": "Used to calculate profit share and marks the start of the capital withdrawal grace period.",
+        "depositDateRequired": "Select the effective deposit date.",
+        "depositDateFuture": "Effective deposit date cannot be in the future."
+      },
+      "step3": {
+        "heading": "Review",
+        "initialDepositLabel": "Initial capital deposit",
+        "noInitialDeposit": "No initial deposit (can be added later)",
+        "warningWithDeposit": "After saving, the joined date cannot be edited and the initial deposit movement cannot be deleted.",
+        "warningNoDeposit": "After saving, the joined date cannot be edited. You can record the first deposit later from the shareholder profile.",
+        "submitButton": "Add shareholder",
+        "submitting": "Saving…",
+        "submitError": "Could not save shareholder. Please try again."
+      },
+      "done": {
+        "title": "Shareholder added",
+        "bodyPrefix": "{{name}} is now in the shareholders list with capital",
+        "bodyNoDeposit": "{{name}} is now in the shareholders list. You can record their initial deposit later.",
+        "openProfile": "Open shareholder profile",
+        "backToList": "Back to list"
+      },
+      "actions": {
+        "next": "Next",
+        "prev": "Previous",
+        "cancel": "Cancel"
+      }
+    }
+  },
+  "adminRequests": {
+    "title": "Requests",
+    "guard": {
+      "title": "You do not have permission to process requests",
+      "body": "This screen is only available to admins with the process-requests permission. Contact the Super Admin to request access."
+    },
+    "summary": {
+      "pending": "Pending review",
+      "readyToDeliver": "Ready to deliver",
+      "capitalInGrace": "Capital in grace period",
+      "dueWithin30Days": "Due within 30 days",
+      "noneDue": "No withdrawals due",
+      "dashboardPending": "Requests pending review",
+      "dashboardDue": "Capital withdrawals due within 30 days",
+      "openRequests": "View requests"
+    },
+    "tabs": {
+      "label": "Filter requests by type",
+      "all": "All",
+      "profit_withdrawal": "Profit withdrawal",
+      "capital_withdrawal": "Capital withdrawal",
+      "reinvest": "Reinvest"
+    },
+    "filters": {
+      "statusLabel": "Status",
+      "searchLabel": "Search by shareholder or reference",
+      "searchPlaceholder": "Shareholder name, account, or request ID…",
+      "dateLabel": "From date",
+      "clear": "Clear filters",
+      "policyNote": "Funds only leave on a verified, approved request. Balance is deducted upon delivery confirmation only.",
+      "statuses": {
+        "open": "Open (needs action)",
+        "pending": "Pending review",
+        "approved": "Approved",
+        "ready": "Ready to deliver",
+        "completed": "Completed",
+        "rejected": "Rejected",
+        "cancelled": "Cancelled",
+        "all": "All statuses"
+      }
+    },
+    "columns": {
+      "request": "Request",
+      "shareholder": "Shareholder",
+      "amount": "Amount",
+      "createdAt": "Request date",
+      "status": "Status"
+    },
+    "types": {
+      "profit_withdrawal": "Profit withdrawal",
+      "capital_withdrawal": "Capital withdrawal",
+      "reinvest": "Reinvest"
+    },
+    "statuses": {
+      "pending": "Pending review",
+      "approved": "Approved",
+      "ready": "Ready to deliver",
+      "completed": "Completed",
+      "rejected": "Rejected",
+      "cancelled": "Cancelled"
+    },
+    "balanceHints": {
+      "availableProfit": "Available profit {{amount}}",
+      "capital": "Capital {{amount}}",
+      "reinvestBoth": "Available profit {{profit}} · Capital {{capital}}"
+    },
+    "meta": {
+      "maturedOn": "Matured on {{date}}",
+      "daysRemaining": "{{days}} days left · {{date}}",
+      "daysRemainingOne": "1 day left · {{date}}",
+      "daysRemainingTwo": "2 days left · {{date}}",
+      "deliveredInfo": "{{method}} · {{reference}}",
+      "rejectedReason": "Reason: {{reason}}"
+    },
+    "actions": {
+      "approve": "Approve",
+      "reject": "Reject",
+      "confirmDelivery": "Confirm delivery",
+      "shortenGrace": "Shorten grace"
+    },
+    "deliveryMethods": {
+      "cash_office": "Cash at office",
+      "bank_transfer": "Bank transfer",
+      "company_transfer": "Company remittance"
+    },
+    "approveDialog": {
+      "titleProfit": "Approve profit withdrawal for {{name}}?",
+      "titleCapital": "Approve capital withdrawal for {{name}}?",
+      "titleReinvest": "Approve reinvestment for {{name}}?",
+      "amountLabel": "Requested amount",
+      "reinvestAmountLabel": "Transferred from profit to capital",
+      "confirm": "Approve",
+      "confirming": "Approving…",
+      "points": {
+        "profit_withdrawal": [
+          "The request moves to Approved and becomes ready for delivery confirmation.",
+          "Balance is only deducted once delivery is confirmed with a reference.",
+          "The shareholder receives an approval notification."
+        ],
+        "capital_withdrawal": [
+          "The {{days}}-day grace period starts today, becoming ready for delivery on {{dueDate}}.",
+          "The amount earns no profit during the grace period and stays reserved.",
+          "You can shorten the grace period later with a documented reason.",
+          "The shareholder receives an approval notification."
+        ],
+        "reinvest": [
+          "The amount transfers immediately from available profit to capital: {{before}} → {{after}}.",
+          "Their share increases in the next distribution. No delivery needed.",
+          "The shareholder receives an approval notification."
+        ]
+      },
+      "toast": "Request {{reference}} approved",
+      "toastReinvest": "Reinvestment {{reference}} approved and transferred to capital"
+    },
+    "rejectDialog": {
+      "title": "Reject {{type}} request for {{name}}?",
+      "description": "The reserved amount will be released and the reason sent to the shareholder in the app.",
+      "reasonLabel": "Rejection reason",
+      "reasonPlaceholder": "Write a clear reason to send to the shareholder…",
+      "reasonHint": "Required. Write it clearly, as this is what the shareholder will read.",
+      "reasonError": "Please enter a rejection reason.",
+      "confirm": "Reject request",
+      "confirming": "Rejecting…",
+      "toast": "Request {{reference}} rejected and reservation released"
+    },
+    "deliveryDialog": {
+      "title": "Confirm {{type}} delivery for {{name}}",
+      "description": "Once confirmed, the amount is permanently deducted from the shareholder's balance and logged.",
+      "amountLabel": "Delivered amount",
+      "methodLabel": "Delivery method",
+      "referenceLabel": "Reference / receipt number",
+      "referencePlaceholder": "e.g. REC-2026-0091",
+      "referenceError": "Reference number is required to document delivery.",
+      "dateLabel": "Delivery date",
+      "dateError": "Select the delivery date.",
+      "noteLabel": "Note (optional)",
+      "notePlaceholder": "Additional delivery details…",
+      "confirm": "Confirm delivery",
+      "confirming": "Recording…",
+      "toast": "Delivery confirmed for {{reference}} and balance deducted"
+    },
+    "shortenDialog": {
+      "title": "Shorten capital grace period for {{name}}",
+      "description": "The request becomes Ready to deliver on the new date. The reason is saved in the audit log.",
+      "amountLabel": "Amount",
+      "currentDue": "Current maturity",
+      "daysLeftSuffix": "{{days}} days left",
+      "daysLeftOneSuffix": "1 day left",
+      "daysLeftTwoSuffix": "2 days left",
+      "newDateLabel": "New maturity date",
+      "newDateError": "Choose a new date earlier than the current maturity date ({{currentDue}}).",
+      "reasonLabel": "Reason",
+      "reasonHint": "Required.",
+      "reasonError": "Please enter a reason for shortening the grace period.",
+      "confirm": "Save new date",
+      "confirming": "Updating…",
+      "toast": "Grace period for {{reference}} shortened to {{date}}",
+      "toastReady": "Grace period for {{reference}} shortened; now ready to deliver"
+    },
+    "empty": {
+      "noRequestsTitle": "No requests waiting for you",
+      "noRequestsDescription": "Shareholder requests from the app arrive here: profit withdrawals, reinvestments, and capital withdrawals. New requests appear within a minute without refreshing.",
+      "title": "No matching requests",
+      "description": "There are no requests matching this tab or filter right now.",
+      "openTitle": "No open requests right now",
+      "openDescription": "All current requests have been handled. You can inspect past requests from the status filter."
+    },
+    "error": {
+      "title": "Could not load requests",
+      "body": "Something went wrong while fetching requests. Please try again."
+    }
+  },
+  "auditLogs": {
+    "subtitle": "Every sensitive action is logged with who performed it, when, and before/after values. The log is read-only and immutable.",
+    "guardTitle": "You do not have permission to view audit logs",
+    "guardBody": "This screen is only available to admins with the audit-log permission.",
+    "capitalPrefix": "Capital",
+    "loadingLabel": "Loading audit log",
+    "error": {
+      "title": "Could not load audit log",
+      "bodyPrefix": "Check your internet connection and try again. If the error persists, send support the code"
+    },
+    "emptyTitle": "No audit entries yet",
+    "emptyBody": "Sensitive actions will appear here automatically as soon as they occur.",
+    "noMatchTitle": "No operations in this period",
+    "noMatchBody": "Try a wider date range or clear the action filter.",
+    "columns": {
+      "time": "Time",
+      "actor": "Performed by",
+      "action": "Action",
+      "target": "Target",
+      "change": "Change"
+    },
+    "filters": {
+      "searchLabel": "Search",
+      "searchPlaceholder": "Search by shareholder or admin name",
+      "actionLabel": "Action",
+      "allActions": "All actions",
+      "fromDate": "From date",
+      "toDate": "To date",
+      "count": "{{count}} entries",
+      "clear": "Clear filters"
+    },
+    "actions": {
+      "capital_deposit": "Capital deposit",
+      "shareholder_create": "Add shareholder",
+      "admin_invite": "Invite admin",
+      "phone_change": "Update phone number",
+      "shareholder_suspend": "Suspend shareholder",
+      "permissions_change": "Update permissions",
+      "admin_suspend": "Suspend admin",
+      "profit_distribute": "Profit distribution",
+      "request_approve": "Approve request"
+    },
+    "fields": {
+      "phone": "Phone",
+      "notes": "Notes",
+      "capital": "Capital",
+      "initialCapital": "Initial capital",
+      "documentNo": "Document no.",
+      "fullName": "Full name",
+      "email": "Email",
+      "permissions": "Permissions",
+      "status": "Status",
+      "reason": "Reason",
+      "distributedAmount": "Distributed amount",
+      "amount": "Amount"
+    },
+    "drawer": {
+      "ipAddress": "IP address",
+      "device": "Device",
+      "whatChanged": "What changed",
+      "fieldCol": "Field",
+      "beforeCol": "Before",
+      "afterCol": "After",
+      "readOnlyNote": "This log is read-only and cannot be edited or deleted."
+    }
+  },
+  "platformCompanies": {
+    "guardTitle": "Platform Admin access only",
+    "guardBody": "You do not have permission to view platform-level companies.",
+    "emptyTitle": "No companies registered yet",
+    "emptyBody": "Companies will appear here once provisioned on the platform.",
+    "noMatchTitle": "No matching companies",
+    "noMatchBody": "Try searching by another company name or Super Admin email.",
+    "searchLabel": "Search",
+    "searchPlaceholder": "Search by company name",
+    "count": "{{count}} companies",
+    "scopeNote": "Platform admins can view companies only, never their shareholders or financial figures.",
+    "kpis": {
+      "companies": "Companies",
+      "companiesHint": "{{active}} active · {{suspended}} suspended",
+      "shareholders": "Shareholders across companies",
+      "admins": "Admins"
+    },
+    "columns": {
+      "company": "Company",
+      "superAdmin": "Super Admin",
+      "shareholders": "Shareholders",
+      "admins": "Admins",
+      "createdAt": "Created at",
+      "status": "Status"
+    },
+    "statuses": {
+      "active": "Active",
+      "suspended": "Suspended"
     }
   }
 }

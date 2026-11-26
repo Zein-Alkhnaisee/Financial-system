@@ -45,6 +45,9 @@ function nowTimestamp(offsetHours = 0): string {
 export async function getAdminsAndInvitations(scenario?: AdminsScenario): Promise<AdminsInvitationsData> {
   if (!env.useMocks) throw new Error('admins-api-not-connected');
   await wait();
+  if (scenario === 'error') {
+    throw new Error('admins-load-failed');
+  }
   if (scenario === 'empty') {
     return {
       admins: mockAdmins.filter((a) => a.isSuperAdmin).map((a) => ({ ...a, permissions: [...a.permissions] })),
