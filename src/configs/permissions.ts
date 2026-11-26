@@ -14,9 +14,15 @@ export const PERM = {
   invitesManage: 'invites.manage',
   securityView: 'security.view',
   auditView: 'audit.view',
+  platformCompaniesView: 'platform.companies.view',
 } as const;
 
 export type Permission = (typeof PERM)[keyof typeof PERM];
+
+/** كل صلاحيات أدمن الشركة (بدون صلاحية مدير المنصة المعزولة) */
+export const COMPANY_ADMIN_PERMISSIONS: Permission[] = Object.values(PERM).filter(
+  (p) => p !== PERM.platformCompaniesView,
+);
 
 export function can(permissions: readonly string[], permission?: string): boolean {
   return !permission || permissions.includes(permission);

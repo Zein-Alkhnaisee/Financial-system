@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Alert,
   Amount,
@@ -19,7 +19,7 @@ import {
 } from '@/ui';
 import { AsyncState } from '@/components';
 import { env } from '@/configs/env';
-import { PATHS } from '@/configs/paths';
+import { PATHS, shareholderDetailsPath } from '@/configs/paths';
 import { PERM } from '@/configs/permissions';
 import {
   centsToAmountString,
@@ -262,11 +262,17 @@ export function ShareholdersPage() {
       onSelect: () => void;
     }[] = [];
 
+    items.push({
+      key: 'view-profile',
+      label: t('shareholders.details.viewProfile'),
+      onSelect: () => navigate(shareholderDetailsPath(row.id)),
+    });
+
     if (canStatements) {
       items.push({
         key: 'statement',
         label: t('shareholders.actions.statement'),
-        onSelect: () => navigate(PATHS.admin.statements),
+        onSelect: () => navigate(`${shareholderDetailsPath(row.id)}?tab=statement`),
       });
     }
 
@@ -307,7 +313,12 @@ export function ShareholdersPage() {
       key: 'name',
       label: t('shareholders.columns.shareholder'),
       render: (row: ShareholderRecord) => (
-        <span className="font-semibold text-primary-text">{row.name}</span>
+        <Link
+          to={shareholderDetailsPath(row.id)}
+          className="font-semibold text-primary-text no-underline hover:underline"
+        >
+          {row.name}
+        </Link>
       ),
     },
     {
@@ -490,6 +501,7 @@ export function ShareholdersPage() {
                   rows={pager.pageItems}
                   primaryKey="name"
                   actionsKey="actions"
+                  onRowClick={(row) => navigate(shareholderDetailsPath(row.id))}
                   emptyText={t('shareholders.empty.filtered')}
                 />
                 {pager.total > pager.perPage && (

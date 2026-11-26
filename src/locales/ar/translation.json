@@ -5,6 +5,7 @@
     "switchToEn": "التبديل إلى الإنجليزية",
     "switchToAr": "التبديل إلى العربية",
     "adminPanel": "لوحة الإدارة",
+    "platformPanel": "إدارة المنصة",
     "shareholderPortal": "حساب المساهم",
     "menu": "القائمة",
     "closeMenu": "إغلاق القائمة",
@@ -32,8 +33,11 @@
     "capital-analysis": "تحليل رؤوس الأموال",
     "statements": "كشف حساب",
     "profits": "توزيع الأرباح",
+    "admin-requests": "الطلبات",
     "security": "الأدمن والدعوات",
     "audit-logs": "سجل التدقيق",
+    "platform": "المنصة",
+    "companies": "الشركات",
     "settings": "الإعدادات",
     "profile": "الملف الشخصي",
     "wallet": "المحفظة",
@@ -80,6 +84,11 @@
     "superAdminBadge": "سوبر أدمن",
     "allPermissions": "كل الصلاحيات",
     "noPermissions": "بلا صلاحيات",
+    "loadingLabel": "جارٍ تحميل قائمة الأدمن",
+    "error": {
+      "title": "تعذّر تحميل قائمة الأدمن",
+      "body": "تحقّق من اتصال الإنترنت ثم أعد المحاولة."
+    },
     "tabs": {
       "admins": "الأدمن",
       "invitations": "الدعوات"
@@ -1314,6 +1323,474 @@
       "title": "لا يوجد مساهمون بعد",
       "description": "أضف أول مساهم ليظهر هنا.",
       "filtered": "لا يوجد مساهمون يطابقون معايير البحث الحالية."
+    },
+    "details": {
+      "depositButton": "تسجيل إيداع",
+      "moreActions": "إجراءات المساهم",
+      "viewProfile": "عرض الملف",
+      "accountNumber": "رقم الحساب",
+      "copyAccount": "نسخ رقم الحساب",
+      "copiedAccount": "تم نسخ رقم الحساب",
+      "status": "الحالة",
+      "currency": "العملة",
+      "phone": "الهاتف",
+      "joinedAt": "تاريخ الانضمام",
+      "addedBy": "أضافه",
+      "notes": "ملاحظات",
+      "noNotes": "لا توجد ملاحظات مسجّلة.",
+      "suspendedBannerTitle": "هذا المساهم موقوف حاليًا",
+      "suspendedBannerBody": "لا يمكن تسجيل إيداعات جديدة له ولا يشارك في توزيعات الأرباح حتى يُعاد تفعيله.",
+      "notFoundTitle": "المساهم غير موجود",
+      "notFoundBody": "تعذّر العثور على ملف هذا المساهم أو ربما تم حذفه.",
+      "backToList": "العودة لقائمة المساهمين",
+      "noWalletsTitle": "لا يوجد رأس مال بعد",
+      "noWalletsBody": "لم يُسجَّل أي إيداع رأس مال لهذا المساهم حتى الآن.",
+      "wallet": {
+        "title": "محفظة {{currencyName}} ({{currency}})",
+        "lastMovement": "آخر حركة {{date}}",
+        "capitalTitle": "رأس المال",
+        "capitalNote": "أساس حساب الأرباح · يُسحب بطلب ومهلة 30 يومًا",
+        "profitTitle": "الربح المتاح",
+        "profitNote": "أرباح موزّعة لم تُسحب بعد",
+        "withdrawableTitle": "المتاح للسحب الآن",
+        "reservedProfit": "محجوز لطلب سحب: {{amount}}",
+        "reservedCapital": "في مهلة سحب رأس مال: {{amount}}",
+        "withdrawableFormula": "الربح المتاح ناقص المحجوز",
+        "noReserved": "لا توجد مبالغ محجوزة حاليًا",
+        "totalLabel": "إجمالي الرصيد",
+        "totalFormula": "رأس المال + الربح المتاح"
+      },
+      "tabs": {
+        "label": "أقسام ملف المساهم",
+        "requests": "الطلبات",
+        "statement": "كشف الحساب",
+        "info": "البيانات"
+      },
+      "requestsTab": {
+        "columns": {
+          "request": "الطلب",
+          "amount": "المبلغ",
+          "date": "التاريخ",
+          "status": "الحالة"
+        },
+        "reservedFromProfit": "المبلغ محجوز من الربح المتاح",
+        "reservedFromCapital": "في مهلة سحب رأس المال",
+        "deliveredDetail": "{{method}} · مرجع {{reference}} · {{date}}",
+        "processLink": "معالجة الطلبات في صفحة الطلبات",
+        "emptyTitle": "لا توجد طلبات لهذا المساهم",
+        "emptyBody": "ستظهر هنا طلبات سحب الربح ورأس المال وإعادة الاستثمار عند إرسالها."
+      },
+      "statementTab": {
+        "print": "طباعة",
+        "exportPdf": "تصدير PDF",
+        "previewA4": "معاينة كشف A4",
+        "hideA4": "إخفاء المعاينة",
+        "allCurrencies": "كل العملات",
+        "allTypes": "كل الأنواع",
+        "fromDate": "من تاريخ",
+        "toDate": "إلى تاريخ",
+        "emptyTitle": "لا توجد حركات في هذه الفترة",
+        "emptyBody": "جرّب توسيع الفترة الزمنية أو اختيار عملة أخرى.",
+        "exportDialogTitle": "تصدير وطباعة كشف الحساب",
+        "exportDialogDesc": "اختر العملة والفترة الزمنية لإصدار كشف حساب رسمي بصيغة A4.",
+        "exportCurrency": "العملة",
+        "exportActionPrint": "طباعة الكشف",
+        "exportActionPdf": "حفظ PDF",
+        "exportSavedToast": "تم تجهيز وحفظ {{filename}}",
+        "types": {
+          "capital_deposit": "إيداع رأس مال",
+          "profit_distributed": "ربح موزّع",
+          "profit_withdrawal": "سحب ربح",
+          "profit_reinvest": "إضافة الربح لرأس المال",
+          "capital_withdrawal": "سحب رأس مال",
+          "adjustment": "تصحيح"
+        },
+        "columns": {
+          "date": "التاريخ",
+          "documentNo": "رقم المستند",
+          "type": "البيان",
+          "debit": "مدين / خروج",
+          "credit": "دائن / دخول",
+          "balanceAfter": "الرصيد بعدها",
+          "createdBy": "بواسطة"
+        }
+      },
+      "printSheet": {
+        "title": "كشف حساب",
+        "period": "من {{from}} إلى {{to}}",
+        "companyName": "ريملينك للصرافة",
+        "viaBrand": "عبر ريملينك",
+        "shareholderName": "اسم المساهم",
+        "accountNumber": "رقم الحساب",
+        "currency": "العملة",
+        "joinedAt": "تاريخ الانضمام",
+        "issuedAt": "تاريخ الإصدار",
+        "issuedBy": "أصدره",
+        "openingTitle": "الرصيد الافتتاحي {{date}}",
+        "periodTitle": "حركات الفترة",
+        "closingTitle": "الرصيد الختامي {{date}}",
+        "capital": "رأس المال",
+        "availableProfit": "الربح المتاح",
+        "totalBalance": "إجمالي الرصيد",
+        "capitalDeposits": "إيداعات رأس المال",
+        "distributedProfits": "أرباح موزّعة",
+        "withdrawals": "سحوبات",
+        "serialNo": "الرقم الآلي",
+        "documentNo": "رقم المستند",
+        "date": "التاريخ",
+        "narration": "البيان",
+        "debit": "مدين\nخروج",
+        "credit": "دائن\nدخول",
+        "balanceAfter": "الرصيد\nبعد الحركة",
+        "openingRowTitle": "الرصيد الافتتاحي",
+        "openingRowSub": "الرصيد قبل بداية الفترة، وليس حركة",
+        "closingRowTitle": "الرصيد الختامي",
+        "closingRowSub": "الرصيد في نهاية الفترة",
+        "totalsRow": "مجموع حركات الفترة ({{count}} حركات)",
+        "recordedBy": "سجّله {{name}}",
+        "bucketCapital": "رأس مال",
+        "bucketProfit": "ربح",
+        "legend": "الرقم الآلي: رقم تسلسلي فريد لكل حركة. رقم المستند: رقم العملية التي أنشأت الحركة (توزيع الأرباح الواحد له رقم مستند واحد مكرّر عند كل المساهمين). مدين: ما خرج من حساب المساهم، ودائن: ما دخل إليه. الرصيد = رأس المال + الربح المتاح بعد الحركة، وتفصيله في الملخص أعلاه.",
+        "footerNote": "صادر آليًا من نظام ريملينك. التواريخ هي التواريخ الفعلية للحركات. المبالغ بعملة {{currency}} دون تقريب.",
+        "statementRef": "رقم الكشف: {{ref}}",
+        "pageOf": "الصفحة 1 من 1"
+      }
+    },
+    "addWizard": {
+      "title": "إضافة مساهم",
+      "guardTitle": "ليس لديك صلاحية إضافة مساهم",
+      "guardBody": "هذه الشاشة متاحة فقط للسوبر أدمن أو لمن يملك صلاحية إضافة مساهم.",
+      "steps": {
+        "basic": "البيانات الأساسية",
+        "capital": "رأس المال",
+        "review": "المراجعة"
+      },
+      "step1": {
+        "heading": "البيانات الأساسية",
+        "nameLabel": "الاسم الكامل",
+        "namePlaceholder": "نور قاسم",
+        "nameRequired": "الاسم الكامل مطلوب.",
+        "nameTooShort": "أدخل اسمًا صحيحًا من حرفين على الأقل.",
+        "phoneLabel": "رقم الهاتف",
+        "phonePlaceholder": "944 123 456",
+        "phoneHint": "سيدخل به المساهم إلى التطبيق برمز تحقق.",
+        "phoneInvalid": "رقم الهاتف غير صحيح.",
+        "phoneDuplicate": "هذا الرقم مسجّل لمساهم آخر ({{name}}).",
+        "viewExisting": "عرض ملفه",
+        "joinedAtLabel": "تاريخ الانضمام",
+        "joinedAtHint": "لا يمكن تعديله بعد الحفظ.",
+        "joinedAtRequired": "تاريخ الانضمام مطلوب.",
+        "joinedAtFuture": "تاريخ الانضمام لا يمكن أن يكون في المستقبل.",
+        "notesLabel": "ملاحظات",
+        "notesPlaceholder": "ملاحظات اختيارية حول المساهم…"
+      },
+      "step2": {
+        "heading": "رأس المال",
+        "subtitle": "الإيداع الأول يُسجَّل كحركة في كشف الحساب. يمكنك تركه صفرًا وإضافته لاحقًا.",
+        "amountLabel": "مبلغ الإيداع الأول",
+        "amountPlaceholder": "10000.00",
+        "amountInvalid": "أدخل مبلغًا صحيحًا غير سالب (أو اتركه صفرًا لإضافته لاحقًا).",
+        "currencyLabel": "العملة",
+        "currencies": {
+          "USD": "دولار أمريكي (USD)",
+          "EUR": "يورو (EUR)",
+          "GOLD": "ذهب — غرام (GOLD)"
+        },
+        "depositDateLabel": "تاريخ الإيداع الفعلي",
+        "depositDateHint": "يُحسب منه نصيب المساهم من الأرباح، ومنه تبدأ مهلة سحب رأس المال.",
+        "depositDateRequired": "حدد تاريخ الإيداع الفعلي.",
+        "depositDateFuture": "تاريخ الإيداع لا يمكن أن يكون في المستقبل."
+      },
+      "step3": {
+        "heading": "المراجعة",
+        "initialDepositLabel": "الإيداع الأول لرأس المال",
+        "noInitialDeposit": "بدون إيداع أولي (يمكن إضافته لاحقًا)",
+        "warningWithDeposit": "بعد الحفظ لا يمكن تعديل تاريخ الانضمام، ولا حذف حركة الإيداع الأول.",
+        "warningNoDeposit": "بعد الحفظ لا يمكن تعديل تاريخ الانضمام. يمكنك تسجيل أول إيداع لاحقًا من ملف المساهم.",
+        "submitButton": "إضافة المساهم",
+        "submitting": "جارٍ الحفظ…",
+        "submitError": "تعذّر حفظ المساهم. حاول مرة أخرى."
+      },
+      "done": {
+        "title": "تمت إضافة المساهم",
+        "bodyPrefix": "{{name}} صار في قائمة المساهمين برأس مال",
+        "bodyNoDeposit": "{{name}} صار في قائمة المساهمين. يمكنك تسجيل أول إيداع لرأس ماله لاحقًا.",
+        "openProfile": "فتح صفحة المساهم",
+        "backToList": "الرجوع للقائمة"
+      },
+      "actions": {
+        "next": "التالي",
+        "prev": "السابق",
+        "cancel": "إلغاء"
+      }
+    }
+  },
+  "adminRequests": {
+    "title": "الطلبات",
+    "guard": {
+      "title": "ليس لديك صلاحية معالجة الطلبات",
+      "body": "هذه الشاشة متاحة فقط لمن يملك صلاحية معالجة الطلبات. تواصل مع السوبر أدمن لطلب الصلاحية."
+    },
+    "summary": {
+      "pending": "بانتظار المراجعة",
+      "readyToDeliver": "جاهز للتسليم",
+      "capitalInGrace": "رأس مال في المهلة",
+      "dueWithin30Days": "مستحق خلال 30 يومًا",
+      "noneDue": "لا توجد سحوبات مستحقة",
+      "dashboardPending": "طلبات بانتظار المراجعة",
+      "dashboardDue": "سحوبات رأس مال مستحقة خلال 30 يومًا",
+      "openRequests": "عرض الطلبات"
+    },
+    "tabs": {
+      "label": "تصنيف الطلبات حسب النوع",
+      "all": "الكل",
+      "profit_withdrawal": "سحب ربح",
+      "capital_withdrawal": "سحب رأس مال",
+      "reinvest": "إعادة استثمار"
+    },
+    "filters": {
+      "statusLabel": "الحالة",
+      "searchLabel": "بحث بالمساهم أو المرجع",
+      "searchPlaceholder": "اسم المساهم، رقم الحساب، أو رقم الطلب…",
+      "dateLabel": "من تاريخ",
+      "clear": "مسح الفلاتر",
+      "policyNote": "لا تخرج أموال إلا بطلب موثّق وموافقة. الرصيد يُخصم عند تأكيد التسليم فقط.",
+      "statuses": {
+        "open": "المفتوحة (تحتاج إجراء)",
+        "pending": "بانتظار المراجعة",
+        "approved": "موافق عليه",
+        "ready": "جاهز للتسليم",
+        "completed": "تم التسليم",
+        "rejected": "مرفوض",
+        "cancelled": "ملغى",
+        "all": "كل الحالات"
+      }
+    },
+    "columns": {
+      "request": "الطلب",
+      "shareholder": "المساهم",
+      "amount": "المبلغ",
+      "createdAt": "تاريخ الطلب",
+      "status": "الحالة"
+    },
+    "types": {
+      "profit_withdrawal": "سحب ربح",
+      "capital_withdrawal": "سحب رأس مال",
+      "reinvest": "إعادة استثمار"
+    },
+    "statuses": {
+      "pending": "بانتظار المراجعة",
+      "approved": "موافق عليه",
+      "ready": "جاهز للتسليم",
+      "completed": "تم التسليم",
+      "rejected": "مرفوض",
+      "cancelled": "ملغى"
+    },
+    "balanceHints": {
+      "availableProfit": "الربح المتاح {{amount}}",
+      "capital": "رأس المال {{amount}}",
+      "reinvestBoth": "الربح المتاح {{profit}} · رأس المال {{capital}}"
+    },
+    "meta": {
+      "maturedOn": "استحق في {{date}}",
+      "daysRemaining": "متبقٍ {{days}} يومًا · {{date}}",
+      "daysRemainingOne": "متبقٍ يوم واحد · {{date}}",
+      "daysRemainingTwo": "متبقٍ يومان · {{date}}",
+      "deliveredInfo": "{{method}} · {{reference}}",
+      "rejectedReason": "السبب: {{reason}}"
+    },
+    "actions": {
+      "approve": "موافقة",
+      "reject": "رفض",
+      "confirmDelivery": "تأكيد التسليم",
+      "shortenGrace": "تقصير المهلة"
+    },
+    "deliveryMethods": {
+      "cash_office": "نقدًا من المكتب",
+      "bank_transfer": "حوالة بنكية",
+      "company_transfer": "حوالة عبر مكتب شركة"
+    },
+    "approveDialog": {
+      "titleProfit": "الموافقة على سحب ربح لـ {{name}}؟",
+      "titleCapital": "الموافقة على سحب رأس مال لـ {{name}}؟",
+      "titleReinvest": "الموافقة على إعادة استثمار لـ {{name}}؟",
+      "amountLabel": "المبلغ المطلوب",
+      "reinvestAmountLabel": "يُنقل من الربح إلى رأس المال",
+      "confirm": "موافقة",
+      "confirming": "جارٍ الاعتماد…",
+      "points": {
+        "profit_withdrawal": [
+          "ينتقل الطلب إلى حالة «موافق عليه» ويصبح جاهزًا لتأكيد التسليم.",
+          "الرصيد لا يُخصم فعليًا إلا عند تأكيد التسليم برقم مرجعي.",
+          "يصل للمساهم إشعار بالموافقة."
+        ],
+        "capital_withdrawal": [
+          "تبدأ مهلة {{days}} يومًا من اليوم، ويصبح جاهزًا للتسليم في {{dueDate}}.",
+          "المبلغ لا يأخذ ربحًا خلال المهلة ويبقى محجوزًا.",
+          "يمكنك تقصير المهلة لاحقًا مع ذكر السبب.",
+          "يصل للمساهم إشعار بالموافقة."
+        ],
+        "reinvest": [
+          "يُنقل المبلغ فورًا من الربح المتاح إلى رأس المال: {{before}} ← {{after}}.",
+          "تزيد حصته في التوزيع القادم. لا يحتاج تسليمًا.",
+          "يصل للمساهم إشعار بالموافقة."
+        ]
+      },
+      "toast": "تمت الموافقة على الطلب {{reference}}",
+      "toastReinvest": "تم اعتماد إعادة الاستثمار {{reference}} ونقل المبلغ لرأس المال"
+    },
+    "rejectDialog": {
+      "title": "رفض طلب {{type}} لـ {{name}}؟",
+      "description": "يُفكّ حجز المبلغ ويصل السبب للمساهم في التطبيق.",
+      "reasonLabel": "سبب الرفض",
+      "reasonPlaceholder": "اكتب سببًا واضحًا يصل للمساهم…",
+      "reasonHint": "إلزامي. اكتبه بوضوح، فهو ما سيقرؤه المساهم.",
+      "reasonError": "أدخل سبب الرفض أولًا.",
+      "confirm": "رفض الطلب",
+      "confirming": "جارٍ الرفض…",
+      "toast": "تم رفض الطلب {{reference}} وفكّ حجز المبلغ"
+    },
+    "deliveryDialog": {
+      "title": "تأكيد تسليم {{type}} لـ {{name}}",
+      "description": "بعد تأكيد التسليم يُخصم المبلغ نهائيًا من رصيد المساهم وتُسجَّل حركة موثّقة.",
+      "amountLabel": "المبلغ المسلَّم",
+      "methodLabel": "طريقة التسليم",
+      "referenceLabel": "الرقم المرجعي / رقم الإيصال",
+      "referencePlaceholder": "مثال: REC-2026-0091",
+      "referenceError": "الرقم المرجعي إلزامي لتوثيق التسليم.",
+      "dateLabel": "تاريخ التسليم",
+      "dateError": "حدّد تاريخ التسليم.",
+      "noteLabel": "ملاحظة (اختياري)",
+      "notePlaceholder": "تفاصيل إضافية عن التسليم…",
+      "confirm": "تأكيد التسليم",
+      "confirming": "جارٍ التوثيق…",
+      "toast": "تم تأكيد تسليم الطلب {{reference}} وخصم المبلغ"
+    },
+    "shortenDialog": {
+      "title": "تقصير مهلة سحب رأس مال {{name}}",
+      "description": "يصبح الطلب «جاهزًا للتسليم» من التاريخ الجديد. يُحفظ السبب في سجل التدقيق.",
+      "amountLabel": "المبلغ",
+      "currentDue": "الاستحقاق الحالي",
+      "daysLeftSuffix": "متبقٍ {{days}} يومًا",
+      "daysLeftOneSuffix": "متبقٍ يوم واحد",
+      "daysLeftTwoSuffix": "متبقٍ يومان",
+      "newDateLabel": "تاريخ الاستحقاق الجديد",
+      "newDateError": "يجب اختيار تاريخ جديد قبل تاريخ الاستحقاق الحالي ({{currentDue}}).",
+      "reasonLabel": "السبب",
+      "reasonHint": "إلزامي.",
+      "reasonError": "أدخل سبب تقصير المهلة.",
+      "confirm": "حفظ التاريخ الجديد",
+      "confirming": "جارٍ التحديث…",
+      "toast": "تم تقصير مهلة الطلب {{reference}} إلى {{date}}",
+      "toastReady": "تم تقصير مهلة الطلب {{reference}} وأصبح جاهزًا للتسليم"
+    },
+    "empty": {
+      "noRequestsTitle": "لا طلبات بانتظارك",
+      "noRequestsDescription": "تصل هنا طلبات المساهمين من التطبيق: سحب ربح، وإعادة استثمار، وسحب رأس مال. يظهر الطلب الجديد خلال دقيقة دون تحديث.",
+      "title": "لا توجد طلبات مطابقة",
+      "description": "لا توجد طلبات في هذا التصنيف أو الفلتر حاليًا.",
+      "openTitle": "لا توجد طلبات مفتوحة حاليًا",
+      "openDescription": "كل الطلبات الحالية تمت معالجتها. يمكنك استعراض الطلبات السابقة من فلتر الحالة."
+    },
+    "error": {
+      "title": "تعذّر تحميل الطلبات",
+      "body": "حدث خطأ أثناء جلب قائمة الطلبات. حاول مرة أخرى."
+    }
+  },
+  "auditLogs": {
+    "subtitle": "كل عملية حساسة مسجّلة بمن نفّذها ومتى، والقيم قبل وبعد. السجل للقراءة فقط ولا يُعدَّل.",
+    "guardTitle": "ليس لديك صلاحية عرض سجل التدقيق",
+    "guardBody": "هذه الشاشة متاحة فقط لمن يملك صلاحية سجل التدقيق. تواصل مع السوبر أدمن.",
+    "capitalPrefix": "رأس مال",
+    "loadingLabel": "جارٍ تحميل سجل التدقيق",
+    "error": {
+      "title": "تعذّر تحميل سجل التدقيق",
+      "bodyPrefix": "تحقّق من اتصال الإنترنت ثم أعد المحاولة. إن تكرّر الخطأ أرسل للدعم الرمز"
+    },
+    "emptyTitle": "لا توجد عمليات مسجّلة بعد",
+    "emptyBody": "ستظهر هنا كل العمليات الحساسة تلقائيًا فور تنفيذها.",
+    "noMatchTitle": "لا عمليات في هذه الفترة",
+    "noMatchBody": "جرّب فترة أطول أو امسح فلتر العملية.",
+    "columns": {
+      "time": "الوقت",
+      "actor": "نفّذها",
+      "action": "العملية",
+      "target": "على",
+      "change": "التغيير"
+    },
+    "filters": {
+      "searchLabel": "بحث",
+      "searchPlaceholder": "بحث باسم المساهم أو الأدمن",
+      "actionLabel": "العملية",
+      "allActions": "كل العمليات",
+      "fromDate": "من تاريخ",
+      "toDate": "إلى تاريخ",
+      "count": "{{count}} عملية",
+      "clear": "مسح الفلاتر"
+    },
+    "actions": {
+      "capital_deposit": "إيداع رأس مال",
+      "shareholder_create": "إضافة مساهم",
+      "admin_invite": "دعوة أدمن",
+      "phone_change": "تعديل رقم هاتف",
+      "shareholder_suspend": "إيقاف مساهم",
+      "permissions_change": "تغيير صلاحيات",
+      "admin_suspend": "إيقاف أدمن",
+      "profit_distribute": "توزيع أرباح",
+      "request_approve": "موافقة على طلب"
+    },
+    "fields": {
+      "phone": "الهاتف",
+      "notes": "ملاحظات",
+      "capital": "رأس المال",
+      "initialCapital": "رأس المال الأولي",
+      "documentNo": "رقم المستند",
+      "fullName": "الاسم الكامل",
+      "email": "البريد الإلكتروني",
+      "permissions": "الصلاحيات",
+      "status": "الحالة",
+      "reason": "السبب",
+      "distributedAmount": "المبلغ الموزّع",
+      "amount": "المبلغ"
+    },
+    "drawer": {
+      "ipAddress": "عنوان IP",
+      "device": "الجهاز",
+      "whatChanged": "ما الذي تغيّر",
+      "fieldCol": "الحقل",
+      "beforeCol": "قبل",
+      "afterCol": "بعد",
+      "readOnlyNote": "السجل للقراءة فقط ولا يمكن تعديله أو حذفه."
+    }
+  },
+  "platformCompanies": {
+    "guardTitle": "هذه الصفحة مخصصة لمدير المنصة فقط",
+    "guardBody": "لا تملك صلاحية استعراض قائمة الشركات على مستوى المنصة.",
+    "emptyTitle": "لا توجد شركات مسجّلة بعد",
+    "emptyBody": "ستظهر الشركات هنا فور إضافتها إلى المنصة.",
+    "noMatchTitle": "لا توجد شركات مطابقة",
+    "noMatchBody": "جرّب البحث باسم شركة أو بريد سوبر أدمن آخر.",
+    "searchLabel": "بحث",
+    "searchPlaceholder": "بحث باسم الشركة",
+    "count": "{{count}} شركات",
+    "scopeNote": "مدير المنصة يرى الشركات فقط، ولا يرى مساهميها أو أرقامهم المالية.",
+    "kpis": {
+      "companies": "الشركات",
+      "companiesHint": "{{active}} نشطة · {{suspended}} موقوفة",
+      "shareholders": "المساهمون في كل الشركات",
+      "admins": "الأدمن"
+    },
+    "columns": {
+      "company": "الشركة",
+      "superAdmin": "السوبر أدمن",
+      "shareholders": "المساهمون",
+      "admins": "الأدمن",
+      "createdAt": "تاريخ الإنشاء",
+      "status": "الحالة"
+    },
+    "statuses": {
+      "active": "نشطة",
+      "suspended": "موقوفة"
     }
   }
 }

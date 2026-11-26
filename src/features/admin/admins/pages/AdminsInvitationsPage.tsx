@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -9,7 +9,9 @@ import { PATHS, adminDetailsPath } from '@/configs/paths';
 import { PERM } from '@/configs/permissions';
 import { useCan } from '@/hooks/useCan';
 import { usePagination } from '@/hooks/usePagination';
+import { useHeaderActions } from '@/layouts/DashboardLayout';
 import { AdminStatusDialog, ResetTwoFactorDialog } from '../components/AdminConfirmDialogs.tsx';
+import { AdminsListSkeleton } from '../components/AdminsListSkeleton.tsx';
 import { EditPermissionsDialog } from '../components/EditPermissionsDialog.tsx';
 import { InviteAdminDialog } from '../components/InviteAdminDialog.tsx';
 import { CancelInvitationDialog, ResendInvitationDialog } from '../components/InvitationDialogs.tsx';
@@ -28,7 +30,8 @@ export function AdminsInvitationsPage() {
 
   const canManage = can(PERM.securityView) && can(PERM.invitesManage);
   const preview = env.useMocks ? params.get('preview') : null;
-  const scenario: AdminsScenario | undefined = preview === 'empty' ? 'empty' : undefined;
+  const scenario: AdminsScenario | undefined =
+    preview === 'empty' ? 'empty' : preview === 'error' ? 'error' : undefined;
 
   const [activeTab, setActiveTab] = useState<ActiveTab>('admins');
   const [inviteOpen, setInviteOpen] = useState(false);
@@ -80,6 +83,26 @@ export function AdminsInvitationsPage() {
   const invitationsPager = usePagination(invitations, { initialPerPage: 5 });
   const activePager = activeTab === 'admins' ? adminsPager : invitationsPager;
   const isLoading = preview === 'loading' || query.isLoading;
+  const resetInviteMutation = inviteMutation.reset;
+
+  const inviteHeaderAction = useMemo(
+    () =>
+      canManage ? (
+        <Button
+          variant="accent"
+          size="sm"
+          onClick={() => {
+            resetInviteMutation();
+            setInviteOpen(true);
+          }}
+        >
+          <Plus size={15} aria-hidden="true" />
+          {t('admins.inviteButton')}
+        </Button>
+      ) : null,
+    [canManage, resetInviteMutation, t],
+  );
+  const hasHeaderSlot = useHeaderActions(inviteHeaderAction);
 
   if (!canManage) {
     return (
@@ -266,17 +289,19 @@ export function AdminsInvitationsPage() {
     <div className="flex flex-1 flex-col gap-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
         <p className="m-0 max-w-2xl text-sm/6 text-text-muted">{t('admins.notice')}</p>
-        <Button
-          variant="accent"
-          className="justify-center max-sm:w-full"
-          onClick={() => {
-            inviteMutation.reset();
-            setInviteOpen(true);
-          }}
-        >
-          <Plus size={16} aria-hidden="true" />
-          {t('admins.inviteButton')}
-        </Button>
+        {!hasHeaderSlot && (
+          <Button
+            variant="accent"
+            className="justify-center max-sm:w-full"
+            onClick={() => {
+              inviteMutation.reset();
+              setInviteOpen(true);
+            }}
+          >
+            <Plus size={16} aria-hidden="true" />
+            {t('admins.inviteButton')}
+          </Button>
+        )}
       </div>
 
       <section className="flex flex-1 flex-col rounded-[var(--radius-md)] border border-border bg-surface shadow-[var(--shadow-card)]">
@@ -287,14 +312,23 @@ export function AdminsInvitationsPage() {
             activeKey={activeTab}
             onChange={(key: string) => setActiveTab(key as ActiveTab)}
             tabs={[
-              { key: 'admins', label: t('admins.tabs.admins'), count: isLoading ? undefined : admins.length },
-              { key: 'invitations', label: t('admins.tabs.invitations'), count: isLoading ? undefined : invitations.filter((i) => i.status === 'pending').length },
+              { key: 'admins', label: t('admins.tabs.admins'), count: isLoading || query.isError ? undefined : admins.length },
+              { key: 'invitations', label: t('admins.tabs.invitations'), count: isLoading || query.isError ? undefined : invitations.filter((i) => i.status === 'pending').length },
             ]}
           />
         </div>
 
         <div className="flex-1 p-3 sm:p-5">
-          <AsyncState isLoading={isLoading} isError={query.isError} isEmpty={false} empty={undefined} onRetry={() => query.refetch()}>
+          <AsyncState
+            isLoading={isLoading}
+            isError={query.isError}
+            isEmpty={false}
+            empty={undefined}
+            loadingFallback={<AdminsListSkeleton />}
+            errorTitle={t('admins.error.title')}
+            errorMessage={t('admins.error.body')}
+            onRetry={() => query.refetch()}
+          >
             {activeTab === 'admins' ? (
               <ResponsiveDataTable
                 columns={adminColumns}

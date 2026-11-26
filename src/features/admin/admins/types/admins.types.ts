@@ -59,7 +59,7 @@ export interface ToggleAdminStatusInput {
   status: AdminStatus;
 }
 
-export type AdminsScenario = 'empty';
+export type AdminsScenario = 'empty' | 'error';
 
 export type AdminOperationType = 'capital_deposit' | 'shareholder_created' | 'shareholder_updated' | 'shareholder_suspended';
 

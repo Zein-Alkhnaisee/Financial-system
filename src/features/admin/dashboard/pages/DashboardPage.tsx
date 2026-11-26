@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, FileText, Mail, Plus, UserRound } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Amount, Button, StatCard, StatusBadge } from '@/ui';
 import { AsyncState } from '@/components';
 import { env } from '@/configs/env';
 import { PATHS } from '@/configs/paths';
 import { PERM } from '@/configs/permissions';
+import { useAdminRequestsSummary } from '@/features/admin/requests';
 import { useCan } from '@/hooks/useCan';
 import { useAuthStore } from '@/store/authStore';
 import { currencyLabel, hoursLabel, isoToDMY } from '@/utils';
@@ -74,13 +76,72 @@ function Stats({ data }: { data: DashboardData }) {
   );
 }
 
+function RequestsOverviewStrip() {
+  const { t } = useTranslation();
+  const summaryQuery = useAdminRequestsSummary(true);
+  const summary = summaryQuery.data;
+  if (!summary) return null;
+
+  return (
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <Link
+        to={PATHS.admin.requests}
+        className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface px-4 py-3.5 no-underline shadow-card transition-colors hover:border-primary/40 sm:px-6 sm:py-4"
+      >
+        <div className="flex flex-col gap-1">
+          <span className="text-sm/5.5 text-text-muted">{t('adminRequests.summary.dashboardPending')}</span>
+          <bdi dir="ltr" className="w-fit text-2xl/8 font-semibold text-heading tabular-nums">
+            {summary.pendingCount}
+          </bdi>
+        </div>
+        <span className={PANEL_LINK}>
+          {t('adminRequests.summary.openRequests')}
+          <ArrowLeft size={14} className="ltr:rotate-180" aria-hidden="true" />
+        </span>
+      </Link>
+
+      <Link
+        to={`${PATHS.admin.requests}?type=capital_withdrawal`}
+        className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface px-4 py-3.5 no-underline shadow-card transition-colors hover:border-primary/40 sm:px-6 sm:py-4"
+      >
+        <div className="flex flex-col gap-1">
+          <span className="text-sm/5.5 text-text-muted">{t('adminRequests.summary.dashboardDue')}</span>
+          {summary.dueWithin30Days.length > 0 ? (
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              {summary.dueWithin30Days.map((m) => (
+                <Amount
+                  key={m.currency}
+                  value={m.amount}
+                  currency={currencyLabel(m.currency)}
+                  tone="capital"
+                  size="lg"
+                />
+              ))}
+            </div>
+          ) : (
+            <span className="text-sm/5.5 font-medium text-text-muted">
+              {t('adminRequests.summary.noneDue')}
+            </span>
+          )}
+        </div>
+        <span className={PANEL_LINK}>
+          {t('adminRequests.summary.openRequests')}
+          <ArrowLeft size={14} className="ltr:rotate-180" aria-hidden="true" />
+        </span>
+      </Link>
+    </div>
+  );
+}
+
 function Content({ data }: { data: DashboardData }) {
   const can = useCan();
   const showInvites = can(PERM.invitesManage);
   const showOperations = can(PERM.auditView);
+  const showRequests = can(PERM.requestsProcess);
   return (
     <>
       <Stats data={data} />
+      {showRequests && <RequestsOverviewStrip />}
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
         <Panel title="آخر الإيداعات" linkLabel="عرض الكل" linkTo={can(PERM.shareholdersView) ? PATHS.admin.shareholders : undefined}>
           {data.recentDeposits.map((d) => (

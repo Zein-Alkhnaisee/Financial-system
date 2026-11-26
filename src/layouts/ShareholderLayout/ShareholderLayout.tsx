@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeftRight, ChevronDown, ClipboardList, Eye, EyeOff, LogOut, ShieldCheck, UserRound, Wallet } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
@@ -6,6 +6,7 @@ import { DropdownMenu } from '@/ui';
 import { OfflineBanner } from '@/components';
 import { PATHS } from '@/configs/paths';
 import { useAuthStore } from '@/store/authStore';
+import { useSeenStore } from '@/store/seenStore';
 import { SHAREHOLDER_SESSION_MINUTES } from '@/features/auth/utils/shareholderSession';
 import { ShareholderLogoutDialog } from '@/features/shareholder/profile';
 import { NotificationsMenu } from '@/features/shareholder/wallet';
@@ -32,12 +33,33 @@ export function ShareholderLayout() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { user, logout } = useAuthStore();
+  const seenRequests = useSeenStore((s) => s.seen['shareholder-requests']);
+  const markSeen = useSeenStore((s) => s.markSeen);
+  const resetSeen = useSeenStore((s) => s.reset);
   const [hidden, setHidden] = useState(false);
   const [confirmLogout, setConfirmLogout] = useState(false);
   const requestsQuery = useShareholderRequests().query;
-  const pendingRequests = (requestsQuery.data ?? []).filter((r) => isActiveRequestStatus(r.status)).length;
+  const activeRequestKeys = useMemo(
+    () =>
+      (requestsQuery.data ?? [])
+        .filter((r) => isActiveRequestStatus(r.status))
+        .map((r) => `${r.id}:${r.status}`),
+    [requestsQuery.data],
+  );
+  const isOnRequestsPage = pathname === PATHS.shareholder.requests;
+
+  useEffect(() => {
+    if (isOnRequestsPage && activeRequestKeys.length > 0) {
+      markSeen('shareholder-requests', activeRequestKeys);
+    }
+  }, [isOnRequestsPage, activeRequestKeys, markSeen]);
+
+  const unreadRequests = isOnRequestsPage
+    ? 0
+    : activeRequestKeys.filter((k) => !seenRequests.includes(k)).length;
 
   const leave = (notice: 'session-expired' | 'logged-out') => {
+    resetSeen();
     logout();
     navigate(PATHS.shareholder.login, { replace: true, state: { notice } });
   };
@@ -82,9 +104,9 @@ export function ShareholderLayout() {
               >
                 <Icon size={16} strokeWidth={1.5} aria-hidden="true" />
                 {t(`shareholderPortfolio.nav.${key}`)}
-                {key === 'requests' && pendingRequests > 0 && (
+                {key === 'requests' && unreadRequests > 0 && (
                   <span className="inline-flex size-5 items-center justify-center rounded-full bg-accent text-xs/4.5 font-semibold text-on-accent tabular-nums">
-                    <bdi dir="ltr">{pendingRequests}</bdi>
+                    <bdi dir="ltr">{unreadRequests}</bdi>
                   </span>
                 )}
               </NavLink>

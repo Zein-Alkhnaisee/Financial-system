@@ -5,6 +5,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import type { z } from 'zod';
 import { Button, TextField } from '@/ui';
 import { PATHS } from '@/configs/paths';
+import { PERM, can } from '@/configs/permissions';
 import { useAuthStore } from '@/store/authStore';
 import { AdminAuthSplit } from '../components/AdminAuthShell.tsx';
 import { AuthNotice } from '../components/AuthNotice.tsx';
@@ -18,7 +19,7 @@ import { AUTH_FIELDS, AUTH_HEAD, AUTH_LINK, AUTH_SUBMIT, AUTH_SUBTITLE, AUTH_TIT
 export function AdminLoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { token, role, login } = useAuthStore();
+  const { token, role, permissions, login } = useAuthStore();
   // الرسالة تأتي إمّا من تحويل سابق (خروج، انتهاء جلسة، تغيير كلمة المرور) أو من نتيجة محاولة الدخول
   const [notice, setNotice] = useState<AuthNoticeKey | null>(() => readNotice(location.state));
   // تحدّي الكود يظهر فقط للحساب المفعّل فيه التحقق الثنائي. غير ذلك: دخول مباشر
@@ -31,13 +32,19 @@ export function AdminLoginPage() {
   });
 
   if (token && role === 'admin') {
-    return <Navigate to={PATHS.admin.home} replace state={showRecommendation ? { twoFactorRecommendation: true } : null} />;
+    const landing = can(permissions, PERM.platformCompaniesView)
+      ? PATHS.admin.companies
+      : PATHS.admin.home;
+    return <Navigate to={landing} replace state={showRecommendation ? { twoFactorRecommendation: true } : null} />;
   }
 
   function completeLogin(session: AdminSession, showTwoFactorRecommendation: boolean) {
     setShowRecommendation(showTwoFactorRecommendation);
     login({ token: session.token, role: 'admin', user: session.user, permissions: session.permissions });
-    navigate(PATHS.admin.home, { replace: true, state: showTwoFactorRecommendation ? { twoFactorRecommendation: true } : null });
+    const landing = can(session.permissions, PERM.platformCompaniesView)
+      ? PATHS.admin.companies
+      : PATHS.admin.home;
+    navigate(landing, { replace: true, state: showTwoFactorRecommendation ? { twoFactorRecommendation: true } : null });
   }
 
   async function onSubmit(values: z.infer<typeof loginSchema>) {

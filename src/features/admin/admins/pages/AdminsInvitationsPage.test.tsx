@@ -256,4 +256,17 @@ describe('AdminsInvitationsPage', () => {
 
     expect(screen.queryByRole('button', { name: 'إجراءات سامر خليل' })).toBeNull();
   });
+
+  it('حالة التحميل (?preview=loading): يعرض هيكل تحميل الأدمن داخل البطاقة مع بقاء التبويبات', () => {
+    renderPage('super-a@reemlink.test', '?preview=loading');
+    expect(screen.getByRole('status', { name: 'جارٍ تحميل قائمة الأدمن' })).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByRole('tab', { name: /الأدمن/ })).toBeInTheDocument();
+  });
+
+  it('حالة الخطأ (?preview=error): يعرض رسالة تعذّر تحميل قائمة الأدمن وزر إعادة المحاولة', async () => {
+    renderPage('super-a@reemlink.test', '?preview=error');
+    expect(await screen.findByText('تعذّر تحميل قائمة الأدمن')).toBeInTheDocument();
+    expect(screen.getByText('تحقّق من اتصال الإنترنت ثم أعد المحاولة.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'إعادة المحاولة' })).toBeInTheDocument();
+  });
 });

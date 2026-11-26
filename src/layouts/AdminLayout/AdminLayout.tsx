@@ -1,11 +1,14 @@
+import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { useAdminRequestsSummary } from '@/features/admin/requests';
 import { TwoFactorRecommendation } from '@/features/auth/components/TwoFactorRecommendation.tsx';
 import { DashboardLayout } from '@/layouts/DashboardLayout';
-import { ADMIN_NAV } from '@/configs/navigation';
-import { can } from '@/configs/permissions';
+import { ADMIN_NAV, PLATFORM_NAV } from '@/configs/navigation';
+import { PERM, can } from '@/configs/permissions';
 import { PATHS } from '@/configs/paths';
 import { useAuthStore } from '@/store/authStore';
+import { useSeenStore } from '@/store/seenStore';
 import { formatLongDate } from '@/utils';
 
 export function AdminLayout() {
@@ -13,18 +16,55 @@ export function AdminLayout() {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, permissions, logout } = useAuthStore();
+  const seenAdminRequests = useSeenStore((s) => s.seen['admin-requests']);
+  const markSeen = useSeenStore((s) => s.markSeen);
+  const resetSeen = useSeenStore((s) => s.reset);
   const firstName = user?.name?.trim().split(/\s+/)[0] ?? '';
-  const homeCrumb = { label: t('nav.home'), href: `#${PATHS.admin.home}` };
+  const isPlatformAdmin = can(permissions, PERM.platformCompaniesView);
 
-  const nav = ADMIN_NAV.filter((i) => can(permissions, i.permission)).map((i) => {
+  const canProcessRequests = !isPlatformAdmin && can(permissions, PERM.requestsProcess);
+  const requestsSummary = useAdminRequestsSummary(canProcessRequests);
+  const pendingIds = useMemo(
+    () => requestsSummary.data?.pendingIds ?? [],
+    [requestsSummary.data?.pendingIds],
+  );
+  const isOnRequestsPage = location.pathname === PATHS.admin.requests;
+
+  // عند فتح صفحة الطلبات نعتبر الطلبات الحالية مقروءة فتختفي الشارة حتى يصل طلب جديد
+  useEffect(() => {
+    if (isOnRequestsPage && pendingIds.length > 0) {
+      markSeen('admin-requests', pendingIds);
+    }
+  }, [isOnRequestsPage, pendingIds, markSeen]);
+
+  const unreadRequests = isOnRequestsPage
+    ? 0
+    : pendingIds.filter((id) => !seenAdminRequests.includes(id)).length;
+
+  // مدير المنصة محصور بصفحة الشركات فقط (ولا يصل لبيانات الشركات المالية أو مساهميها)
+  if (
+    isPlatformAdmin &&
+    location.pathname !== PATHS.admin.companies &&
+    location.pathname !== PATHS.admin.profile
+  ) {
+    return <Navigate to={PATHS.admin.companies} replace />;
+  }
+
+  const homeCrumb = isPlatformAdmin
+    ? { label: t('nav.platform'), href: `#${PATHS.admin.companies}` }
+    : { label: t('nav.home'), href: `#${PATHS.admin.home}` };
+
+  const sourceNav = isPlatformAdmin ? PLATFORM_NAV : ADMIN_NAV;
+  const nav = sourceNav.filter((i) => can(permissions, i.permission)).map((i) => {
     const label = t(`nav.${i.key}`, { defaultValue: i.label });
-    return i.greeting
-      ? { ...i, label, title: t('common.hello', { name: firstName }), breadcrumb: [homeCrumb, { label: formatLongDate(new Date()) }], crumbSeparator: '·' }
-      : { ...i, label, title: label, breadcrumb: [homeCrumb, { label }] };
+    const count = i.key === 'admin-requests' && unreadRequests > 0 ? unreadRequests : undefined;
+    return 'greeting' in i && i.greeting
+      ? { ...i, label, count, title: t('common.hello', { name: firstName }), breadcrumb: [homeCrumb, { label: formatLongDate(new Date()) }], crumbSeparator: '·' }
+      : { ...i, label, count, title: label, breadcrumb: [homeCrumb, { label }] };
   });
 
   // توصية أول دخول: تأتي من حالة التنقل بعد تسجيل الدخول، اختيارية وغير حاجبة، وتختفي نهائيًا بعد «لاحقًا» أو «فعّل الآن»
-  const wantsRecommendation = (location.state as { twoFactorRecommendation?: boolean } | null)?.twoFactorRecommendation === true;
+  const wantsRecommendation = !isPlatformAdmin && (location.state as { twoFactorRecommendation?: boolean } | null)?.twoFactorRecommendation === true;
   const banner = wantsRecommendation && user?.email ? (
     <TwoFactorRecommendation
       email={user.email}
@@ -38,12 +78,13 @@ export function AdminLayout() {
       banner={banner}
       nav={nav}
       brand={t('common.appName')}
-      subtitle={t('common.adminPanel')}
+      subtitle={isPlatformAdmin ? t('common.platformPanel') : t('common.adminPanel')}
       user={user}
       accountMenu={{
         onProfile: () => navigate(PATHS.admin.profile),
         onChangePassword: () => navigate(`${PATHS.admin.profile}?action=change-password`),
         onLogout: () => {
+          resetSeen();
           logout();
           navigate(PATHS.admin.login, { state: { notice: 'logged-out' } });
         },
