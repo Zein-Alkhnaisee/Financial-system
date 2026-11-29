@@ -1,4 +1,5 @@
 import { Navigate } from 'react-router-dom';
+import { NotFoundPage } from '@/components';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { PATHS } from '@/configs/paths';
 import { RoleRoute } from './RoleRoute.tsx';
@@ -34,6 +35,7 @@ export const adminRoutes = [
           { path: 'settings', lazy: async () => ({ Component: (await import('@/features/admin/settings')).SettingsPage }) },
           { path: 'two-factor', lazy: async () => ({ Component: (await import('@/features/admin/profile')).TwoFactorPage }) },
           { path: 'profile', lazy: async () => ({ Component: (await import('@/features/admin/profile')).ProfilePage }) },
+          { path: '*', element: <NotFoundPage /> },
         ],
       },
     ],

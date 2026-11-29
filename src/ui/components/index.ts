@@ -1,5 +1,6 @@
 export * from './Alert/Alert.tsx';
 export * from './Amount/Amount.tsx';
+export * from './AmountInput/AmountInput.tsx';
 export * from './AnimatedNumber/AnimatedNumber.tsx';
 export * from './Button/Button.tsx';
 export * from './Checkbox/Checkbox.tsx';

@@ -1,6 +1,6 @@
 import { Navigate } from 'react-router-dom';
 import { ShareholderLayout } from '@/layouts/ShareholderLayout';
-import { ComingSoon } from '@/components';
+import { ComingSoon, NotFoundPage } from '@/components';
 import { PATHS } from '@/configs/paths';
 import { RoleRoute } from './RoleRoute.tsx';
 
@@ -24,6 +24,7 @@ export const shareholderRoutes = [
           { path: 'transactions', lazy: async () => ({ Component: (await import('@/features/shareholder/transactions')).TransactionsPage }) },
           { path: 'notifications', element: <ComingSoon title="الإشعارات" task="مرحلة الطلبات" /> },
           { path: 'profile', lazy: async () => ({ Component: (await import('@/features/shareholder/profile')).ShareholderProfilePage }) },
+          { path: '*', element: <NotFoundPage /> },
         ],
       },
     ],

@@ -15,7 +15,26 @@
     "confirm": "Confirm",
     "backToHome": "Back to Home",
     "hello": "Hello {{name}}",
-    "close": "Close"
+    "close": "Close",
+    "retry": "Retry"
+  },
+  "errors": {
+    "load": {
+      "title": "Unable to load data",
+      "body": "Check your connection and try again."
+    },
+    "forbidden": {
+      "title": "You don't have permission to view this page",
+      "body": "If you need access, ask your company's Super Admin."
+    },
+    "notFound": {
+      "title": "Page not found",
+      "body": "This link may be outdated or incorrect."
+    },
+    "offline": {
+      "title": "No connection to the server",
+      "body": "Showing data last updated at {{time}}. Retrying automatically every 30 seconds; financial actions are paused until reconnected."
+    }
   },
   "languages": {
     "ar": "العربية",
