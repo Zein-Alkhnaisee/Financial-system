@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { PieChart } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Alert, Amount, Button, StatCard, Tabs } from '@/ui';
+import { Alert, Amount, AnimatedNumber, Button, StatCard, Tabs } from '@/ui';
 import { AsyncState } from '@/components';
 import { env } from '@/configs/env';
 import { PATHS } from '@/configs/paths';
@@ -102,7 +102,7 @@ export function CapitalAnalysisPage() {
       >
         {summary && (
           <div className="flex flex-col gap-5">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="rl-stagger grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
               <StatCard
                 label={t('capitalAnalysis.kpi.totalCapital')}
                 value={
@@ -125,13 +125,13 @@ export function CapitalAnalysisPage() {
 
               <StatCard
                 label={t('capitalAnalysis.kpi.largestShare')}
-                value={<bdi dir="ltr">{summary.largestSharePercentText}</bdi>}
+                value={<AnimatedNumber value={summary.largestSharePercentText} />}
                 hint={summary.largestShareholderName}
               />
 
               <StatCard
                 label={t('capitalAnalysis.kpi.topShare', { count: summary.topConcentrationCount })}
-                value={<bdi dir="ltr">{summary.topConcentrationPercentText}</bdi>}
+                value={<AnimatedNumber value={summary.topConcentrationPercentText} />}
                 hint={
                   summary.remainingShareholdersCount > 0
                     ? t('capitalAnalysis.kpi.remainingHint', {

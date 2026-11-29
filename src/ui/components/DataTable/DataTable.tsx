@@ -12,18 +12,18 @@ export function isInteractiveClick(e) {
 export function DataTable(props) {
   var cols = props.columns || [];
   var rows = props.rows || [];
-  return h('div', { className: 'overflow-x-auto rounded-md border border-border bg-surface' },
+  return h('div', { className: 'overflow-x-auto rounded-md border border-border bg-surface shadow-card' },
     h('table', { className: 'w-full border-collapse text-sm/5.5' },
       h('thead', null, h('tr', null, cols.map(function (c) {
         return h('th', { key: c.key, scope: 'col', className: cx(TH, c.align === 'end' ? 'text-end' : 'text-start') }, c.label);
       }))),
-      h('tbody', null, rows.length === 0
+      h('tbody', { className: rows.length > 0 ? 'rl-stagger-rows' : undefined }, rows.length === 0
         ? h('tr', null, h('td', { colSpan: cols.length, className: TD + ' text-center text-text-muted' }, props.emptyText || 'لا توجد بيانات بعد.'))
         : rows.map(function (r, i) {
           var key = r.id != null ? r.id : i;
           return h('tr', {
             key: key,
-            className: cx('hover:bg-surface-2', props.onRowClick && 'cursor-pointer', props.selectedId != null && props.selectedId === r.id && 'bg-primary-soft'),
+            className: cx('transition-colors duration-(--duration-fast) hover:bg-surface-2', props.onRowClick && 'cursor-pointer', props.selectedId != null && props.selectedId === r.id && 'bg-primary-soft'),
             onClick: props.onRowClick ? function (e) { if (!isInteractiveClick(e)) props.onRowClick(r); } : undefined
           },
             cols.map(function (c) {

@@ -37,10 +37,12 @@ export function RequestSubmittedCard({
     <div className="mx-auto flex w-full max-w-md flex-col items-center gap-6 py-4 text-center">
       <div
         aria-hidden="true"
-        className="flex size-16 items-center justify-center rounded-full bg-success-soft text-success"
+        className="flex size-16 items-center justify-center rounded-full bg-success-soft text-success animate-check-ring"
       >
-        <span className="flex size-12 items-center justify-center rounded-full bg-success text-on-primary">
-          <Check size={24} strokeWidth={2} />
+        <span className="flex size-12 items-center justify-center rounded-full bg-success text-on-primary shadow-[0_8px_20px_-6px_rgba(22,101,52,0.55)]">
+          <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M5 13l4 4L19 7" strokeDasharray="36" className="animate-check-draw" />
+          </svg>
         </span>
       </div>
 

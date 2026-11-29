@@ -1,11 +1,13 @@
 import { createElement as h } from 'react';
+import { useTilt3D } from '../../../hooks/useTilt3D.ts';
 import { Amount } from '../Amount/Amount.tsx';
 
 
-var PART = 'flex min-w-0 flex-col gap-1 rounded-sm p-4';
+var PART = 'flex min-w-0 flex-col gap-1 rounded-sm p-4 transition-transform duration-(--duration-base) hover:-translate-y-0.5';
 var NOTE = 'text-xs/4.5 text-text-muted';
 export function WalletCard(props) {
-  return h('section', { className: 'flex max-w-140 flex-col gap-4 rounded-md border border-border bg-surface p-6 shadow-card', 'aria-label': props.title || 'المحفظة' },
+  var tiltProps = useTilt3D({ maxTilt: 3.5, glareOpacity: 0.1 });
+  return h('section', Object.assign({ className: 'rl-tilt-3d flex max-w-140 flex-col gap-4 rounded-md border border-border bg-surface p-6 shadow-card hover:border-primary/25 hover:shadow-card-hover', 'aria-label': props.title || 'المحفظة' }, tiltProps),
     h('div', { className: 'flex flex-wrap items-baseline justify-between gap-2' },
       h('h3', { className: 'm-0 text-lg/7 font-semibold text-heading' }, props.title || 'المحفظة'),
       props.updatedAt ? h('span', { className: 'text-xs/5.5 text-text-muted' }, props.updatedAt) : null),

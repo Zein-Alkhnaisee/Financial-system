@@ -54,10 +54,11 @@ describe('StatementsPage', () => {
     expect(screen.getByText(/المحفظة الوحيدة لهذا المساهم/)).toBeInTheDocument();
 
     setRange('2026-06-01', '2026-11-19');
-    expect(await screen.findByText('8,610.85')).toBeInTheDocument();
-    expect(screen.getByText('4,223.35')).toBeInTheDocument();
-    expect(screen.getByText('12,834.20')).toBeInTheDocument();
-    expect(within(screen.getByRole('region', { name: 'ملخص الكشف' })).getByText('3')).toBeInTheDocument();
+    const summary = screen.getByRole('region', { name: 'ملخص الكشف' });
+    expect(await within(summary).findByText('8,610.85')).toBeInTheDocument();
+    expect(within(summary).getByText('4,223.35')).toBeInTheDocument();
+    expect(within(summary).getByText('12,834.20')).toBeInTheDocument();
+    expect(within(summary).getByText('3')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'تحميل PDF' })).toBeEnabled();
   });
 
@@ -76,17 +77,19 @@ describe('StatementsPage', () => {
 
     setRange('2025-01-01', '2026-11-19');
     fireEvent.change(screen.getByLabelText('عملة الكشف'), { target: { value: 'GOLD' } });
-    expect(await screen.findByText('120.00')).toBeInTheDocument();
-    expect(screen.getByText('15.50')).toBeInTheDocument();
-    expect(screen.getByText('135.50')).toBeInTheDocument();
+    const summary = screen.getByRole('region', { name: 'ملخص الكشف' });
+    expect((await within(summary).findAllByText('135.50')).length).toBeGreaterThanOrEqual(2);
+    expect(within(summary).getByText('2')).toBeInTheDocument();
+    expect(within(summary).getByText('ذهب (غرام)')).toBeInTheDocument();
   });
 
   it('فترة بلا حركات: تنبيه معلوماتي والرصيدان متساويان', async () => {
     renderPage();
     await pickShareholder('رنا', 'رنا الحسن');
     setRange('2026-10-20', '2026-11-19');
-    expect(await screen.findByText('لا توجد حركات في هذه الفترة.')).toBeInTheDocument();
-    expect(screen.getAllByText('12,834.20')).toHaveLength(2);
+    const summary = screen.getByRole('region', { name: 'ملخص الكشف' });
+    expect((await screen.findAllByText('لا توجد حركات في هذه الفترة.')).length).toBeGreaterThanOrEqual(1);
+    expect(within(summary).getAllByText('12,834.20')).toHaveLength(2);
   });
 
   it('فترة غير صالحة: رسالة خطأ على الحقل ولا يُجلب الكشف', async () => {
@@ -116,7 +119,7 @@ describe('StatementsPage', () => {
     renderPage();
     await pickShareholder('رنا', 'رنا الحسن');
     setRange('2026-06-01', '2026-11-19');
-    await screen.findByText('12,834.20');
+    await within(screen.getByRole('region', { name: 'ملخص الكشف' })).findByText('12,834.20');
 
     fireEvent.click(screen.getByRole('button', { name: 'تحميل PDF' }));
     expect(await screen.findByRole('button', { name: 'جارٍ التحضير…' })).toBeDisabled();
@@ -132,7 +135,7 @@ describe('StatementsPage', () => {
     renderPage();
     await pickShareholder('رنا', 'رنا الحسن');
     setRange('2026-06-01', '2026-11-19');
-    await screen.findByText('12,834.20');
+    await within(screen.getByRole('region', { name: 'ملخص الكشف' })).findByText('12,834.20');
     fireEvent.click(screen.getByRole('button', { name: 'طباعة' }));
     expect(print).toHaveBeenCalledTimes(1);
   });

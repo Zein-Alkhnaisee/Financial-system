@@ -152,7 +152,9 @@ export function DashboardLayout({ nav, brand, subtitle, user, onLogout = undefin
           {banner}
           <HeaderActionsContext.Provider value={setPageActions}>
             <HeaderMetaContext.Provider value={setPageMeta}>
-              <Outlet context={{ requestLogout: () => setConfirmLogout(true) } satisfies DashboardOutletContext} />
+              <div key={pathname} className="flex flex-1 flex-col animate-page-in">
+                <Outlet context={{ requestLogout: () => setConfirmLogout(true) } satisfies DashboardOutletContext} />
+              </div>
             </HeaderMetaContext.Provider>
           </HeaderActionsContext.Provider>
         </main>

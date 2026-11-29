@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { Check, Clock, Info, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Amount, cx, formatAmount } from '@/ui';
+import { Amount, AnimatedNumber, cx, formatAmount } from '@/ui';
 import { CAPITAL_NOTICE_DAYS, canCancelRequest } from '../services/requestsService.ts';
 import type { ShareholderRequestItem } from '../types/requests.types.ts';
 import { subtractAmounts } from '../utils/moneyMath.ts';
@@ -85,9 +86,9 @@ export function CapitalRequestDrawer({
     },
   ];
 
-  return (
+  const drawer = (
     <div
-      className="fixed inset-0 z-(--z-overlay) flex justify-end bg-scrim backdrop-blur-sm"
+      className="fixed inset-0 z-(--z-overlay) flex justify-end bg-scrim backdrop-blur-sm animate-backdrop-in"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -96,7 +97,7 @@ export function CapitalRequestDrawer({
         role="dialog"
         aria-modal="true"
         aria-labelledby="capital-drawer-title"
-        className="flex h-full w-full max-w-sm flex-col border-s border-border bg-surface text-text shadow-overlay"
+        className="rl-drawer-end flex h-dvh w-full max-w-sm flex-col border-s border-border bg-surface text-text shadow-overlay"
       >
         <header className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
           <h2 id="capital-drawer-title" className="m-0 text-base/6 font-semibold text-heading">
@@ -125,15 +126,16 @@ export function CapitalRequestDrawer({
                   fill="none"
                   strokeWidth="7"
                   strokeLinecap="round"
-                  className="stroke-capital"
+                  className="stroke-capital animate-arc-draw"
                   strokeDasharray={C}
                   strokeDashoffset={C * (1 - progress)}
                 />
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <bdi dir="ltr" className="text-3xl/9.5 font-semibold text-heading tabular-nums">
-                  {daysRemaining}
-                </bdi>
+                <AnimatedNumber
+                  value={daysRemaining}
+                  className="text-3xl/9.5 font-semibold text-heading"
+                />
                 <span className="text-xs/4.5 text-text-muted">
                   {t('shareholderRequests.myRequests.drawer.daysLeft')}
                 </span>
@@ -232,4 +234,6 @@ export function CapitalRequestDrawer({
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(drawer, document.body) : drawer;
 }

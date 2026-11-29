@@ -1,4 +1,5 @@
 import { createHashRouter } from 'react-router-dom';
+import { RouteErrorPage } from '@/components';
 import { adminRoutes } from './admin.routes.tsx';
 import { shareholderRoutes } from './shareholder.routes.tsx';
 import { RootRedirect } from './RootRedirect.tsx';
@@ -8,13 +9,18 @@ import { RootRedirect } from './RootRedirect.tsx';
 const target = import.meta.env.VITE_APP_TARGET || 'all';
 
 const routes = [
-  { path: '/', element: <RootRedirect target={target} /> },
-  ...(target !== 'shareholder' ? adminRoutes : []),
-  ...(target !== 'admin' ? shareholderRoutes : []),
-  ...(import.meta.env.DEV
-    ? [{ path: '/design-system', lazy: async () => ({ Component: (await import('@/features/design-system-preview')).DesignSystemPage }) }]
-    : []),
-  { path: '*', element: <RootRedirect target={target} /> },
+  {
+    errorElement: <RouteErrorPage />,
+    children: [
+      { path: '/', element: <RootRedirect target={target} /> },
+      ...(target !== 'shareholder' ? adminRoutes : []),
+      ...(target !== 'admin' ? shareholderRoutes : []),
+      ...(import.meta.env.DEV
+        ? [{ path: '/design-system', lazy: async () => ({ Component: (await import('@/features/design-system-preview')).DesignSystemPage }) }]
+        : []),
+      { path: '*', element: <RootRedirect target={target} /> },
+    ],
+  },
 ];
 
 // HashRouter لأن برنامج Electron يُحمَّل من ملف (F4)

@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -72,9 +73,9 @@ export function AuditLogDetailDrawer({ entry, onClose }: AuditLogDetailDrawerPro
         ? adminDetailsPath(entry.targetId)
         : null;
 
-  return (
+  const drawer = (
     <div
-      className="fixed inset-0 z-(--z-overlay) flex justify-start bg-black/45 backdrop-blur-[1px]"
+      className="fixed inset-0 z-(--z-overlay) flex justify-start bg-black/45 backdrop-blur-[2px] animate-backdrop-in"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -83,7 +84,7 @@ export function AuditLogDetailDrawer({ entry, onClose }: AuditLogDetailDrawerPro
         role="dialog"
         aria-modal="true"
         aria-labelledby="audit-detail-title"
-        className="flex h-full w-full max-w-md flex-col border-e border-border bg-surface shadow-overlay"
+        className="rl-drawer-start flex h-dvh w-full max-w-md flex-col border-e border-border bg-surface shadow-overlay"
       >
         {/* الرأس */}
         <header className="flex items-start justify-between gap-3 border-b border-border px-5 py-4">
@@ -188,4 +189,6 @@ export function AuditLogDetailDrawer({ entry, onClose }: AuditLogDetailDrawerPro
       </aside>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(drawer, document.body) : drawer;
 }

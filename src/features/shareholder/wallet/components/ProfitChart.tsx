@@ -1,6 +1,7 @@
+import { useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Amount } from '@/ui';
+import { Amount, cx } from '@/ui';
 import type { PortfolioSummary } from '../types/wallet.types.ts';
 
 const MAX_BAR = 78;
@@ -23,6 +24,7 @@ function barHeightPx(minor: bigint, maxMinor: bigint): number {
 /** الأرباح الشهرية: القيمة الأحدث بأخضر داكن والسابقة بفاتح. المبالغ نصية وتُعرض عبر <Amount /> */
 export function ProfitChart({ data, hidden }: { data: PortfolioSummary; hidden: boolean }) {
   const { t } = useTranslation();
+  const [hoveredMonth, setHoveredMonth] = useState<string | null>(null);
   const items = data.monthlyProfits;
   const minors = items.map((i) => toMinorUnits(i.amount));
   const maxMinor = minors.reduce((acc, m) => (m > acc ? m : acc), 0n);
@@ -56,17 +58,39 @@ export function ProfitChart({ data, hidden }: { data: PortfolioSummary; hidden: 
         <ul className="m-0 flex list-none items-end justify-around gap-2 overflow-x-auto p-0 sm:gap-3">
           {items.map((i, idx) => {
             const latest = idx === items.length - 1;
+            const isHovered = hoveredMonth === i.month;
+            const isDimmed = hoveredMonth !== null && !isHovered;
             return (
-              <li key={i.month} className="flex min-w-0 flex-col items-center gap-1.5">
-                <span className="text-xs/4.5 font-medium text-heading">
-                  {hidden ? '••' : <Amount value={i.amount} size="sm" tone="heading" className="font-semibold" />}
+              <li
+                key={i.month}
+                onMouseEnter={() => setHoveredMonth(i.month)}
+                onMouseLeave={() => setHoveredMonth(null)}
+                className={cx(
+                  'group flex min-w-0 cursor-default flex-col items-center gap-1.5 transition-opacity duration-(--duration-fast)',
+                  isDimmed && 'opacity-50',
+                )}
+              >
+                <span className={cx('text-xs/4.5 font-medium text-heading transition-transform duration-(--duration-fast)', isHovered && '-translate-y-0.5 scale-105')}>
+                  {hidden ? '••' : <Amount value={i.amount} size="sm" tone={isHovered ? 'profit' : 'heading'} className="font-semibold" />}
                 </span>
                 <span
                   aria-hidden="true"
-                  className={`w-8 rounded-t-sm sm:w-12 ${latest ? 'bg-success' : 'bg-success-soft'}`}
-                  style={{ height: `${barHeightPx(minors[idx], maxMinor)}px` }}
+                  className={cx(
+                    'w-8 origin-bottom rounded-t-sm animate-bar-grow transition-[filter,transform,background-color,box-shadow] duration-(--duration-fast) sm:w-12',
+                    latest
+                      ? 'bg-success shadow-[0_6px_14px_-6px_rgba(22,101,52,0.45)]'
+                      : 'bg-success-soft',
+                    isHovered && 'scale-x-[1.06] brightness-105',
+                    isHovered && !latest && 'bg-success/55 shadow-[0_6px_14px_-6px_rgba(22,101,52,0.3)]',
+                  )}
+                  style={{
+                    height: `${barHeightPx(minors[idx], maxMinor)}px`,
+                    animationDelay: `${idx * 65}ms`,
+                  }}
                 />
-                <span className="text-xs/4.5 text-text-muted">{monthName(i.month)}</span>
+                <span className={cx('text-xs/4.5 transition-colors duration-(--duration-fast)', isHovered ? 'font-semibold text-heading' : 'text-text-muted')}>
+                  {monthName(i.month)}
+                </span>
               </li>
             );
           })}

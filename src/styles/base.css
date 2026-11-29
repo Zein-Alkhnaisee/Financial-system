@@ -37,3 +37,102 @@
 @supports not selector(::-webkit-scrollbar) {
   * { scrollbar-color: color-mix(in srgb, var(--primary) 55%, transparent) transparent; scrollbar-width: thin; }
 }
+
+/* موجة إضاءة ناعمة لمكوّن Skeleton متوافقة مع الوضعين الفاتح والداكن */
+.rl-skeleton-shimmer {
+  background-image: linear-gradient(
+    90deg,
+    var(--surface-2) 0%,
+    color-mix(in srgb, var(--surface) 75%, var(--surface-2)) 50%,
+    var(--surface-2) 100%
+  );
+  background-size: 200% 100%;
+}
+
+/* بطاقة ثلاثية الأبعاد هادئة تتبع حركة الماوس عبر useTilt3D مع لمعة ضوئية ناعمة */
+.rl-tilt-3d {
+  --tilt-rx: 0deg;
+  --tilt-ry: 0deg;
+  --glare-x: 50%;
+  --glare-y: 50%;
+  --glare-o: 0;
+  position: relative;
+  transform: perspective(1000px) rotateX(var(--tilt-rx)) rotateY(var(--tilt-ry));
+  transition: transform 240ms var(--ease-out-expo), box-shadow var(--duration-base) var(--ease-out-expo), border-color var(--duration-base) ease;
+  will-change: transform;
+}
+.rl-tilt-3d::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--glare-o);
+  transition: opacity 260ms ease;
+  background: radial-gradient(
+    circle at var(--glare-x) var(--glare-y),
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(243, 179, 41, 0.14) 36%,
+    transparent 68%
+  );
+}
+
+/* مشهد ثلاثي الأبعاد للوحة الهوية في شاشة الدخول */
+.rl-scene-3d {
+  --tilt-rx: 0deg;
+  --tilt-ry: 0deg;
+  transform-style: preserve-3d;
+  transform: perspective(1100px) rotateX(var(--tilt-rx)) rotateY(var(--tilt-ry));
+  transition: transform 300ms var(--ease-out-expo);
+  will-change: transform;
+}
+
+/* دخول متتابع ناعم لعناصر الشبكة (مثل بطاقات الـ KPI) */
+.rl-stagger > * {
+  animation: page-in 320ms var(--ease-out-expo) backwards;
+}
+.rl-stagger > *:nth-child(1) { animation-delay: 0ms; }
+.rl-stagger > *:nth-child(2) { animation-delay: 45ms; }
+.rl-stagger > *:nth-child(3) { animation-delay: 90ms; }
+.rl-stagger > *:nth-child(4) { animation-delay: 135ms; }
+
+/* تتابع ناعم وسريع لصفوف الجداول والقوائم (حتى أول 10 عناصر) */
+.rl-stagger-rows > * {
+  animation: row-in 260ms var(--ease-out-expo) backwards;
+}
+.rl-stagger-rows > *:nth-child(1) { animation-delay: 0ms; }
+.rl-stagger-rows > *:nth-child(2) { animation-delay: 24ms; }
+.rl-stagger-rows > *:nth-child(3) { animation-delay: 48ms; }
+.rl-stagger-rows > *:nth-child(4) { animation-delay: 72ms; }
+.rl-stagger-rows > *:nth-child(5) { animation-delay: 96ms; }
+.rl-stagger-rows > *:nth-child(6) { animation-delay: 120ms; }
+.rl-stagger-rows > *:nth-child(7) { animation-delay: 144ms; }
+.rl-stagger-rows > *:nth-child(8) { animation-delay: 168ms; }
+.rl-stagger-rows > *:nth-child(9) { animation-delay: 192ms; }
+.rl-stagger-rows > *:nth-child(10) { animation-delay: 216ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rl-tilt-3d,
+  .rl-scene-3d { transform: none !important; }
+  .rl-tilt-3d::after { display: none; }
+  .rl-stagger > *,
+  .rl-stagger-rows > * { animation: none !important; }
+  .rl-drawer-end,
+  .rl-drawer-start { animation: none !important; }
+}
+
+/* دخول انزلاقي للألواح الجانبية متوافق مع اتجاه الصفحة (RTL و LTR) */
+@keyframes rl-slide-from-left {
+  from { opacity: 0.6; transform: translateX(-100%); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes rl-slide-from-right {
+  from { opacity: 0.6; transform: translateX(100%); }
+  to { opacity: 1; transform: translateX(0); }
+}
+[dir="rtl"] .rl-drawer-end,
+.rl-drawer-end { animation: rl-slide-from-left 280ms var(--ease-out-expo) both; }
+[dir="ltr"] .rl-drawer-end { animation: rl-slide-from-right 280ms var(--ease-out-expo) both; }
+[dir="rtl"] .rl-drawer-start,
+.rl-drawer-start { animation: rl-slide-from-right 280ms var(--ease-out-expo) both; }
+[dir="ltr"] .rl-drawer-start { animation: rl-slide-from-left 280ms var(--ease-out-expo) both; }

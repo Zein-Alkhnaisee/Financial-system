@@ -6,7 +6,7 @@ import { USER_AVATAR, USER_NAME, USER_ROLE, USER_TEXT } from '../_styles.ts';
 
 export function Header(props) {
   var crumbs = props.breadcrumb || [];
-  return h('header', { className: 'sticky top-0 z-(--z-sticky) flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border bg-surface px-4 py-3 sm:flex-nowrap sm:gap-4 sm:px-6 sm:py-4' },
+  return h('header', { className: 'sticky top-0 z-(--z-sticky) flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border bg-surface/88 px-4 py-3 backdrop-blur-md transition-colors sm:flex-nowrap sm:gap-4 sm:px-6 sm:py-4' },
     props.leading || null,
     h('div', { className: 'flex min-w-[9rem] flex-1 flex-col gap-0.5' },
       crumbs.length ? h('nav', { className: 'hidden items-center gap-2 text-xs/5.5 text-text-muted sm:flex', 'aria-label': 'مسار الصفحة' }, crumbs.map(function (c, i) {

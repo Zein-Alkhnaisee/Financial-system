@@ -77,7 +77,7 @@ export function ShareholderLayout() {
   return (
     <div className="flex min-h-full flex-col bg-bg">
       <OfflineBanner />
-      <header style={BRAND_PATTERN_STYLE} className="sticky top-0 z-(--z-sticky) bg-sidebar text-on-sidebar">
+      <header style={BRAND_PATTERN_STYLE} className="sticky top-0 z-(--z-sticky) bg-sidebar/95 text-on-sidebar backdrop-blur-md">
         <div className="mx-auto flex w-full max-w-[1200px] flex-wrap items-center gap-x-4 gap-y-2 border-b border-on-sidebar/10 px-4 py-3 sm:px-6">
           <div className="inline-flex shrink-0 items-center gap-2.5">
             <span aria-hidden="true" className="grid size-9 place-items-center rounded-sm bg-accent text-base font-bold text-on-accent">
@@ -105,7 +105,7 @@ export function ShareholderLayout() {
                 <Icon size={16} strokeWidth={1.5} aria-hidden="true" />
                 {t(`shareholderPortfolio.nav.${key}`)}
                 {key === 'requests' && unreadRequests > 0 && (
-                  <span className="inline-flex size-5 items-center justify-center rounded-full bg-accent text-xs/4.5 font-semibold text-on-accent tabular-nums">
+                  <span className="inline-flex size-5 items-center justify-center rounded-full bg-accent text-xs/4.5 font-semibold text-on-accent tabular-nums animate-badge-pulse">
                     <bdi dir="ltr">{unreadRequests}</bdi>
                   </span>
                 )}
@@ -177,9 +177,11 @@ export function ShareholderLayout() {
       </header>
       <main className="flex-1">
         {fullBleed ? (
-          <Outlet context={{ hidden }} />
+          <div key={pathname} className="animate-page-in">
+            <Outlet context={{ hidden }} />
+          </div>
         ) : (
-          <div className="mx-auto w-full max-w-[1200px] p-4 sm:p-6">
+          <div key={pathname} className="mx-auto w-full max-w-[1200px] p-4 animate-page-in sm:p-6">
             <Outlet context={{ hidden }} />
           </div>
         )}

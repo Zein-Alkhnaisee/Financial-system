@@ -1,6 +1,7 @@
 import { create, type StateCreator } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { env } from '@/configs/env';
+import { queryClient } from '@/configs/queryClient';
 
 export type UserRole = 'admin' | 'shareholder' | null;
 
@@ -36,6 +37,7 @@ const createAuthState: StateCreator<AuthState> = (set) => ({
   login: ({ token, role, user, permissions = [] }) => set({ token, role, user, permissions }),
   logout: () => {
     set(EMPTY);
+    queryClient.clear();
     (useAuthStore as unknown as { persist?: { clearStorage: () => void } }).persist?.clearStorage();
   },
 });

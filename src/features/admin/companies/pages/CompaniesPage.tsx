@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import {
+  AnimatedNumber,
   EmptyState,
   ResponsiveDataTable,
   SearchInput,
@@ -139,10 +140,10 @@ export function CompaniesPage() {
         {data && (
           <>
             {/* بطاقات الإحصاء الثلاث */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="rl-stagger grid grid-cols-1 gap-4 sm:grid-cols-3">
               <StatCard
                 label={t('platformCompanies.kpis.companies')}
-                value={<bdi dir="ltr">{data.totalCompanies}</bdi>}
+                value={<AnimatedNumber value={data.totalCompanies} />}
                 hint={t('platformCompanies.kpis.companiesHint', {
                   active: data.activeCompanies,
                   suspended: data.suspendedCompanies,
@@ -150,11 +151,11 @@ export function CompaniesPage() {
               />
               <StatCard
                 label={t('platformCompanies.kpis.shareholders')}
-                value={<bdi dir="ltr">{data.totalShareholders}</bdi>}
+                value={<AnimatedNumber value={data.totalShareholders} />}
               />
               <StatCard
                 label={t('platformCompanies.kpis.admins')}
-                value={<bdi dir="ltr">{data.totalAdmins}</bdi>}
+                value={<AnimatedNumber value={data.totalAdmins} />}
               />
             </div>
 

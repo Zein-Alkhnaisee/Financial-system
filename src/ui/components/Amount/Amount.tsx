@@ -1,4 +1,5 @@
 import { createElement as h } from 'react';
+import { useAnimatedAmount } from '../../../hooks/useCountUp.ts';
 import { cx } from '../../lib/cx.ts';
 
 
@@ -35,13 +36,16 @@ var TONE = {
   neutral: 'text-text'
 };
 export function Amount(props) {
-  var f = formatAmount(props.value);
+  var size = props.size || 'md';
+  var shouldAnimate = props.animate != null ? !!props.animate : (size === 'xl' || size === '2xl');
+  var displayValue = useAnimatedAmount(String(props.value == null ? '0' : props.value), shouldAnimate);
+  var f = formatAmount(displayValue);
   var tone = props.tone || 'auto';
   var cls;
   if (tone === 'auto') cls = f.zero ? 'neutral' : f.negative ? 'negative' : (props.showSign ? 'positive' : 'neutral');
   else cls = tone;
   var sign = f.negative ? '−' : (props.showSign && !f.zero ? '+' : '');
-  return h('bdi', { dir: 'ltr', className: cx('whitespace-nowrap tabular-nums [unicode-bidi:isolate]', SIZE[props.size || 'md'], TONE[cls], props.className) },
+  return h('bdi', { dir: 'ltr', className: cx('whitespace-nowrap tabular-nums [unicode-bidi:isolate]', SIZE[size], TONE[cls], props.className) },
     sign + f.text,
     props.currency ? h('span', { className: cx('ms-1 text-[0.8em] font-normal', cls === 'on-sidebar' ? 'text-on-sidebar-muted' : 'text-text-muted') }, props.currency) : null);
 }

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Amount, StatCard, cx } from '@/ui';
+import { Amount, AnimatedNumber, StatCard, cx } from '@/ui';
 import { currencyLabel } from '@/utils';
 import type { AdminRequestsSummary } from '../types/adminRequests.types.ts';
 
@@ -16,21 +16,21 @@ export function RequestsSummaryCards({ summary }: RequestsSummaryCardsProps) {
   const [firstDue, ...restDue] = summary.dueWithin30Days;
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="rl-stagger grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <StatCard
         label={t('adminRequests.summary.pending')}
-        value={<bdi dir="ltr">{summary.pendingCount}</bdi>}
+        value={<AnimatedNumber value={summary.pendingCount} />}
         className={cx(summary.pendingCount > 0 && 'border-accent/80 ring-1 ring-accent/25')}
       />
 
       <StatCard
         label={t('adminRequests.summary.readyToDeliver')}
-        value={<bdi dir="ltr">{summary.readyToDeliverCount}</bdi>}
+        value={<AnimatedNumber value={summary.readyToDeliverCount} />}
       />
 
       <StatCard
         label={t('adminRequests.summary.capitalInGrace')}
-        value={<bdi dir="ltr">{summary.capitalInGraceCount}</bdi>}
+        value={<AnimatedNumber value={summary.capitalInGraceCount} />}
       />
 
       <div

@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Amount } from '@/ui';
+import { Amount, cx } from '@/ui';
 import { currencyLabel } from '@/utils';
 import type { CapitalAnalysisSummary } from '../types/capitalAnalysis.types.ts';
 import { chartSliceColor } from './chartPalette.ts';
@@ -57,8 +58,15 @@ function buildSegments(slices: CapitalAnalysisSummary['slices']) {
 
 export function CapitalDonutChart({ summary }: CapitalDonutChartProps) {
   const { t } = useTranslation();
+  const [hoveredKey, setHoveredKey] = useState<string | null>(null);
   const currencyName = currencyLabel(summary.currency);
   const segments = buildSegments(summary.slices);
+  const activeSlice = hoveredKey ? summary.slices.find((s) => s.key === hoveredKey) ?? null : null;
+  const activeLabel = activeSlice
+    ? (activeSlice.isOthers
+      ? t('capitalAnalysis.donut.others', { count: activeSlice.othersCount ?? 0 })
+      : activeSlice.label)
+    : null;
 
   return (
     <section
@@ -78,8 +86,9 @@ export function CapitalDonutChart({ summary }: CapitalDonutChartProps) {
 
       <div className="relative mx-auto flex size-44 items-center justify-center sm:size-52">
         <svg
+          key={summary.currency}
           viewBox={`0 0 ${SIZE} ${SIZE}`}
-          className="size-full overflow-visible"
+          className="size-full overflow-visible animate-donut-enter"
           role="img"
           aria-label={t('capitalAnalysis.donut.ariaLabel', { currency: currencyName })}
         >
@@ -96,6 +105,8 @@ export function CapitalDonutChart({ summary }: CapitalDonutChartProps) {
             segments.map(({ slice, startAngle, endAngle, sweep }) => {
               if (sweep <= 0) return null;
               const safeEnd = sweep >= 359.99 ? startAngle + 359.99 : endAngle;
+              const isHovered = hoveredKey === slice.key;
+              const isDimmed = hoveredKey !== null && !isHovered;
               return (
                 <path
                   key={slice.key}
@@ -103,6 +114,13 @@ export function CapitalDonutChart({ summary }: CapitalDonutChartProps) {
                   fill={chartSliceColor(slice.colorIndex)}
                   stroke="var(--surface)"
                   strokeWidth={2}
+                  onMouseEnter={() => setHoveredKey(slice.key)}
+                  onMouseLeave={() => setHoveredKey(null)}
+                  className={cx(
+                    'origin-center cursor-pointer transition-[transform,opacity] duration-(--duration-base) ease-out',
+                    isHovered && 'scale-[1.035]',
+                    isDimmed && 'opacity-55',
+                  )}
                 />
               );
             })
@@ -110,24 +128,48 @@ export function CapitalDonutChart({ summary }: CapitalDonutChartProps) {
         </svg>
 
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-5 text-center">
-          <span className="text-xs/4.5 text-text-muted">{t('capitalAnalysis.donut.centerTotal')}</span>
-          <Amount
-            value={summary.totalCapital}
-            tone="heading"
-            size="lg"
-            className="mt-0.5"
-          />
-          <span className="text-xs/4.5 text-text-muted">{currencyName}</span>
+          {activeSlice ? (
+            <div key={activeSlice.key} className="flex max-w-full flex-col items-center animate-reveal-num">
+              <span className="max-w-full truncate text-xs/4.5 text-text-muted">{activeLabel}</span>
+              <bdi dir="ltr" className="mt-0.5 text-xl/7 font-semibold text-heading tabular-nums">
+                {activeSlice.sharePercentText}
+              </bdi>
+              <span className="text-xs/4.5 text-text-muted">{currencyName}</span>
+            </div>
+          ) : (
+            <div key="total" className="flex flex-col items-center animate-reveal-num">
+              <span className="text-xs/4.5 text-text-muted">{t('capitalAnalysis.donut.centerTotal')}</span>
+              <Amount
+                value={summary.totalCapital}
+                tone="heading"
+                size="lg"
+                animate
+                className="mt-0.5"
+              />
+              <span className="text-xs/4.5 text-text-muted">{currencyName}</span>
+            </div>
+          )}
         </div>
       </div>
 
-      <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
+      <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
         {summary.slices.map((slice) => {
           const label = slice.isOthers
             ? t('capitalAnalysis.donut.others', { count: slice.othersCount ?? 0 })
             : slice.label;
+          const isHovered = hoveredKey === slice.key;
+          const isDimmed = hoveredKey !== null && !isHovered;
           return (
-            <li key={slice.key} className="flex items-center justify-between gap-3 text-sm/5">
+            <li
+              key={slice.key}
+              onMouseEnter={() => setHoveredKey(slice.key)}
+              onMouseLeave={() => setHoveredKey(null)}
+              className={cx(
+                'flex cursor-default items-center justify-between gap-3 rounded-sm px-2 py-1 text-sm/5 transition-[background-color,opacity] duration-(--duration-fast)',
+                isHovered && 'bg-surface-2',
+                isDimmed && 'opacity-55',
+              )}
+            >
               <span className="flex min-w-0 items-center gap-2.5">
                 <span
                   className="inline-block size-2.5 shrink-0 rounded-[3px]"

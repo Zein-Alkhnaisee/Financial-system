@@ -84,7 +84,13 @@ export function OtpBoxes({
   }
 
   return (
-    <div role="group" aria-label={label} aria-describedby={describedBy} dir="ltr" className="flex justify-center gap-1.5 sm:gap-2">
+    <div
+      role="group"
+      aria-label={label}
+      aria-describedby={describedBy}
+      dir="ltr"
+      className={cx('flex justify-center gap-1.5 sm:gap-2', invalid && 'animate-otp-shake')}
+    >
       {Array.from({ length }, (_, i) => {
         const digit = value[i] ?? '';
         return (
@@ -108,10 +114,13 @@ export function OtpBoxes({
             onKeyDown={(e) => handleKeyDown(i, e)}
             onFocus={(e) => e.currentTarget.select()}
             className={cx(
-              'box-border h-12 min-w-0 flex-1 max-w-12 rounded-sm border bg-surface text-center text-lg/7 font-semibold tabular-nums transition-colors sm:h-14 sm:max-w-13 sm:text-xl/7',
+              'box-border h-12 min-w-0 flex-1 max-w-12 rounded-sm border bg-surface text-center text-lg/7 font-semibold tabular-nums transition-[border-color,background-color,box-shadow,transform] duration-(--duration-fast) sm:h-14 sm:max-w-13 sm:text-xl/7',
               invalid
                 ? 'border-danger bg-danger-soft text-danger'
-                : cx('text-heading focus:border-primary', digit ? 'border-primary' : 'border-border-control'),
+                : cx(
+                    'text-heading focus:border-primary focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--primary)_18%,transparent)]',
+                    digit ? 'border-primary animate-otp-pop' : 'border-border-control',
+                  ),
             )}
           />
         );

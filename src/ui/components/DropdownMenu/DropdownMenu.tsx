@@ -121,7 +121,7 @@ export function DropdownMenu(props) {
         role: 'menu',
         style: { position: 'fixed', top: 0, left: 0, visibility: 'hidden' },
         onClick: function (e) { e.stopPropagation(); },
-        className: 'z-40 flex min-w-45 flex-col overflow-y-auto rounded-sm border border-border bg-surface p-1 shadow-overlay',
+        className: 'z-40 flex min-w-45 flex-col overflow-y-auto rounded-sm border border-border bg-surface p-1 shadow-overlay animate-dropdown-in origin-top data-[placement=top]:origin-bottom',
       },
       props.header ? h('div', { className: 'mb-1 flex flex-col gap-0.5 border-b border-border px-3 py-2' }, props.header) : null,
       items.map(function (it) {

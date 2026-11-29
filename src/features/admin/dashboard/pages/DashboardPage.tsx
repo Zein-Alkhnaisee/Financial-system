@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, FileText, Mail, Plus, UserRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Amount, Button, StatCard, StatusBadge } from '@/ui';
+import { Amount, AnimatedNumber, Button, StatCard, StatusBadge } from '@/ui';
 import { AsyncState } from '@/components';
 import { env } from '@/configs/env';
 import { PATHS } from '@/configs/paths';
@@ -59,7 +59,7 @@ function Panel({ title, linkLabel, linkTo, children }: { title: string; linkLabe
 function Stats({ data }: { data: DashboardData }) {
   const { depositsThisMonth: dep } = data;
   return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+    <div className="rl-stagger grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
       <StatCard
         label="المساهمون النشطون"
         value={data.activeShareholders}
@@ -83,16 +83,14 @@ function RequestsOverviewStrip() {
   if (!summary) return null;
 
   return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+    <div className="rl-stagger grid grid-cols-1 gap-4 md:grid-cols-2">
       <Link
         to={PATHS.admin.requests}
-        className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface px-4 py-3.5 no-underline shadow-card transition-colors hover:border-primary/40 sm:px-6 sm:py-4"
+        className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface px-4 py-3.5 no-underline shadow-card transition-[transform,box-shadow,border-color] duration-(--duration-base) hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-card-hover sm:px-6 sm:py-4"
       >
         <div className="flex flex-col gap-1">
           <span className="text-sm/5.5 text-text-muted">{t('adminRequests.summary.dashboardPending')}</span>
-          <bdi dir="ltr" className="w-fit text-2xl/8 font-semibold text-heading tabular-nums">
-            {summary.pendingCount}
-          </bdi>
+          <AnimatedNumber value={summary.pendingCount} className="w-fit text-2xl/8 font-semibold text-heading" />
         </div>
         <span className={PANEL_LINK}>
           {t('adminRequests.summary.openRequests')}
@@ -102,7 +100,7 @@ function RequestsOverviewStrip() {
 
       <Link
         to={`${PATHS.admin.requests}?type=capital_withdrawal`}
-        className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface px-4 py-3.5 no-underline shadow-card transition-colors hover:border-primary/40 sm:px-6 sm:py-4"
+        className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface px-4 py-3.5 no-underline shadow-card transition-[transform,box-shadow,border-color] duration-(--duration-base) hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-card-hover sm:px-6 sm:py-4"
       >
         <div className="flex flex-col gap-1">
           <span className="text-sm/5.5 text-text-muted">{t('adminRequests.summary.dashboardDue')}</span>

@@ -1,5 +1,5 @@
 import { env } from '@/configs/env';
-import { addAmounts, subtractAmounts } from '@/features/shareholder/requests/utils/moneyMath';
+import { addAmounts, subtractAmounts } from '@/utils';
 import type { Currency, Money } from '@/types/money';
 import {
   DEFAULT_GRACE_DAYS,

@@ -61,12 +61,12 @@ export function ResponsiveDataTable<Row extends { id?: string | number }>({
         {rows.length === 0 ? (
           <p className="m-0 rounded-md border border-border px-4 py-6 text-center text-sm text-text-muted">{emptyText ?? 'لا توجد بيانات بعد.'}</p>
         ) : (
-          <ul className="m-0 flex list-none flex-col gap-3 p-0">
+          <ul className="rl-stagger-rows m-0 flex list-none flex-col gap-3 p-0">
             {rows.map((row, i) => (
               <li
                 key={row.id ?? i}
                 onClick={onRowClick ? (e) => !isInteractiveClick(e) && onRowClick(row) : undefined}
-                className={`flex flex-col gap-3 rounded-md border border-border bg-surface p-4 shadow-card ${onRowClick ? 'cursor-pointer transition-colors hover:border-primary/40' : ''}`}
+                className={`flex flex-col gap-3 rounded-md border border-border bg-surface p-4 shadow-card ${onRowClick ? 'cursor-pointer transition-[transform,border-color,box-shadow] duration-(--duration-base) hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-card-hover' : ''}`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">{cell(primary, row)}</div>

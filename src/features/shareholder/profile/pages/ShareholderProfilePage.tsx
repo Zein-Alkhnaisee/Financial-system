@@ -13,6 +13,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { PATHS } from '@/configs/paths';
+import { useTilt3D } from '@/hooks/useTilt3D';
 import { changeLanguage, getCurrentLanguage, LANGUAGES } from '@/i18n';
 import { BRAND_PATTERN_STYLE } from '@/layouts/brandPattern';
 import { useAuthStore } from '@/store/authStore';
@@ -37,6 +38,7 @@ export function ShareholderProfilePage() {
   const [copied, setCopied] = useState(false);
   const [contactOpen, setContactOpen] = useState(false);
   const [confirmLogout, setConfirmLogout] = useState(false);
+  const identityTilt = useTilt3D<HTMLElement>({ maxTilt: 4.5, glareOpacity: 0.16 });
 
   const currentLang = getCurrentLanguage();
   const nextLang = currentLang === 'ar' ? 'en' : 'ar';
@@ -79,9 +81,10 @@ export function ShareholderProfilePage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:items-start">
         {/* بطاقة هوية المساهم (اليمين في العربية) */}
         <section
+          {...identityTilt}
           aria-label={t('shareholderProfile.title')}
           style={BRAND_PATTERN_STYLE}
-          className="flex flex-col rounded-md bg-sidebar p-4 text-on-sidebar shadow-card sm:p-6"
+          className="rl-tilt-3d flex flex-col overflow-hidden rounded-md bg-sidebar p-4 text-on-sidebar shadow-card hover:shadow-overlay sm:p-6"
         >
           <div className="flex items-center gap-3.5 pb-5">
             <span

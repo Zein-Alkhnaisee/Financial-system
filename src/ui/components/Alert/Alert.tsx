@@ -10,7 +10,7 @@ var TONE = {
 };
 export function Alert(props) {
   var tone = props.tone || 'info';
-  return h('div', { className: 'flex flex-wrap items-start justify-between gap-3 rounded-sm px-4 py-3 ' + TONE[tone], role: tone === 'danger' ? 'alert' : 'status' },
+  return h('div', { className: 'flex flex-wrap items-start justify-between gap-3 rounded-sm px-4 py-3 animate-page-in ' + TONE[tone], role: tone === 'danger' ? 'alert' : 'status' },
     h('div', { className: 'flex min-w-0 flex-[1_1_240px] flex-col gap-0.5' },
       props.title ? h('strong', { className: 'font-semibold' }, props.title) : null,
       props.children ? h('div', { className: 'text-text' }, props.children) : null),

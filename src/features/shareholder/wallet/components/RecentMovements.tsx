@@ -22,21 +22,21 @@ export function RecentMovements({ items, hidden, onViewAll }: { items: Portfolio
         <button
           type="button"
           onClick={onViewAll}
-          className="inline-flex cursor-pointer items-center gap-0.5 border-0 bg-transparent p-0 text-xs/4.5 font-medium text-primary-text hover:underline"
+          className="group inline-flex cursor-pointer items-center gap-0.5 border-0 bg-transparent p-0 text-xs/4.5 font-medium text-primary-text hover:underline"
         >
           {t('shareholderPortfolio.movements.viewAll')}
-          <ChevronLeft size={14} strokeWidth={1.5} className="ltr:rotate-180" aria-hidden="true" />
+          <ChevronLeft size={14} strokeWidth={1.5} className="transition-transform duration-(--duration-fast) group-hover:-translate-x-0.5 ltr:rotate-180 ltr:group-hover:translate-x-0.5" aria-hidden="true" />
         </button>
       </div>
       {items.length === 0 ? (
         <p className="m-0 py-4 text-sm/5.5 text-text-muted">{t('shareholderPortfolio.movements.empty')}</p>
       ) : (
-        <ul className="m-0 flex list-none flex-col p-0">
+        <ul className="rl-stagger-rows m-0 flex list-none flex-col p-0">
           {items.map((m) => {
             const { Icon, box } = ICON[m.type];
             return (
-              <li key={m.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-border py-3 first:border-t-0 sm:flex-nowrap">
-                <span aria-hidden="true" className={`inline-flex size-9 shrink-0 items-center justify-center rounded-sm ${box}`}>
+              <li key={m.id} className="group -mx-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-sm border-t border-border px-2 py-3 transition-colors duration-(--duration-fast) first:border-t-0 hover:bg-surface-2/60 sm:flex-nowrap">
+                <span aria-hidden="true" className={`inline-flex size-9 shrink-0 items-center justify-center rounded-sm transition-transform duration-(--duration-fast) group-hover:scale-105 ${box}`}>
                   <Icon size={16} strokeWidth={1.5} />
                 </span>
                 <div className="flex min-w-0 flex-1 flex-col">

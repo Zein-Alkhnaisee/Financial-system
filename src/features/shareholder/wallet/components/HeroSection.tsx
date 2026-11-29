@@ -1,7 +1,8 @@
 import { Banknote, Landmark, Lock, TrendingUp } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Amount, Button } from '@/ui';
+import { useTilt3D } from '@/hooks/useTilt3D';
+import { Amount, AnimatedNumber, Button } from '@/ui';
 import { BRAND_PATTERN_STYLE } from '@/layouts/brandPattern';
 import type { PortfolioSummary } from '../types/wallet.types.ts';
 
@@ -28,7 +29,7 @@ function greetingKey(hour: number) {
 
 function Tile({ label, marker, children }: { label: string; marker: ReactNode; children: ReactNode }) {
   return (
-    <div className="flex min-w-28 flex-1 flex-col gap-1 rounded-md border border-on-sidebar/15 bg-on-sidebar/8 px-3.5 py-2.5 sm:min-w-32 sm:flex-initial sm:px-4 sm:py-3">
+    <div className="flex min-w-28 flex-1 flex-col gap-1 rounded-md border border-on-sidebar/15 bg-on-sidebar/8 px-3.5 py-2.5 backdrop-blur-sm transition-[transform,background-color,border-color,box-shadow] duration-(--duration-base) hover:-translate-y-0.5 hover:border-on-sidebar/30 hover:bg-on-sidebar/12 hover:shadow-[0_10px_24px_-12px_rgba(0,0,0,0.45)] sm:min-w-32 sm:flex-initial sm:px-4 sm:py-3">
       <span className="flex items-center gap-1.5 text-xs/4.5 text-on-sidebar-muted">
         {marker}
         {label}
@@ -39,7 +40,7 @@ function Tile({ label, marker, children }: { label: string; marker: ReactNode; c
 }
 
 const ON_DARK_ACTION =
-  'inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-sm border border-on-sidebar/25 bg-on-sidebar/8 px-4 text-sm/5 font-medium text-on-sidebar transition-colors hover:bg-sidebar-hover focus-visible:outline-on-sidebar';
+  'inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-sm border border-on-sidebar/25 bg-on-sidebar/8 px-4 text-sm/5 font-medium text-on-sidebar transition-[background-color,border-color,transform] duration-(--duration-fast) hover:border-on-sidebar/40 hover:bg-sidebar-hover active:scale-[0.98] focus-visible:outline-on-sidebar';
 
 function parsePercent(raw: string): number {
   const cleaned = raw.trim().replace(/%/g, '');
@@ -52,22 +53,34 @@ function parsePercent(raw: string): number {
 /** لوحة الرصيد الداكنة: التحية، الإجمالي، الرأس/الربح/المحجوز، الإجراءات الثلاثة، ومخطط نسبة الربح */
 export function HeroSection({ data, firstName, hidden, onWithdrawProfit, onReinvest, onWithdrawCapital }: Props) {
   const { t } = useTranslation();
+  const donutTilt = useTilt3D<HTMLDivElement>({ maxTilt: 6, glareOpacity: 0 });
   const profitPct = parsePercent(data.profitPercent);
 
   const val = (v: string) =>
     hidden ? (
-      <bdi dir="ltr" className="text-lg/7 font-semibold text-on-sidebar tabular-nums">{MASK}</bdi>
+      <bdi key="masked" dir="ltr" className="text-lg/7 font-semibold text-on-sidebar tabular-nums animate-reveal-num">{MASK}</bdi>
     ) : (
-      <Amount value={v} tone="on-sidebar" size="lg" />
+      <span key="visible" className="inline-flex animate-reveal-num">
+        <Amount value={v} tone="on-sidebar" size="lg" animate />
+      </span>
     );
 
   return (
     <section
       aria-label={t('shareholderPortfolio.hero.label')}
       style={BRAND_PATTERN_STYLE}
-      className="bg-sidebar pb-16 pt-8 text-on-sidebar sm:pb-20 sm:pt-10"
+      className="relative overflow-hidden bg-sidebar pb-16 pt-8 text-on-sidebar sm:pb-20 sm:pt-10"
     >
-      <div className="mx-auto flex w-full max-w-[1200px] flex-col items-center gap-8 px-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 -end-20 size-80 rounded-full bg-accent/12 blur-3xl animate-ambient-drift"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-28 -start-24 size-96 rounded-full bg-primary/35 blur-3xl animate-ambient-drift"
+        style={{ animationDelay: '-7s' }}
+      />
+      <div className="relative mx-auto flex w-full max-w-[1200px] flex-col items-center gap-8 px-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex w-full min-w-0 flex-1 flex-col items-start gap-5">
           <p className="m-0 text-sm/5.5 text-on-sidebar-muted">
             {t(`shareholderPortfolio.hero.greeting.${greetingKey(new Date().getHours())}`)}
@@ -79,16 +92,18 @@ export function HeroSection({ data, firstName, hidden, onWithdrawProfit, onReinv
 
           <div data-testid="total-balance" className="flex flex-wrap items-baseline gap-2">
             {hidden ? (
-              <bdi dir="ltr" className="text-3xl/9.5 font-semibold tabular-nums sm:text-4xl/11">
+              <bdi key="masked-total" dir="ltr" className="text-3xl/9.5 font-semibold tabular-nums animate-reveal-num sm:text-4xl/11">
                 {MASK}
               </bdi>
             ) : (
-              <Amount
-                value={data.total}
-                tone="on-sidebar"
-                size="xl"
-                className="sm:text-4xl/11"
-              />
+              <span key="visible-total" className="inline-flex animate-reveal-num">
+                <Amount
+                  value={data.total}
+                  tone="on-sidebar"
+                  size="xl"
+                  className="sm:text-4xl/11"
+                />
+              </span>
             )}
             <bdi dir="ltr" className="text-sm/5 font-medium text-on-sidebar-muted">
               {data.currency}
@@ -133,11 +148,12 @@ export function HeroSection({ data, firstName, hidden, onWithdrawProfit, onReinv
         </div>
 
         <div
-          className="relative size-44 shrink-0 sm:size-48"
+          {...donutTilt}
+          className="rl-tilt-3d relative size-44 shrink-0 rounded-full sm:size-48"
           role="img"
           aria-label={t('shareholderPortfolio.hero.donut', { percent: data.profitPercent })}
         >
-          <svg viewBox="0 0 200 200" className="size-full -rotate-90 -scale-y-100" aria-hidden="true">
+          <svg viewBox="0 0 200 200" className="size-full -rotate-90 -scale-y-100 drop-shadow-[0_10px_18px_rgba(0,0,0,0.28)]" aria-hidden="true">
             {profitPct > 0 && profitPct < 100 ? (
               <>
                 <circle
@@ -148,6 +164,7 @@ export function HeroSection({ data, firstName, hidden, onWithdrawProfit, onReinv
                   strokeWidth="14"
                   strokeLinecap="round"
                   stroke={HERO_PROFIT_RING}
+                  className="animate-arc-draw"
                   strokeDasharray={`${Math.max(0, (profitPct / 100) * C - ARC_GAP)} ${C}`}
                   strokeDashoffset={-ARC_GAP / 2}
                 />
@@ -159,6 +176,8 @@ export function HeroSection({ data, firstName, hidden, onWithdrawProfit, onReinv
                   strokeWidth="14"
                   strokeLinecap="round"
                   stroke={HERO_CAPITAL_RING}
+                  className="animate-arc-draw"
+                  style={{ animationDelay: '120ms' }}
                   strokeDasharray={`${Math.max(0, ((100 - profitPct) / 100) * C - ARC_GAP)} ${C}`}
                   strokeDashoffset={-((profitPct / 100) * C + ARC_GAP / 2)}
                 />
@@ -170,15 +189,18 @@ export function HeroSection({ data, firstName, hidden, onWithdrawProfit, onReinv
                 r={R}
                 fill="none"
                 strokeWidth="14"
+                className="animate-arc-draw"
                 stroke={profitPct >= 100 ? HERO_PROFIT_RING : HERO_CAPITAL_RING}
               />
             )}
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-0.5 text-center">
             <span className="text-xs/4.5 text-on-sidebar-muted">{t('shareholderPortfolio.hero.profitShare')}</span>
-            <bdi dir="ltr" className="text-3xl/9.5 font-semibold tabular-nums">
-              {data.profitPercent}%
-            </bdi>
+            <AnimatedNumber
+              value={data.profitPercent}
+              suffix="%"
+              className="text-3xl/9.5 font-semibold"
+            />
             <span className="text-xs/4.5 text-on-sidebar-muted">{t('shareholderPortfolio.hero.ofTotal')}</span>
           </div>
         </div>
