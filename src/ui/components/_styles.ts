@@ -12,8 +12,10 @@ export function fieldHint(error?: unknown): string {
 
 export function fieldInput(error?: unknown, ...extra: Array<string | false | null | undefined>): string {
   return cx(
-    'rounded-sm border bg-surface px-3 text-base/6 text-text transition-[border-color,box-shadow,background-color] duration-(--duration-fast) [&[dir=ltr]]:text-left',
-    error ? 'border-danger' : 'border-border-control hover:border-primary/60',
+    'rounded-sm border bg-surface px-3 text-base/6 text-text transition-[border-color,box-shadow,background-color] duration-(--duration-fast) focus:outline-none [&[dir=ltr]]:text-left',
+    error
+      ? 'border-danger focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--danger)_16%,transparent)]'
+      : 'border-border-control/80 hover:border-primary/60 focus:border-primary focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--primary)_16%,transparent)]',
     ...extra,
   );
 }

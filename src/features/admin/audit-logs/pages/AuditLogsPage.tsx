@@ -69,28 +69,33 @@ function renderSummaryChange(entry: AuditLogEntry, capitalPrefix: string, isRtl:
   }
 
   const arrow = isRtl ? '←' : '→';
+  const beforePill =
+    'inline-flex items-center rounded-full border border-border bg-surface-2 px-2.5 py-0.5 text-xs/5 font-medium text-text-muted';
+  const afterPill =
+    'inline-flex items-center rounded-full bg-success-soft px-2.5 py-0.5 text-xs/5 font-semibold text-success';
+
   return (
     <span className="inline-flex flex-wrap items-center gap-1.5">
       {summary.before &&
         (summary.isLtr ? (
-          <bdi dir="ltr" className="text-danger line-through tabular-nums">
+          <bdi dir="ltr" className={`${beforePill} tabular-nums`}>
             {summary.before}
           </bdi>
         ) : (
-          <span className="text-danger line-through">{summary.before}</span>
+          <span className={beforePill}>{summary.before}</span>
         ))}
       {summary.before && summary.after && (
-        <span className="text-text-muted" aria-hidden="true">
+        <span className="text-xs text-text-muted/80" aria-hidden="true">
           {arrow}
         </span>
       )}
       {summary.after &&
         (summary.isLtr ? (
-          <bdi dir="ltr" className="font-medium text-success tabular-nums">
+          <bdi dir="ltr" className={`${afterPill} tabular-nums`}>
             {summary.after}
           </bdi>
         ) : (
-          <span className="font-medium text-success">{summary.after}</span>
+          <span className={afterPill}>{summary.after}</span>
         ))}
     </span>
   );

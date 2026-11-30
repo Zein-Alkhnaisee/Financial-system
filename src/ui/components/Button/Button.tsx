@@ -3,11 +3,11 @@ import { cx } from '../../lib/cx.ts';
 
 
 var VARIANT = {
-  primary: 'border-transparent bg-primary font-medium text-on-primary shadow-card enabled:hover:bg-primary-hover enabled:hover:shadow-card-hover',
-  secondary: 'border-border-control bg-surface font-medium text-text enabled:hover:bg-surface-2 enabled:hover:border-primary/40',
-  accent: 'border-transparent bg-accent font-semibold text-on-accent shadow-card enabled:hover:bg-accent-hover enabled:hover:shadow-[0_6px_18px_-4px_rgba(243,179,41,0.5)]',
+  primary: 'border-transparent bg-gradient-to-b from-primary to-primary-hover font-medium text-on-primary shadow-[0_2px_6px_-2px_rgba(86,39,129,0.45),inset_0_1px_0_rgba(255,255,255,0.16)] enabled:hover:brightness-105 enabled:hover:shadow-card-hover',
+  secondary: 'border-border-control/75 bg-surface font-medium text-text shadow-2xs enabled:hover:bg-surface-2 enabled:hover:border-primary/45',
+  accent: 'border-transparent bg-gradient-to-b from-[#F9C646] to-accent font-semibold text-on-accent shadow-[0_3px_10px_-3px_rgba(243,179,41,0.55),inset_0_1px_0_rgba(255,255,255,0.4)] enabled:hover:brightness-105 enabled:hover:shadow-[0_8px_20px_-4px_rgba(243,179,41,0.55)]',
   ghost: 'border-transparent bg-transparent font-medium text-primary-text enabled:hover:bg-primary-soft',
-  danger: 'border-danger bg-surface font-medium text-danger enabled:hover:bg-danger-soft'
+  danger: 'border-danger/70 bg-surface font-medium text-danger enabled:hover:bg-danger-soft enabled:hover:border-danger'
 };
 var SIZE = {
   md: 'h-9 px-4 text-sm/5',

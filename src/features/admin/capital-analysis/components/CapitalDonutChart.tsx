@@ -159,30 +159,40 @@ export function CapitalDonutChart({ summary }: CapitalDonutChartProps) {
             : slice.label;
           const isHovered = hoveredKey === slice.key;
           const isDimmed = hoveredKey !== null && !isHovered;
+          const barWidth = Math.min(100, Math.max(2, slice.basisPoints / 100));
+          const color = chartSliceColor(slice.colorIndex);
           return (
             <li
               key={slice.key}
               onMouseEnter={() => setHoveredKey(slice.key)}
               onMouseLeave={() => setHoveredKey(null)}
               className={cx(
-                'flex cursor-default items-center justify-between gap-3 rounded-sm px-2 py-1 text-sm/5 transition-[background-color,opacity] duration-(--duration-fast)',
+                'flex cursor-default flex-col gap-1.5 rounded-sm px-2.5 py-1.5 text-sm/5 transition-[background-color,opacity] duration-(--duration-fast)',
                 isHovered && 'bg-surface-2',
                 isDimmed && 'opacity-55',
               )}
             >
-              <span className="flex min-w-0 items-center gap-2.5">
-                <span
-                  className="inline-block size-2.5 shrink-0 rounded-[3px]"
-                  style={{ backgroundColor: chartSliceColor(slice.colorIndex) }}
-                  aria-hidden="true"
-                />
-                <span className={slice.isOthers ? 'truncate text-text-muted' : 'truncate text-text'}>
-                  {label}
+              <div className="flex items-center justify-between gap-3">
+                <span className="flex min-w-0 items-center gap-2.5">
+                  <span
+                    className="inline-block size-2.5 shrink-0 rounded-full"
+                    style={{ backgroundColor: color }}
+                    aria-hidden="true"
+                  />
+                  <span className={slice.isOthers ? 'truncate text-text-muted' : 'truncate font-medium text-text'}>
+                    {label}
+                  </span>
                 </span>
+                <bdi dir="ltr" className="shrink-0 font-semibold text-heading tabular-nums">
+                  {slice.sharePercentText}
+                </bdi>
+              </div>
+              <span aria-hidden="true" className="h-1 w-full overflow-hidden rounded-full bg-surface-2">
+                <span
+                  className="block h-full rounded-full transition-all duration-(--duration-slow)"
+                  style={{ width: `${barWidth}%`, backgroundColor: color }}
+                />
               </span>
-              <bdi dir="ltr" className="shrink-0 font-medium text-heading tabular-nums">
-                {slice.sharePercentText}
-              </bdi>
             </li>
           );
         })}

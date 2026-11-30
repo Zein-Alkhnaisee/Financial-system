@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, FileText, Mail, Plus, UserRound } from 'lucide-react';
+import { ArrowDownToLine, ArrowLeft, FileText, Landmark, Mail, Plus, TrendingUp, UserRound, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Amount, AnimatedNumber, Button, StatCard, StatusBadge } from '@/ui';
@@ -26,11 +26,13 @@ const MONEY_CARD = '@container';
 const FLUID_AMOUNT = 'text-[clamp(1.25rem,12.5cqi,1.875rem)]!';
 
 /** مبلغ لكل عملة على حدة: الأولى كبيرة والباقي تحتها. لا جمع بين العملات أبدًا */
-function moneyCard(label: string, items: Money[], tone: Tone, hint: string) {
+function moneyCard(label: string, items: Money[], tone: Tone, hint: string, icon: ReactNode) {
   const [first, ...rest] = items;
   return (
     <StatCard
       label={label}
+      icon={icon}
+      accent={tone}
       value={first ? <Amount value={first.amount} currency={currencyLabel(first.currency)} tone={tone} size="xl" className={FLUID_AMOUNT} /> : <Amount value="0.00" tone="neutral" size="xl" className={FLUID_AMOUNT} />}
       secondary={rest.map((m) => <Amount key={m.currency} value={m.amount} currency={currencyLabel(m.currency)} tone={tone} size="sm" />)}
       hint={hint}
@@ -62,13 +64,17 @@ function Stats({ data }: { data: DashboardData }) {
     <div className="rl-stagger grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
       <StatCard
         label="المساهمون النشطون"
+        accent="primary"
+        icon={<Users size={16} strokeWidth={1.75} />}
         value={data.activeShareholders}
         hint={<>{data.suspendedShareholders} موقوفون · <bdi dir="ltr">+{data.newShareholdersThisMonth}</bdi> هذا الشهر</>}
       />
-      {moneyCard('إجمالي رأس المال', data.totalCapital, 'capital', 'لكل عملة على حدة')}
-      {moneyCard('الأرباح المتاحة', data.availableProfit, 'profit', 'لم تُسحب بعد')}
+      {moneyCard('إجمالي رأس المال', data.totalCapital, 'capital', 'لكل عملة على حدة', <Landmark size={16} strokeWidth={1.75} />)}
+      {moneyCard('الأرباح المتاحة', data.availableProfit, 'profit', 'لم تُسحب بعد', <TrendingUp size={16} strokeWidth={1.75} />)}
       <StatCard
         label="إيداعات نوفمبر"
+        accent="warning"
+        icon={<ArrowDownToLine size={16} strokeWidth={1.75} />}
         value={dep.count}
         hint={dep.lastDate ? <>آخرها <bdi dir="ltr">{isoToDMY(dep.lastDate)}</bdi></> : undefined}
       />

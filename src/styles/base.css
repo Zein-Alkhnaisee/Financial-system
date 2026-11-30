@@ -3,7 +3,15 @@
   /* التمرير داخل #root (لا النافذة) ليتبع اتجاه الصفحة: يسار في العربية، يمين في الإنجليزية */
   html, body { overflow: hidden; }
   #root { overflow-y: auto; overflow-x: hidden; }
-  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 14px; line-height: 22px; }
+  body {
+    margin: 0;
+    background-color: var(--bg);
+    background-image: radial-gradient(ellipse 80% 45% at 50% -12%, color-mix(in srgb, var(--primary) 6%, transparent) 0%, transparent 72%);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 22px;
+  }
   /* حلقة التركيز الافتراضية لكل العناصر. المكوّنات تغيّر لونها أو إزاحتها بفئات focus-visible عند الحاجة */
   :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) {

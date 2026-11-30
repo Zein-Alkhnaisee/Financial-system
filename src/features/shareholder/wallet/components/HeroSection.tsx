@@ -1,4 +1,4 @@
-import { Banknote, Landmark, Lock, TrendingUp } from 'lucide-react';
+import { Banknote, Coins, DollarSign, Euro, Landmark, Lock, TrendingUp } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useTilt3D } from '@/hooks/useTilt3D';
@@ -50,6 +50,13 @@ function parsePercent(raw: string): number {
   return Math.min(100, Math.max(0, tenths / 10));
 }
 
+function CurrencyIcon({ currency, size = 12 }: { currency: string; size?: number }) {
+  const code = currency.toUpperCase();
+  if (code === 'EUR') return <Euro size={size} strokeWidth={2} className="shrink-0 text-accent" aria-hidden="true" />;
+  if (code === 'GOLD') return <Coins size={size} strokeWidth={2} className="shrink-0 text-accent" aria-hidden="true" />;
+  return <DollarSign size={size} strokeWidth={2} className="shrink-0 text-accent" aria-hidden="true" />;
+}
+
 /** لوحة الرصيد الداكنة: التحية، الإجمالي، الرأس/الربح/المحجوز، الإجراءات الثلاثة، ومخطط نسبة الربح */
 export function HeroSection({ data, firstName, hidden, onWithdrawProfit, onReinvest, onWithdrawCapital }: Props) {
   const { t } = useTranslation();
@@ -60,8 +67,12 @@ export function HeroSection({ data, firstName, hidden, onWithdrawProfit, onReinv
     hidden ? (
       <bdi key="masked" dir="ltr" className="text-lg/7 font-semibold text-on-sidebar tabular-nums animate-reveal-num">{MASK}</bdi>
     ) : (
-      <span key="visible" className="inline-flex animate-reveal-num">
+      <span key="visible" className="inline-flex flex-wrap items-baseline gap-1.5 animate-reveal-num">
         <Amount value={v} tone="on-sidebar" size="lg" animate />
+        <span className="inline-flex items-center gap-0.5 text-xs/5 font-medium text-on-sidebar-muted">
+          <CurrencyIcon currency={data.currency} size={12} />
+          <bdi dir="ltr">{data.currency}</bdi>
+        </span>
       </span>
     );
 
@@ -90,7 +101,7 @@ export function HeroSection({ data, firstName, hidden, onWithdrawProfit, onReinv
             {t('shareholderPortfolio.hero.total')}
           </p>
 
-          <div data-testid="total-balance" className="flex flex-wrap items-baseline gap-2">
+          <div data-testid="total-balance" className="flex flex-wrap items-center gap-2.5">
             {hidden ? (
               <bdi key="masked-total" dir="ltr" className="text-3xl/9.5 font-semibold tabular-nums animate-reveal-num sm:text-4xl/11">
                 {MASK}
@@ -105,9 +116,10 @@ export function HeroSection({ data, firstName, hidden, onWithdrawProfit, onReinv
                 />
               </span>
             )}
-            <bdi dir="ltr" className="text-sm/5 font-medium text-on-sidebar-muted">
-              {data.currency}
-            </bdi>
+            <span className="inline-flex items-center gap-1 rounded-full border border-on-sidebar/18 bg-on-sidebar/10 px-2.5 py-0.5 text-xs/5 font-semibold text-on-sidebar backdrop-blur-sm">
+              <CurrencyIcon currency={data.currency} size={13} />
+              <bdi dir="ltr">{data.currency}</bdi>
+            </span>
           </div>
 
           <div className="flex w-full flex-wrap gap-3 sm:w-auto">

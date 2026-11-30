@@ -1,7 +1,8 @@
+import { Coins } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useTilt3D } from '@/hooks/useTilt3D';
-import { Amount, formatAmount } from '@/ui';
-import { currencyLabel } from '@/utils';
+import { Amount, cx, formatAmount } from '@/ui';
+import { currencyLabel, toMinorUnits } from '@/utils';
 import { currencyLongName } from '../services/shareholderDetailsApi.ts';
 import type { ShareholderDetailedWallet } from '../types/shareholderDetails.types.ts';
 
@@ -17,6 +18,12 @@ export function ShareholderWalletCard({ wallet }: ShareholderWalletCardProps) {
   const currencyName = currencyLongName(wallet.currency, i18n.language);
   const hasReservedProfit = wallet.reservedProfit !== '0.00';
   const hasReservedCapital = wallet.reservedCapital !== '0.00';
+  const capMinor = toMinorUnits(wallet.capital);
+  const profMinor = toMinorUnits(wallet.profit);
+  const sumMinor = capMinor + profMinor;
+  const capitalPct = sumMinor > 0n ? Number((capMinor * 100n) / sumMinor) : 100;
+  const profitPct = Math.max(0, 100 - capitalPct);
+  const isGold = wallet.currency === 'GOLD';
 
   return (
     <section
@@ -24,10 +31,24 @@ export function ShareholderWalletCard({ wallet }: ShareholderWalletCardProps) {
       aria-label={t('shareholders.details.wallet.title', { currencyName, currency: wallet.currency })}
       className="rl-tilt-3d flex flex-col gap-4 rounded-md border border-border bg-surface p-4 shadow-card hover:border-primary/25 hover:shadow-card-hover sm:p-6"
     >
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="m-0 text-base/6 font-semibold text-heading sm:text-lg/7">
-          {t('shareholders.details.wallet.title', { currencyName, currency: wallet.currency })}
-        </h2>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5">
+          <span
+            aria-hidden="true"
+            className={cx(
+              'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs/5 font-semibold',
+              isGold
+                ? 'bg-gradient-to-l from-accent/30 to-capital-soft text-capital'
+                : 'bg-primary-soft text-primary-text',
+            )}
+          >
+            {isGold && <Coins size={12} strokeWidth={2} />}
+            <bdi dir="ltr">{wallet.currency}</bdi>
+          </span>
+          <h2 className="m-0 text-base/6 font-semibold text-heading sm:text-lg/7">
+            {t('shareholders.details.wallet.title', { currencyName, currency: wallet.currency })}
+          </h2>
+        </div>
         <span className="text-xs/5 text-text-muted">
           {t('shareholders.details.wallet.lastMovement', { date: wallet.lastMovementLabel })}
         </span>
@@ -87,6 +108,22 @@ export function ShareholderWalletCard({ wallet }: ShareholderWalletCardProps) {
           )}
         </div>
       </div>
+
+      {/* شريط توزيع بصري بين رأس المال والربح */}
+      {sumMinor > 0n && (
+        <div aria-hidden="true" className="flex h-2 w-full overflow-hidden rounded-full bg-surface-2 p-0.5">
+          <div
+            className="h-full rounded-full bg-capital transition-all duration-(--duration-slow)"
+            style={{ width: `${capitalPct}%` }}
+          />
+          {profitPct > 0 && (
+            <div
+              className="ms-0.5 h-full rounded-full bg-success transition-all duration-(--duration-slow)"
+              style={{ width: `${profitPct}%` }}
+            />
+          )}
+        </div>
+      )}
 
       {/* إجمالي الرصيد */}
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-t border-border pt-3">

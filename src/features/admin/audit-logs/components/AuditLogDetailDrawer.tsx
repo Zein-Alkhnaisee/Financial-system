@@ -17,16 +17,21 @@ function renderDiffCell(field: AuditDiffField, side: 'before' | 'after') {
   const isBefore = side === 'before';
   const textValue = isBefore ? field.before : field.after;
   const moneyAmount = isBefore ? field.money?.beforeAmount : field.money?.afterAmount;
+  const pillCls = isBefore
+    ? 'inline-flex items-center rounded-full border border-border bg-surface-2/80 px-2.5 py-0.5 text-xs/5 font-medium text-text-muted'
+    : 'inline-flex items-center rounded-full bg-success-soft px-2.5 py-0.5 text-xs/5 font-semibold text-success';
 
   if (field.money && moneyAmount) {
     return (
-      <Amount
-        value={moneyAmount}
-        currency={currencyLabel(field.money.currency)}
-        tone={isBefore ? 'negative' : 'profit'}
-        size="sm"
-        className={isBefore ? 'line-through' : 'font-medium'}
-      />
+      <span className={pillCls}>
+        <Amount
+          value={moneyAmount}
+          currency={currencyLabel(field.money.currency)}
+          tone={isBefore ? 'neutral' : 'profit'}
+          size="sm"
+          className={isBefore ? 'text-text-muted' : 'font-semibold'}
+        />
+      </span>
     );
   }
 
@@ -34,19 +39,15 @@ function renderDiffCell(field: AuditDiffField, side: 'before' | 'after') {
     return <span className="text-text-muted">—</span>;
   }
 
-  const cls = isBefore
-    ? 'text-danger line-through'
-    : 'font-medium text-success';
-
   if (field.isLtr) {
     return (
-      <bdi dir="ltr" className={`tabular-nums ${cls}`}>
+      <bdi dir="ltr" className={`${pillCls} tabular-nums`}>
         {textValue}
       </bdi>
     );
   }
 
-  return <span className={cls}>{textValue}</span>;
+  return <span className={pillCls}>{textValue}</span>;
 }
 
 /**

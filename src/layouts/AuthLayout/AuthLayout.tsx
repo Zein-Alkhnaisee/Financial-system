@@ -1,15 +1,10 @@
 import type { ReactNode } from 'react';
-import { BRAND_PATTERN_STYLE } from '../brandPattern.ts';
+import { BrandMark } from '@/ui';
 
 function Logo({ brand, tagline, small = false, onLight = false }: { brand: string; tagline?: string; small?: boolean; onLight?: boolean }) {
   return (
     <div className={`inline-flex items-center gap-3 font-semibold ${small ? 'text-base/7' : 'text-xl/7'} ${onLight ? 'text-heading' : 'text-on-sidebar'}`}>
-      <span
-        className={`grid flex-none place-items-center rounded-sm bg-accent font-bold text-on-accent ${small ? 'size-7 text-sm/7' : 'size-8.5 text-lg/7'}`}
-        aria-hidden="true"
-      >
-        {brand.trim().charAt(0)}
-      </span>
+      <BrandMark size={small ? 'sm' : 'md'} />
       {tagline ? (
         <span className="flex flex-col">
           <span>{brand}</span>
@@ -57,22 +52,43 @@ export function AuthSplitLayout({ brand = 'ريملينك', tagline, headline, h
         <div className="flex w-full max-w-95 flex-col animate-page-in">{children}</div>
       </main>
       <aside
-        style={balanced ? BRAND_PATTERN_STYLE : undefined}
-        className={`relative hidden flex-col justify-between gap-8 overflow-hidden bg-sidebar p-12 text-on-sidebar lg:flex ${balanced ? '' : 'bg-[radial-gradient(circle,color-mix(in_srgb,var(--on-sidebar-muted)_18%,transparent)_1px,transparent_1.4px)] bg-[size:22px_22px]'}`}
+        style={{
+          backgroundImage:
+            'radial-gradient(circle at 18% 14%, rgba(243, 179, 41, 0.16) 0%, transparent 42%), radial-gradient(circle at 86% 82%, rgba(122, 79, 168, 0.34) 0%, transparent 48%), linear-gradient(155deg, #210B3B 0%, #311258 48%, #160926 100%)',
+        }}
+        className="relative hidden flex-col justify-between gap-8 overflow-hidden bg-sidebar p-10 text-on-sidebar lg:flex xl:p-12"
       >
+        {/* شبكة معمارية دقيقة متلاشية بدل النقاط التقليدية */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-24 -end-20 size-72 rounded-full bg-accent/14 blur-3xl animate-ambient-drift"
+          className="pointer-events-none absolute inset-0 opacity-25"
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, rgba(196, 168, 232, 0.16) 1px, transparent 1px), linear-gradient(to bottom, rgba(196, 168, 232, 0.16) 1px, transparent 1px)',
+            backgroundSize: '44px 44px',
+            maskImage: 'radial-gradient(ellipse 75% 70% at 50% 45%, black 25%, transparent 100%)',
+            WebkitMaskImage: 'radial-gradient(ellipse 75% 70% at 50% 45%, black 25%, transparent 100%)',
+          }}
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-24 -start-20 size-80 rounded-full bg-primary/40 blur-3xl animate-ambient-drift"
+          className="pointer-events-none absolute -top-24 -end-20 size-80 rounded-full bg-accent/15 blur-3xl animate-ambient-drift"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-24 -start-20 size-96 rounded-full bg-primary/40 blur-3xl animate-ambient-drift"
           style={{ animationDelay: '-6s' }}
         />
-        <div className="relative"><Logo brand={brand} tagline={tagline} /></div>
+        <div className="relative flex items-center justify-between gap-4">
+          <Logo brand={brand} tagline={tagline} />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-on-sidebar/15 bg-on-sidebar/8 px-3 py-1 text-[11px] font-medium text-on-sidebar-muted backdrop-blur-md">
+            <span className="size-1.5 rounded-full bg-success animate-status-pulse" aria-hidden="true" />
+            نظام مالي موثّق
+          </span>
+        </div>
         {visual ? (
           <>
-            <div className="relative flex flex-1 items-center justify-center">{visual}</div>
+            <div className="relative flex flex-1 items-center justify-center py-4">{visual}</div>
             {heading}
           </>
         ) : (

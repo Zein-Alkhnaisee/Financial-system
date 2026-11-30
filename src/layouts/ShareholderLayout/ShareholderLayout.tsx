@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeftRight, ChevronDown, ClipboardList, Eye, EyeOff, LogOut, ShieldCheck, UserRound, Wallet } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { DropdownMenu } from '@/ui';
+import { BrandMark, DropdownMenu } from '@/ui';
 import { OfflineBanner } from '@/components';
 import { PATHS } from '@/configs/paths';
 import { useAuthStore } from '@/store/authStore';
@@ -80,9 +80,7 @@ export function ShareholderLayout() {
       <header style={BRAND_PATTERN_STYLE} className="sticky top-0 z-(--z-sticky) bg-sidebar/95 text-on-sidebar backdrop-blur-md">
         <div className="mx-auto flex w-full max-w-[1200px] flex-wrap items-center gap-x-4 gap-y-2 border-b border-on-sidebar/10 px-4 py-3 sm:px-6">
           <div className="inline-flex shrink-0 items-center gap-2.5">
-            <span aria-hidden="true" className="grid size-9 place-items-center rounded-sm bg-accent text-base font-bold text-on-accent">
-              {brand.trim().charAt(0)}
-            </span>
+            <BrandMark size="md" />
             <span className="flex flex-col leading-tight">
               <span className="text-base/5 font-semibold">{brand}</span>
               <span className="text-xs/4.5 text-on-sidebar-muted">{t('shareholderAuth.brandTagline')}</span>
