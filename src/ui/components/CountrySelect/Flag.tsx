@@ -35,6 +35,14 @@ const tri = (top: string, mid: string, bottom: string) => (
   </>
 );
 
+const vtri = (left: string, mid: string, right: string) => (
+  <>
+    <rect width="10" height="20" fill={left} />
+    <rect x="10" width="10" height="20" fill={mid} />
+    <rect x="20" width="10" height="20" fill={right} />
+  </>
+);
+
 const FLAGS: Record<string, ReactNode> = {
   SY: (
     <>
@@ -56,6 +64,18 @@ const FLAGS: Record<string, ReactNode> = {
       {tri('#000000', '#FFFFFF', '#007A3D')}
       <polygon points="0,0 14,10 0,20" fill="#CE1126" />
       <polygon points={starPoints(5, 10, 1.8)} fill="#FFFFFF" />
+    </>
+  ),
+  PS: (
+    <>
+      {tri('#000000', '#FFFFFF', '#007A3D')}
+      <polygon points="0,0 12,10 0,20" fill="#CE1126" />
+    </>
+  ),
+  IQ: (
+    <>
+      {tri('#CE1126', '#FFFFFF', '#000000')}
+      <rect x="9" y="9" width="12" height="2" rx="0.8" fill="#007A3D" />
     </>
   ),
   SA: (
@@ -91,10 +111,57 @@ const FLAGS: Record<string, ReactNode> = {
       <polygon points={serrated(5, 8, 12)} fill="#FFFFFF" />
     </>
   ),
+  OM: (
+    <>
+      {tri('#FFFFFF', '#DB161B', '#008000')}
+      <rect width="9" height="20" fill="#DB161B" />
+    </>
+  ),
+  YE: tri('#CE1126', '#FFFFFF', '#000000'),
   EG: (
     <>
       {tri('#CE1126', '#FFFFFF', '#000000')}
       <circle cx="15" cy="10" r="2" fill="#C09300" />
+    </>
+  ),
+  LY: (
+    <>
+      <rect width="30" height="5" fill="#E70013" />
+      <rect y="5" width="30" height="10" fill="#000000" />
+      <rect y="15" width="30" height="5" fill="#239E46" />
+      <circle cx="14.5" cy="10" r="2.6" fill="#FFFFFF" />
+      <circle cx="15.4" cy="10" r="2.1" fill="#000000" />
+      <polygon points={starPoints(17.8, 10, 1.2)} fill="#FFFFFF" />
+    </>
+  ),
+  TN: (
+    <>
+      <rect width="30" height="20" fill="#E70013" />
+      <circle cx="15" cy="10" r="5.2" fill="#FFFFFF" />
+      <circle cx="15.5" cy="10" r="3.4" fill="#E70013" />
+      <circle cx="16.4" cy="10" r="2.7" fill="#FFFFFF" />
+      <polygon points={starPoints(16.8, 10, 1.5)} fill="#E70013" />
+    </>
+  ),
+  DZ: (
+    <>
+      <rect width="15" height="20" fill="#006633" />
+      <rect x="15" width="15" height="20" fill="#FFFFFF" />
+      <circle cx="15" cy="10" r="4.4" fill="#D21034" />
+      <circle cx="16.2" cy="10" r="3.5" fill="#FFFFFF" />
+      <polygon points={starPoints(17.2, 10, 1.6)} fill="#D21034" />
+    </>
+  ),
+  MA: (
+    <>
+      <rect width="30" height="20" fill="#C1272D" />
+      <polygon points={starPoints(15, 10, 4.2)} fill="none" stroke="#006233" strokeWidth="1.2" />
+    </>
+  ),
+  SD: (
+    <>
+      {tri('#D21034', '#FFFFFF', '#000000')}
+      <polygon points="0,0 12,10 0,20" fill="#007229" />
     </>
   ),
   TR: (
@@ -112,6 +179,119 @@ const FLAGS: Record<string, ReactNode> = {
       <rect width="30" height="20" fill="#006AA7" />
       <rect x="9" width="3.5" height="20" fill="#FECC00" />
       <rect y="8.25" width="30" height="3.5" fill="#FECC00" />
+    </>
+  ),
+  FR: vtri('#002395', '#FFFFFF', '#ED2939'),
+  IT: vtri('#009246', '#FFFFFF', '#CE2B37'),
+  BE: vtri('#000000', '#FAE042', '#ED2939'),
+  RO: vtri('#002B7F', '#FCD116', '#CE1126'),
+  AT: tri('#ED2939', '#FFFFFF', '#ED2939'),
+  ES: (
+    <>
+      <rect width="30" height="20" fill="#AA151B" />
+      <rect y="5" width="30" height="10" fill="#F1BF00" />
+    </>
+  ),
+  CH: (
+    <>
+      <rect width="30" height="20" fill="#D52B1E" />
+      <rect x="13" y="4.5" width="4" height="11" fill="#FFFFFF" />
+      <rect x="9.5" y="8" width="11" height="4" fill="#FFFFFF" />
+    </>
+  ),
+  NO: (
+    <>
+      <rect width="30" height="20" fill="#BA0C2F" />
+      <rect x="8.5" width="5" height="20" fill="#FFFFFF" />
+      <rect y="7.5" width="30" height="5" fill="#FFFFFF" />
+      <rect x="9.7" width="2.6" height="20" fill="#00205B" />
+      <rect y="8.7" width="30" height="2.6" fill="#00205B" />
+    </>
+  ),
+  DK: (
+    <>
+      <rect width="30" height="20" fill="#C60C30" />
+      <rect x="9" width="3.4" height="20" fill="#FFFFFF" />
+      <rect y="8.3" width="30" height="3.4" fill="#FFFFFF" />
+    </>
+  ),
+  GR: (
+    <>
+      <rect width="30" height="20" fill="#0D5EAF" />
+      {[2.2, 6.7, 11.1, 15.6].map((y) => (
+        <rect key={y} y={y} width="30" height="2.2" fill="#FFFFFF" />
+      ))}
+      <rect width="11" height="11" fill="#0D5EAF" />
+      <rect x="4.5" width="2" height="11" fill="#FFFFFF" />
+      <rect y="4.5" width="11" height="2" fill="#FFFFFF" />
+    </>
+  ),
+  CY: (
+    <>
+      <rect width="30" height="20" fill="#FFFFFF" />
+      <ellipse cx="15" cy="9.5" rx="6" ry="3.6" fill="#D57800" />
+      <path d="M10 15.2 Q15 17.5 20 15.2" fill="none" stroke="#4E5B31" strokeWidth="1.4" strokeLinecap="round" />
+    </>
+  ),
+  PL: (
+    <>
+      <rect width="30" height="10" fill="#FFFFFF" />
+      <rect y="10" width="30" height="10" fill="#DC143C" />
+    </>
+  ),
+  CA: (
+    <>
+      <rect width="7.5" height="20" fill="#FF0000" />
+      <rect x="7.5" width="15" height="20" fill="#FFFFFF" />
+      <rect x="22.5" width="7.5" height="20" fill="#FF0000" />
+      <polygon points={starPoints(15, 10, 3.8)} fill="#FF0000" />
+    </>
+  ),
+  AU: (
+    <>
+      <rect width="30" height="20" fill="#012169" />
+      <rect width="13" height="10" fill="#012169" />
+      <path d="M0,0 13,10 M13,0 0,10" stroke="#FFFFFF" strokeWidth="1.8" />
+      <path d="M6.5,0 V10 M0,5 H13" stroke="#FFFFFF" strokeWidth="2.8" />
+      <path d="M6.5,0 V10 M0,5 H13" stroke="#C8102E" strokeWidth="1.4" />
+      <circle cx="22" cy="6" r="1.1" fill="#FFFFFF" />
+      <circle cx="25" cy="10" r="1" fill="#FFFFFF" />
+      <circle cx="22" cy="14" r="1.2" fill="#FFFFFF" />
+      <circle cx="7" cy="15" r="1.5" fill="#FFFFFF" />
+    </>
+  ),
+  MY: (
+    <>
+      <rect width="30" height="20" fill="#FFFFFF" />
+      {Array.from({ length: 7 }, (_, i) => (
+        <rect key={i} y={(i * 20) / 6.5} width="30" height={20 / 13} fill="#CC0001" />
+      ))}
+      <rect width="14" height="11" fill="#010066" />
+      <circle cx="6.2" cy="5.5" r="3" fill="#FFCC00" />
+      <circle cx="7.2" cy="5.5" r="2.4" fill="#010066" />
+      <polygon points={starPoints(10.2, 5.5, 1.5)} fill="#FFCC00" />
+    </>
+  ),
+  IN: (
+    <>
+      {tri('#FF9933', '#FFFFFF', '#138808')}
+      <circle cx="15" cy="10" r="2.2" fill="none" stroke="#000080" strokeWidth="0.9" />
+    </>
+  ),
+  CN: (
+    <>
+      <rect width="30" height="20" fill="#DE2910" />
+      <polygon points={starPoints(6.5, 6.5, 3)} fill="#FFDE00" />
+      <circle cx="11.5" cy="3.5" r="0.8" fill="#FFDE00" />
+      <circle cx="13" cy="6" r="0.8" fill="#FFDE00" />
+      <circle cx="12.5" cy="8.8" r="0.8" fill="#FFDE00" />
+      <circle cx="10.5" cy="10.8" r="0.8" fill="#FFDE00" />
+    </>
+  ),
+  JP: (
+    <>
+      <rect width="30" height="20" fill="#FFFFFF" />
+      <circle cx="15" cy="10" r="5.2" fill="#BC002D" />
     </>
   ),
   GB: (

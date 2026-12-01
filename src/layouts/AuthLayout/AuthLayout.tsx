@@ -46,10 +46,10 @@ export function AuthSplitLayout({ brand = 'ريملينك', tagline, headline, h
     </div>
   );
   return (
-    <div className={`grid min-h-full grid-cols-[minmax(0,1fr)] bg-bg ${balanced ? 'lg:grid-cols-2' : 'lg:grid-cols-[minmax(0,5fr)_minmax(0,3fr)]'}`}>
-      <main className="flex flex-col items-center justify-center gap-6 px-4 py-6 sm:gap-8 sm:px-6 sm:py-8">
+    <div className={`grid min-h-full grid-cols-[minmax(0,1fr)] bg-bg ${balanced ? 'lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]' : 'lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]'}`}>
+      <main className="flex flex-col items-center justify-center gap-6 px-4 py-8 sm:gap-8 sm:px-8 sm:py-10 lg:px-12">
         <div className="self-stretch lg:hidden"><Logo brand={brand} tagline={tagline} onLight /></div>
-        <div className="flex w-full max-w-95 flex-col animate-page-in">{children}</div>
+        <div className="flex w-full max-w-[440px] flex-col animate-page-in">{children}</div>
       </main>
       <aside
         style={{

@@ -1,7 +1,6 @@
 import { useState, type ChangeEvent, type FocusEvent } from 'react';
 import { AsYouType } from 'libphonenumber-js';
 import { fieldShell } from '../_field.ts';
-import { FIELD_SINGLE, fieldInput } from '../_styles.ts';
 import { cx } from '../../lib/cx.ts';
 import { CountrySelect } from '../CountrySelect/CountrySelect.tsx';
 import { COUNTRIES, findByDial, findByIso, type CountryOption } from '../CountrySelect/countries.ts';
@@ -76,18 +75,34 @@ export function PhoneInput(props: PhoneInputProps) {
 
   return fieldShell(
     props,
-    <div className="flex gap-2" dir="ltr">
-      <CountrySelect value={iso} onChange={selectCountry} countries={countries} disabled={props.disabled} error={Boolean(props.error)} />
+    <div
+      dir="ltr"
+      className={cx(
+        'flex h-11 w-full items-stretch overflow-hidden rounded-sm border bg-surface transition-[border-color,box-shadow,background-color] duration-(--duration-fast)',
+        props.error
+          ? 'border-danger focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--danger)_16%,transparent)]'
+          : 'border-border-control/80 hover:border-primary/60 focus-within:border-primary focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--primary)_16%,transparent)]',
+        props.disabled && 'opacity-60',
+      )}
+    >
+      <CountrySelect
+        embedded
+        value={iso}
+        onChange={selectCountry}
+        countries={countries}
+        disabled={props.disabled}
+        error={Boolean(props.error)}
+      />
       <input
         id={props.id}
         type="tel"
         inputMode="tel"
         autoComplete="tel"
         dir="ltr"
-        className={cx(fieldInput(props.error, FIELD_SINGLE), 'min-w-0 flex-auto text-left tabular-nums')}
+        className="h-full min-w-0 flex-auto border-0 bg-transparent px-3.5 text-left text-base/6 text-text tabular-nums placeholder:text-text-muted/70 focus:outline-none disabled:cursor-not-allowed"
         value={props.value}
         defaultValue={props.defaultValue}
-        placeholder={props.placeholder}
+        placeholder={props.placeholder ?? '933 765 210'}
         required={props.required}
         disabled={props.disabled}
         onChange={handleChange}
