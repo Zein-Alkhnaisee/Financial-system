@@ -30,7 +30,7 @@ export function LanguageToggle({ className, tone = 'default' }: LanguageTogglePr
       title={ariaLabel}
       onClick={() => void changeLanguage(next)}
     >
-      <Globe size={tone === 'sidebar' ? 16 : 15} strokeWidth={2} className={cx('shrink-0', tone === 'sidebar' ? 'text-violet-300' : 'text-primary-text')} aria-hidden="true" />
+      <Globe size={tone === 'sidebar' ? 16 : 15} strokeWidth={2} className={cx('shrink-0', tone === 'sidebar' ? 'text-on-sidebar-muted' : 'text-primary-text')} aria-hidden="true" />
       <span>{tone === 'sidebar' ? (next === 'en' ? 'English' : 'العربية') : next === 'en' ? 'EN' : 'عربي'}</span>
     </button>
   );

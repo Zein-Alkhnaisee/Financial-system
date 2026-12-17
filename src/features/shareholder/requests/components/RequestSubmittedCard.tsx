@@ -39,7 +39,7 @@ export function RequestSubmittedCard({
         aria-hidden="true"
         className="flex size-16 items-center justify-center rounded-full bg-success-soft text-success animate-check-ring"
       >
-        <span className="flex size-12 items-center justify-center rounded-full bg-success text-on-primary shadow-[0_8px_20px_-6px_rgba(22,101,52,0.55)]">
+        <span className="flex size-12 items-center justify-center rounded-full bg-success text-on-primary shadow-[0_8px_20px_-6px_rgba(49,101,81,0.55)]">
           <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
             <path d="M5 13l4 4L19 7" strokeDasharray="36" className="animate-check-draw" />
           </svg>

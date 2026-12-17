@@ -11,7 +11,7 @@ const R = 82;
 const C = 2 * Math.PI * R;
 const ARC_GAP = 20;
 /** درجات رأس المال والربح المخصّصة للخلفية الداكنة للوحة المحفظة (متطابقة مع التصميم المرجعي) */
-const HERO_CAPITAL_RING = '#C4A77D';
+const HERO_CAPITAL_RING = '#73AAF5';
 const HERO_PROFIT_RING = '#6FA886';
 
 interface Props {

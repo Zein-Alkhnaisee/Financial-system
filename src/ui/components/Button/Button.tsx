@@ -3,9 +3,9 @@ import { cx } from '../../lib/cx.ts';
 
 
 var VARIANT = {
-  primary: 'border-transparent bg-gradient-to-b from-primary to-primary-hover font-medium text-on-primary shadow-[0_2px_6px_-2px_rgba(86,39,129,0.45),inset_0_1px_0_rgba(255,255,255,0.16)] enabled:hover:brightness-105 enabled:hover:shadow-card-hover',
+  primary: 'border-transparent bg-gradient-to-b from-primary to-primary-hover font-medium text-on-primary shadow-[0_2px_6px_-2px_rgba(21,83,179,0.45),inset_0_1px_0_rgba(255,255,255,0.16)] enabled:hover:brightness-105 enabled:hover:shadow-card-hover',
   secondary: 'border-border-control/75 bg-surface font-medium text-text shadow-2xs enabled:hover:bg-surface-2 enabled:hover:border-primary/45',
-  accent: 'border-transparent bg-gradient-to-b from-[#F9C646] to-accent font-semibold text-on-accent shadow-[0_3px_10px_-3px_rgba(243,179,41,0.55),inset_0_1px_0_rgba(255,255,255,0.4)] enabled:hover:brightness-105 enabled:hover:shadow-[0_8px_20px_-4px_rgba(243,179,41,0.55)]',
+  accent: 'border-transparent bg-gradient-to-b from-[#FDD974] to-accent font-semibold text-on-accent shadow-[0_3px_10px_-3px_rgba(247,188,70,0.55),inset_0_1px_0_rgba(255,255,255,0.4)] enabled:hover:brightness-105 enabled:hover:shadow-[0_8px_20px_-4px_rgba(247,188,70,0.55)]',
   ghost: 'border-transparent bg-transparent font-medium text-primary-text enabled:hover:bg-primary-soft',
   danger: 'border-danger/70 bg-surface font-medium text-danger enabled:hover:bg-danger-soft enabled:hover:border-danger'
 };

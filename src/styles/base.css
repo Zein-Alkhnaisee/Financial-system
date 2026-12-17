@@ -25,13 +25,14 @@
 ::view-transition-old(root) { z-index: 1; }
 ::view-transition-new(root) { z-index: 9999; }
 
-/* تدرّج وحد فاصل هادئ للشريط الجانبي في الوضع الداكن */
-:root[data-theme="dark"] .rl-sidebar-surface { background: linear-gradient(180deg, #211632 0%, #170F23 100%); border-inline-end: 1px solid var(--border); }
+/* خلفية الشريط الجانبي: كحلي غامق في الوضع الفاتح، وتدرّج داكن في الوضع الداكن */
+.rl-sidebar-surface { background: #0A1F51; }
+:root[data-theme="dark"] .rl-sidebar-surface { background: linear-gradient(180deg, #13213D 0%, #0C1730 100%); border-inline-end: 1px solid var(--border); }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]):not([data-theme="dark"]) .rl-sidebar-surface { background: linear-gradient(180deg, #211632 0%, #170F23 100%); border-inline-end: 1px solid var(--border); }
+  :root:not([data-theme="light"]):not([data-theme="dark"]) .rl-sidebar-surface { background: linear-gradient(180deg, #13213D 0%, #0C1730 100%); border-inline-end: 1px solid var(--border); }
 }
 
-/* شريط تمرير بنفسجي بهوية النظام */
+/* شريط تمرير أزرق بهوية النظام */
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
@@ -80,7 +81,7 @@
   background: radial-gradient(
     circle at var(--glare-x) var(--glare-y),
     rgba(255, 255, 255, 0.55) 0%,
-    rgba(243, 179, 41, 0.14) 36%,
+    rgba(247,188,70, 0.14) 36%,
     transparent 68%
   );
 }

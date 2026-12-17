@@ -1,0 +1,77 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { AdminLayout } from '@/layouts/AdminLayout';
+import { mockAdminSession } from '@/mocks/adminSessions.mock';
+import { useAuthStore } from '@/store/authStore';
+import { ProfilePage } from './ProfilePage.tsx';
+import { changePasswordSchema } from './schemas.ts';
+
+vi.mock('@/configs/env', () => ({ env: { apiUrl: '', useMocks: true } }));
+
+function renderProfile(search = '') {
+    const s = mockAdminSession('super-a@reemlink.test');
+    useAuthStore.setState({ token: s.token, role: 'admin', user: s.user, permissions: s.permissions });
+    render(
+        <MemoryRouter initialEntries={[`/admin/profile${search}`]}>
+            <Routes>
+                <Route path="/admin/login" element={<p>admin-login</p>} />
+                <Route path="/admin" element={<AdminLayout />}>
+                    <Route path="profile" element={<ProfilePage />} />
+                </Route>
+            </Routes>
+        </MemoryRouter>,
+    );
+}
+
+const fill = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+
+describe('changePasswordSchema', () => {
+    const ok = { current: 'old-pass1', password: 'new-pass1', confirm: 'new-pass1' };
+    it('يقبل بيانات صحيحة', () => expect(changePasswordSchema.safeParse(ok).success).toBe(true));
+    it('يرفض كلمة ضعيفة', () => expect(changePasswordSchema.safeParse({ ...ok, password: 'abc', confirm: 'abc' }).success).toBe(false));
+    it('يرفض عدم التطابق', () => expect(changePasswordSchema.safeParse({ ...ok, confirm: 'other-pass1' }).success).toBe(false));
+    it('يرفض كلمة جديدة مطابقة للحالية', () => expect(changePasswordSchema.safeParse({ ...ok, current: 'new-pass1' }).success).toBe(false));
+});
+
+describe('ProfilePage', () => {
+    beforeEach(() => useAuthStore.getState().logout());
+
+    it('يعرض بيانات المستخدم من الـ store', () => {
+        renderProfile();
+        expect(screen.getByRole('heading', { name: 'سامر خليل' })).toBeInTheDocument();
+        expect(screen.getByText('super-a@reemlink.test')).toBeInTheDocument();
+        expect(screen.queryByRole('dialog')).toBeNull();
+    });
+
+    it('?action=change-password يفتح النافذة تلقائيًا', () => {
+        renderProfile('?action=change-password');
+        expect(screen.getByRole('dialog', { name: 'تغيير كلمة المرور' })).toBeInTheDocument();
+    });
+
+    it('كلمة حالية خاطئة: رسالة الخطأ وتبقى الجلسة', async () => {
+        renderProfile('?action=change-password');
+        fill('كلمة المرور الحالية', 'wrong-password');
+        fill('كلمة المرور الجديدة', 'new-pass1');
+        fill('تأكيد كلمة المرور الجديدة', 'new-pass1');
+        fireEvent.click(screen.getByRole('button', { name: 'حفظ كلمة المرور' }));
+        expect(await screen.findByText('كلمة المرور الحالية غير صحيحة.')).toBeInTheDocument();
+        expect(useAuthStore.getState().token).not.toBeNull();
+    });
+
+    it('نجاح: logout ثم التحويل لشاشة الدخول', async () => {
+        renderProfile('?action=change-password');
+        fill('كلمة المرور الحالية', 'old-pass1');
+        fill('كلمة المرور الجديدة', 'new-pass1');
+        fill('تأكيد كلمة المرور الجديدة', 'new-pass1');
+        fireEvent.click(screen.getByRole('button', { name: 'حفظ كلمة المرور' }));
+        await waitFor(() => expect(screen.getByText('admin-login')).toBeInTheDocument());
+        expect(useAuthStore.getState().token).toBeNull();
+    });
+
+    it('زر تسجيل الخروج يفتح نافذة التأكيد الموجودة في الإطار', () => {
+        renderProfile();
+        fireEvent.click(screen.getAllByRole('button', { name: 'تسجيل الخروج' })[0]);
+        expect(screen.getByRole('alertdialog', { name: 'تسجيل الخروج؟' })).toBeInTheDocument();
+    });
+});
