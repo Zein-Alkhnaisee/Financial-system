@@ -100,7 +100,7 @@ export function ThemeToggle(props: ThemeToggleProps) {
         aria-hidden="true"
         className={cx(
           'absolute inset-0 inline-flex items-center justify-center transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
-          props.tone === 'sidebar' ? 'text-amber-300 drop-shadow-[0_0_6px_rgba(252,211,77,0.45)]' : 'text-capital',
+          props.tone === 'sidebar' ? 'text-[color:var(--nav-sun)] drop-shadow-[0_0_6px_rgba(252,211,77,0.45)]' : 'text-capital',
           isDark ? 'rotate-90 scale-50 opacity-0' : 'rotate-0 scale-100 opacity-100',
         )}
       >
@@ -110,7 +110,7 @@ export function ThemeToggle(props: ThemeToggleProps) {
         aria-hidden="true"
         className={cx(
           'absolute inset-0 inline-flex items-center justify-center transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
-          props.tone === 'sidebar' ? 'text-on-sidebar' : 'text-primary-text',
+          props.tone === 'sidebar' ? 'text-on-sidebar group-hover:text-[color:var(--nav-hover-text)]' : 'text-primary-text',
           isDark ? 'rotate-0 scale-100 opacity-100' : '-rotate-90 scale-50 opacity-0',
         )}
       >
@@ -126,7 +126,7 @@ export function ThemeToggle(props: ThemeToggleProps) {
       type="button"
       className={cx(
         props.tone === 'sidebar'
-          ? 'inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-sm border-0 bg-transparent px-3 text-xs font-semibold text-on-sidebar transition duration-200 hover:bg-sidebar-hover focus-visible:outline-on-sidebar active:scale-95'
+          ? 'group inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-sm border-0 bg-transparent px-3 text-xs font-semibold text-on-sidebar transition duration-200 hover:bg-sidebar-hover hover:text-[color:var(--nav-hover-text)] focus-visible:outline-on-sidebar active:scale-95'
           : 'relative inline-flex size-9.5 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-border bg-surface-2 p-0 text-heading transition duration-200 hover:border-primary-text hover:bg-primary-soft active:scale-95',
         props.className,
       )}

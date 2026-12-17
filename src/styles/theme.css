@@ -46,7 +46,7 @@
    text-xs/4.5 = caption، text-sm/5 = label، text-sm/5.5 = body، text-base/6.5 = body-lg،
    text-lg/7 = heading، text-2xl/8 = title، text-3xl/9.5 = amount-xl */
 @theme {
-  --color-scrim: rgba(12, 11, 20, 0.55);
+  --color-scrim: rgba(11,16,28, 0.55);
   --animate-skeleton: skeleton-shimmer 1.6s ease-in-out infinite;
   --animate-backdrop-in: backdrop-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-dialog-in: dialog-in 240ms cubic-bezier(0.22, 1, 0.36, 1) backwards;

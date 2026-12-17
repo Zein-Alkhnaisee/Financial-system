@@ -51,7 +51,7 @@ function AdminControlVisual() {
               key={i}
               className={`w-full origin-bottom rounded-t-[5px] animate-bar-grow ${
                 i === BARS.length - 1
-                  ? 'bg-gradient-to-t from-accent/70 to-[#FAD063] shadow-[0_0_12px_rgba(243,179,41,0.45)]'
+                  ? 'bg-gradient-to-t from-accent/70 to-[#FDD974] shadow-[0_0_12px_rgba(247,188,70,0.45)]'
                   : 'bg-gradient-to-t from-on-sidebar/15 to-on-sidebar/40'
               }`}
               style={{ height: `${pct}%`, animationDelay: `${i * 70}ms` }}
@@ -80,7 +80,7 @@ function AdminControlVisual() {
 
       {/* شارة أمان طافية بعمق 3D */}
       <div
-        className="absolute -bottom-1 -start-2 flex items-center gap-2 rounded-full border border-on-sidebar/20 bg-[#23103C]/95 px-3.5 py-2 text-xs font-medium text-on-sidebar shadow-[0_14px_30px_-8px_rgba(0,0,0,0.65)] backdrop-blur-xl animate-float-slow"
+        className="absolute -bottom-1 -start-2 flex items-center gap-2 rounded-full border border-on-sidebar/20 bg-[#0F2F66]/95 px-3.5 py-2 text-xs font-medium text-on-sidebar shadow-[0_14px_30px_-8px_rgba(0,0,0,0.65)] backdrop-blur-xl animate-float-slow"
         style={{ '--z': '44px' } as CSSProperties}
       >
         <ShieldCheck size={14} className="text-accent" />

@@ -92,10 +92,10 @@ export function ProfitChart({ data, hidden }: { data: PortfolioSummary; hidden: 
                     className={cx(
                       'w-8 origin-bottom rounded-t-[10px] animate-bar-grow transition-[filter,transform,background-color,box-shadow] duration-(--duration-fast) sm:w-12',
                       latest
-                        ? 'bg-gradient-to-t from-success to-[#22C55E] shadow-[0_8px_18px_-6px_rgba(22,101,52,0.5)]'
+                        ? 'bg-gradient-to-t from-success to-[#4F9A7B] shadow-[0_8px_18px_-6px_rgba(49,101,81,0.5)]'
                         : 'bg-gradient-to-t from-success-soft to-success/35',
                       isHovered && 'scale-x-[1.06] brightness-105',
-                      isHovered && !latest && 'from-success/55 to-success/80 shadow-[0_8px_16px_-6px_rgba(22,101,52,0.35)]',
+                      isHovered && !latest && 'from-success/55 to-success/80 shadow-[0_8px_16px_-6px_rgba(49,101,81,0.35)]',
                     )}
                     style={{
                       height: `${barHeightPx(minors[idx], maxMinor)}px`,

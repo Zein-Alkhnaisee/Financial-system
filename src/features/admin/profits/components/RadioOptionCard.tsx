@@ -7,7 +7,7 @@ interface RadioOptionCardProps {
   onSelect: () => void;
 }
 
-/** بطاقة خيار راديو قابلة للنقر بنفس هوية التصميم (إطار بنفسجي وخلفية ناعمة عند الاختيار) */
+/** بطاقة خيار راديو قابلة للنقر بنفس هوية التصميم (إطار أزرق وخلفية ناعمة عند الاختيار) */
 export function RadioOptionCard({ name, value, checked, title, description, onSelect }: RadioOptionCardProps) {
   return (
     <label

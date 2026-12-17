@@ -77,7 +77,7 @@ function WealthShowcaseVisual() {
         {/* شريط فصل رأس المال عن الربح */}
         <div className="mt-5 flex flex-col gap-2">
           <div className="flex h-2 w-full overflow-hidden rounded-full bg-on-sidebar/10 p-0.5">
-            <div className="h-full w-[76%] rounded-full bg-gradient-to-l from-accent to-[#D49212]" />
+            <div className="h-full w-[76%] rounded-full bg-gradient-to-l from-accent to-[#D9A238]" />
             <div className="ms-1 h-full w-[24%] rounded-full bg-gradient-to-l from-[#4ADE80] to-[#16A34A]" />
           </div>
           <div className="flex items-center justify-between text-[11px] text-on-sidebar-muted">
@@ -95,7 +95,7 @@ function WealthShowcaseVisual() {
 
       {/* بطاقة علوية عائمة بعمق 3D أعلى */}
       <div
-        className="absolute -top-1 -end-3 flex items-center gap-2.5 rounded-[14px] border border-on-sidebar/20 bg-[#23103C]/90 px-3.5 py-2.5 shadow-[0_18px_34px_-10px_rgba(0,0,0,0.65)] backdrop-blur-xl animate-float-slow"
+        className="absolute -top-1 -end-3 flex items-center gap-2.5 rounded-[14px] border border-on-sidebar/20 bg-[#0F2F66]/90 px-3.5 py-2.5 shadow-[0_18px_34px_-10px_rgba(0,0,0,0.65)] backdrop-blur-xl animate-float-slow"
         style={{ '--z': '48px' } as CSSProperties}
       >
         <span className="grid size-8 place-items-center rounded-[10px] bg-success/20 text-[#4ADE80]">
@@ -109,7 +109,7 @@ function WealthShowcaseVisual() {
 
       {/* بطاقة سفلية عائمة بعمق 3D */}
       <div
-        className="absolute -bottom-1 -start-3 flex items-center gap-2.5 rounded-[14px] border border-on-sidebar/20 bg-[#23103C]/90 px-3.5 py-2.5 shadow-[0_18px_34px_-10px_rgba(0,0,0,0.65)] backdrop-blur-xl animate-float-slow-alt"
+        className="absolute -bottom-1 -start-3 flex items-center gap-2.5 rounded-[14px] border border-on-sidebar/20 bg-[#0F2F66]/90 px-3.5 py-2.5 shadow-[0_18px_34px_-10px_rgba(0,0,0,0.65)] backdrop-blur-xl animate-float-slow-alt"
         style={{ '--z': '42px', animationDelay: '0.9s' } as CSSProperties}
       >
         <span className="grid size-8 place-items-center rounded-[10px] bg-accent/20 text-accent">

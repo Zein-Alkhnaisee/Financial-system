@@ -46,7 +46,7 @@ export function AuthSplitLayout({ brand = 'ريملينك', tagline, headline, h
     </div>
   );
   return (
-    <div className={`grid min-h-full grid-cols-[minmax(0,1fr)] bg-bg ${balanced ? 'lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]' : 'lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]'}`}>
+    <div className={`grid min-h-full grid-cols-[minmax(0,1fr)] bg-[#F4F7FF] ${balanced ? 'lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]' : 'lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]'}`}>
       <main className="flex flex-col items-center justify-center gap-6 px-4 py-8 sm:gap-8 sm:px-8 sm:py-10 lg:px-12">
         <div className="self-stretch lg:hidden"><Logo brand={brand} tagline={tagline} onLight /></div>
         <div className="flex w-full max-w-[440px] flex-col animate-page-in">{children}</div>
@@ -54,7 +54,7 @@ export function AuthSplitLayout({ brand = 'ريملينك', tagline, headline, h
       <aside
         style={{
           backgroundImage:
-            'radial-gradient(circle at 18% 14%, rgba(243, 179, 41, 0.16) 0%, transparent 42%), radial-gradient(circle at 86% 82%, rgba(122, 79, 168, 0.34) 0%, transparent 48%), linear-gradient(155deg, #210B3B 0%, #311258 48%, #160926 100%)',
+            'radial-gradient(circle at 18% 14%, rgba(247,188,70, 0.16) 0%, transparent 42%), radial-gradient(circle at 86% 82%, rgba(21,83,179, 0.34) 0%, transparent 48%), linear-gradient(155deg, #0F2F66 0%, #1344AB 48%, #0B2147 100%)',
         }}
         className="relative hidden flex-col justify-between gap-8 overflow-hidden bg-sidebar p-10 text-on-sidebar lg:flex xl:p-12"
       >
@@ -64,7 +64,7 @@ export function AuthSplitLayout({ brand = 'ريملينك', tagline, headline, h
           className="pointer-events-none absolute inset-0 opacity-25"
           style={{
             backgroundImage:
-              'linear-gradient(to right, rgba(196, 168, 232, 0.16) 1px, transparent 1px), linear-gradient(to bottom, rgba(196, 168, 232, 0.16) 1px, transparent 1px)',
+              'linear-gradient(to right, rgba(115,170,245, 0.16) 1px, transparent 1px), linear-gradient(to bottom, rgba(115,170,245, 0.16) 1px, transparent 1px)',
             backgroundSize: '44px 44px',
             maskImage: 'radial-gradient(ellipse 75% 70% at 50% 45%, black 25%, transparent 100%)',
             WebkitMaskImage: 'radial-gradient(ellipse 75% 70% at 50% 45%, black 25%, transparent 100%)',
@@ -105,7 +105,7 @@ export function AuthSplitLayout({ brand = 'ريملينك', tagline, headline, h
 /** بطاقة وسط الصفحة تحت شريط علوي بالهوية */
 export function AuthCardLayout({ brand = 'ريملينك', children }: { brand?: string; children: ReactNode }) {
   return (
-    <div className="flex min-h-full flex-col bg-bg">
+    <div className="flex min-h-full flex-col bg-[#F4F7FF]">
       <header className="flex h-13 flex-none items-center bg-sidebar px-4 sm:px-5"><Logo brand={brand} small /></header>
       <main className="flex flex-1 items-start justify-center px-4 py-8 sm:px-6 sm:py-13">
         <div className="box-border flex w-full max-w-100 flex-col rounded-md border border-border bg-surface p-5 shadow-card animate-page-in sm:p-8">{children}</div>

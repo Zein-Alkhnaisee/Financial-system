@@ -25,7 +25,7 @@ interface DialogShellProps {
   children: ReactNode;
 }
 
-/** أيقونة الرأس فوق الخلفية البنفسجية */
+/** أيقونة الرأس فوق الخلفية الحمراء */
 /** أحمر ثابت في الوضعين ليبقى النص الأبيض مقروءًا (--danger فاتح في الوضع الداكن) */
 const HEADER = {
   brand: {
@@ -35,7 +35,7 @@ const HEADER = {
     close: 'text-on-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar focus-visible:outline-on-sidebar',
   },
   danger: {
-    bar: 'bg-gradient-to-br from-[#B91C1C] to-[#7F1D1D] text-white',
+    bar: 'bg-gradient-to-br from-[#B32333] to-[#7A1521] text-white',
     title: 'text-white',
     desc: 'text-white/80',
     close: 'text-white/80 hover:bg-white/15 hover:text-white focus-visible:outline-white',

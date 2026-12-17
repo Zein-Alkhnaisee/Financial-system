@@ -12,7 +12,7 @@ function createMainWindow(): void {
     minHeight: 700,
     show: false,
     autoHideMenuBar: true,
-    backgroundColor: '#f9f8fb',
+    backgroundColor: '#F5F6FD',
     webPreferences: {
       preload: join(currentDir, '../preload/index.cjs'),
       contextIsolation: true,

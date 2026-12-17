@@ -15,7 +15,7 @@ const SIZE_CLASS = {
 
 /**
  * شعار ريملينك الهندسي (Interlocking Link Prism):
- * حلقتان هندسيتان مترابطتان بتدرّج ذهبي معدني داخل إطار بنفسجي ملكي، يعكس معنى الترابط والثروة.
+ * حلقتان هندسيتان مترابطتان بتدرّج ذهبي معدني داخل إطار أزرق ملكي، يعكس معنى الترابط والثروة.
  */
 export function BrandMark({ size = 'md', className }: BrandMarkProps) {
   const uid = useId();
@@ -27,7 +27,7 @@ export function BrandMark({ size = 'md', className }: BrandMarkProps) {
     <span
       aria-hidden="true"
       className={cx(
-        'relative inline-flex flex-none items-center justify-center overflow-hidden border border-accent/45 shadow-[0_6px_16px_-4px_rgba(243,179,41,0.38),inset_0_1px_0_rgba(255,255,255,0.28)]',
+        'relative inline-flex flex-none items-center justify-center overflow-hidden border border-accent/45 shadow-[0_6px_16px_-4px_rgba(247,188,70,0.38),inset_0_1px_0_rgba(255,255,255,0.28)]',
         SIZE_CLASS[size],
         className,
       )}
@@ -35,19 +35,19 @@ export function BrandMark({ size = 'md', className }: BrandMarkProps) {
       <svg viewBox="0 0 36 36" className="size-full" fill="none">
         <defs>
           <linearGradient id={bgId} x1="4" y1="2" x2="32" y2="34" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#431A75" />
-            <stop offset="55%" stopColor="#2B104B" />
-            <stop offset="100%" stopColor="#19082E" />
+            <stop offset="0%" stopColor="#1A4FA3" />
+            <stop offset="55%" stopColor="#133D82" />
+            <stop offset="100%" stopColor="#0C2A5C" />
           </linearGradient>
           <linearGradient id={goldA} x1="7" y1="7" x2="29" y2="29" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#FDE68A" />
-            <stop offset="50%" stopColor="#F3B329" />
-            <stop offset="100%" stopColor="#C8860D" />
+            <stop offset="0%" stopColor="#FDD974" />
+            <stop offset="50%" stopColor="#F7BC46" />
+            <stop offset="100%" stopColor="#C98F1F" />
           </linearGradient>
           <linearGradient id={goldB} x1="29" y1="7" x2="7" y2="29" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#FEF08A" />
-            <stop offset="60%" stopColor="#F3B329" />
-            <stop offset="100%" stopColor="#B4760A" />
+            <stop offset="0%" stopColor="#FDD974" />
+            <stop offset="60%" stopColor="#F7BC46" />
+            <stop offset="100%" stopColor="#B8801A" />
           </linearGradient>
         </defs>
 
@@ -80,7 +80,7 @@ export function BrandMark({ size = 'md', className }: BrandMarkProps) {
         {/* نواة ماسية مضيئة في نقطة الترابط */}
         <path
           d="M18 14.4 L20.1 16.5 L18 18.6 L15.9 16.5 Z"
-          fill="#FDE68A"
+          fill="#FDD974"
         />
       </svg>
     </span>

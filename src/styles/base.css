@@ -25,13 +25,44 @@
 ::view-transition-old(root) { z-index: 1; }
 ::view-transition-new(root) { z-index: 9999; }
 
-/* تدرّج وحد فاصل هادئ للشريط الجانبي في الوضع الداكن */
-:root[data-theme="dark"] .rl-sidebar-surface { background: linear-gradient(180deg, #211632 0%, #170F23 100%); border-inline-end: 1px solid var(--border); }
+/* الشريط الجانبي: فاتح (أزرق فاتح) في الوضع الفاتح، والعنصر النشط/الهوفر بالأزرق الغامق. داكن في الوضع الداكن.
+   المتغيرات المحلية تعيد تعريف ألوان الشريط داخله فقط، فلا تتأثر لوحات الدخول وغيرها. */
+.rl-sidebar-surface, .rl-sidebar-surface + button {
+  --on-sidebar: #133D82;
+  --on-sidebar-muted: #133D82;
+  --sidebar-hover: #133D82;
+  --nav-hover-text: #FFFFFF;
+  --nav-active-bg: #133D82;
+  --nav-hover-bg: #133D82;
+  --nav-sun: #B8801A;
+}
+.rl-sidebar-surface { background: linear-gradient(180deg, #73AAF5 0%, #8CBAF7 100%); }
+:root[data-theme="dark"] .rl-sidebar-surface,
+:root[data-theme="dark"] .rl-sidebar-surface + button {
+  --on-sidebar: #E8ECF4;
+  --on-sidebar-muted: #73AAF5;
+  --sidebar-hover: #172745;
+  --nav-hover-text: #E8ECF4;
+  --nav-active-bg: rgba(255,255,255,0.14);
+  --nav-hover-bg: rgba(255,255,255,0.08);
+  --nav-sun: #FCD34D;
+}
+:root[data-theme="dark"] .rl-sidebar-surface { background: linear-gradient(180deg, #13213D 0%, #0C1730 100%); border-inline-end: 1px solid var(--border); }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]):not([data-theme="dark"]) .rl-sidebar-surface { background: linear-gradient(180deg, #211632 0%, #170F23 100%); border-inline-end: 1px solid var(--border); }
+  :root:not([data-theme="light"]):not([data-theme="dark"]) .rl-sidebar-surface,
+  :root:not([data-theme="light"]):not([data-theme="dark"]) .rl-sidebar-surface + button {
+    --on-sidebar: #E8ECF4;
+    --on-sidebar-muted: #73AAF5;
+    --sidebar-hover: #172745;
+    --nav-hover-text: #E8ECF4;
+    --nav-active-bg: rgba(255,255,255,0.14);
+    --nav-hover-bg: rgba(255,255,255,0.08);
+    --nav-sun: #FCD34D;
+  }
+  :root:not([data-theme="light"]):not([data-theme="dark"]) .rl-sidebar-surface { background: linear-gradient(180deg, #13213D 0%, #0C1730 100%); border-inline-end: 1px solid var(--border); }
 }
 
-/* شريط تمرير بنفسجي بهوية النظام */
+/* شريط تمرير أزرق بهوية النظام */
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
@@ -80,7 +111,7 @@
   background: radial-gradient(
     circle at var(--glare-x) var(--glare-y),
     rgba(255, 255, 255, 0.55) 0%,
-    rgba(243, 179, 41, 0.14) 36%,
+    rgba(247,188,70, 0.14) 36%,
     transparent 68%
   );
 }
