@@ -46,7 +46,7 @@ export function DashboardLayout({ nav, brand, subtitle, user, onLogout = undefin
     <button
       type="button"
       onClick={onLogout}
-      className="w-full cursor-pointer rounded-sm border-0 bg-transparent px-3 py-2 text-start text-sm/5.5 text-on-sidebar hover:bg-sidebar-hover hover:text-[color:var(--nav-hover-text)]"
+      className="w-full cursor-pointer rounded-sm border-0 bg-transparent px-3 py-2 text-start text-sm/5.5 text-on-sidebar hover:bg-sidebar-hover"
     >
       {t('userMenu.logoutShort')}
     </button>
