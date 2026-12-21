@@ -80,18 +80,18 @@ describe('ProfilePage', () => {
     it('زر تسجيل الخروج يفتح نافذة التأكيد الموجودة في الإطار', () => {
         renderProfile();
         fireEvent.click(screen.getAllByRole('button', { name: 'تسجيل الخروج' })[0]);
-        expect(screen.getByRole('alertdialog', { name: 'تسجيل الخروج؟' })).toBeInTheDocument();
+        expect(screen.getByRole('alertdialog', { name: 'تأكيد تسجيل الخروج' })).toBeInTheDocument();
     });
 
     it('التحقق الثنائي: الحالة وعدد الأكواد المتبقية', async () => {
         renderProfile('', 'bound-admin@reemlink.test');
         expect(await screen.findByText('مفعّل')).toBeInTheDocument();
-        expect(screen.getByText(/متبقي 7 أكواد احتياطية من 10/)).toBeInTheDocument();
+        expect(screen.getByText(/متبقي 7 أكواد احتياطية من 8/)).toBeInTheDocument();
     });
 
     it('توليد أكواد جديدة: كود خاطئ يُرفض، والصحيح يعرض 10 أكواد جديدة ثم يُغلق', async () => {
         renderProfile('', 'bound-admin@reemlink.test');
-        fireEvent.click(await screen.findByRole('button', { name: 'توليد أكواد احتياطية جديدة' }));
+        fireEvent.click(await screen.findByRole('button', { name: 'عرض رموز الاسترداد' }));
         const dialog = screen.getByRole('dialog', { name: 'توليد أكواد احتياطية جديدة؟' });
         expect(within(dialog).getByText('تبطل كل الأكواد القديمة فور التوليد. أدخل كود تطبيق المصادقة للمتابعة.')).toBeInTheDocument();
 
@@ -105,8 +105,8 @@ describe('ProfilePage', () => {
         fireEvent.change(within(dialog).getByLabelText('الكود من تطبيق المصادقة'), { target: { value: '123456' } });
         fireEvent.click(within(dialog).getByRole('button', { name: 'توليد' }));
         const result = await screen.findByRole('dialog', { name: 'أكوادك الاحتياطية الجديدة' });
-        expect(within(within(result).getByRole('list', { name: 'الأكواد الاحتياطية' })).getAllByRole('listitem')).toHaveLength(10);
-        expect(await screen.findByText(/متبقي 10 أكواد احتياطية من 10/)).toBeInTheDocument();
+        expect(within(within(result).getByRole('list', { name: 'الأكواد الاحتياطية' })).getAllByRole('listitem')).toHaveLength(8);
+        expect(await screen.findByText(/متبقي 8 أكواد احتياطية من 8/)).toBeInTheDocument();
 
         fireEvent.click(within(result).getByRole('button', { name: 'حفظتها' }));
         expect(screen.queryByRole('dialog')).toBeNull();

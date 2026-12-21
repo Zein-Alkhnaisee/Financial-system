@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Copy, Printer } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button, cx } from '@/ui';
 import './backupCodes.print.css';
@@ -6,7 +7,7 @@ import './backupCodes.print.css';
 interface BackupCodesPanelProps {
   codes: string[];
   /** muted: خلفية سطح ثانوي (داخل النوافذ). plain: بطاقة بحد (شاشة الإعداد) */
-  variant?: 'plain' | 'muted';
+  variant?: 'plain' | 'muted' | 'tiles';
 }
 
 /** شبكة الأكواد مع نسخ وتنزيل ملف نصي وطباعة. تُستخدم في أول دخول وفي نافذة الملف الشخصي */
@@ -34,6 +35,29 @@ export function BackupCodesPanel({ codes, variant = 'plain' }: BackupCodesPanelP
     link.click();
     link.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  // tiles: شاشة أول دخول (الفيغما 01.09)
+  if (variant === 'tiles') {
+    return (
+      <div className="flex flex-col gap-4">
+        <ul dir="ltr" aria-label={t('twoFactor.backupCodes.listLabel')} className="backup-codes-print m-0 grid list-none grid-cols-2 gap-3 rounded-md border border-border bg-surface-2 p-4">
+          {codes.map((code) => (
+            <li key={code} className="rounded-sm border border-border bg-surface py-2.5 text-center font-mono text-sm/5 font-medium text-heading">{code}</li>
+          ))}
+        </ul>
+        <div className="grid grid-cols-2 gap-3">
+          <Button variant="secondary" className="h-11 justify-center gap-2 rounded-md" onClick={copy}>
+            <Copy size={15} aria-hidden="true" />
+            {copied ? t('twoFactor.backupCodes.copied') : t('twoFactor.backupCodes.copyAll')}
+          </Button>
+          <Button variant="secondary" className="h-11 justify-center gap-2 rounded-md" onClick={() => window.print()}>
+            <Printer size={15} aria-hidden="true" />
+            {t('twoFactor.backupCodes.printAll')}
+          </Button>
+        </div>
+      </div>
+    );
   }
 
   return (

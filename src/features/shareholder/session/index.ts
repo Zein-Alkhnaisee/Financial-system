@@ -1,2 +1,2 @@
-export { SessionWarningDialog } from './SessionWarningDialog.tsx';
-export { useInactivitySession } from './useInactivitySession.ts';
+export { SessionWarningDialog } from '@/components/SessionWarningDialog.tsx';
+export { useInactivitySession } from '@/hooks/useInactivitySession.ts';

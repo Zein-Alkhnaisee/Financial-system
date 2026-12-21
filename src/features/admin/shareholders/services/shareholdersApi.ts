@@ -1,5 +1,5 @@
 import { env } from '@/configs/env';
-import { addAmounts } from '@/features/shareholder/requests/utils/moneyMath';
+import { addAmounts, subtractAmounts } from '@/features/shareholder/requests/utils/moneyMath';
 import type { Currency } from '@/types/money';
 import { MOCK_SHAREHOLDERS_EMPTY, MOCK_SHAREHOLDERS_OVERVIEW } from '../mocks/shareholders.mock.ts';
 import type {
@@ -8,26 +8,44 @@ import type {
   ShareholdersScenario,
 } from '../types/shareholders.types.ts';
 
+export interface InitialDeposit {
+  amount: string;
+  currency: Currency;
+  effectiveDate: string;
+}
+
 export interface CreateShareholderInput {
   name: string;
   phone: string;
   joinedAt: string;
   notes?: string;
-  initialDeposit?: {
-    amount: string;
-    currency: Currency;
-    effectiveDate: string;
-  } | null;
+  /** إيداع افتتاحي لكل عملة على الأكثر */
+  initialDeposits?: InitialDeposit[];
   createdBy: string;
 }
 
 export interface CreatedShareholderResult {
   shareholder: ShareholderRecord;
-  initialDeposit: {
-    amount: string;
-    currency: Currency;
-    effectiveDate: string;
-  } | null;
+  initialDeposits: InitialDeposit[];
+}
+
+export interface MockCapitalDeposit {
+  currency: Currency;
+  amount: string;
+  date: string;
+  note: string;
+  createdBy: string;
+}
+
+export interface MockAdjustment {
+  currency: Currency;
+  bucket: 'capital' | 'profit';
+  direction: 'credit' | 'debit';
+  /** مبلغ موجب دائمًا؛ الاتجاه في direction */
+  amount: string;
+  reason: string;
+  date: string;
+  createdBy: string;
 }
 
 export interface ShareholderCreationMeta {
@@ -63,12 +81,16 @@ function cloneOverview(src: ShareholdersOverviewData): ShareholdersOverviewData 
 
 let mockOverviewState: ShareholdersOverviewData = cloneOverview(MOCK_SHAREHOLDERS_OVERVIEW);
 let mockCreationMeta: Record<string, ShareholderCreationMeta> = {};
+let mockDeposits: Record<string, MockCapitalDeposit[]> = {};
+let mockAdjustments: Record<string, MockAdjustment[]> = {};
 let nextMockSeq = 8;
 let nextAccountSeq = 101000600;
 
 export function resetShareholdersMockState(): void {
   mockOverviewState = cloneOverview(MOCK_SHAREHOLDERS_OVERVIEW);
   mockCreationMeta = {};
+  mockDeposits = {};
+  mockAdjustments = {};
   nextMockSeq = 8;
   nextAccountSeq = 101000600;
 }
@@ -118,11 +140,7 @@ export async function createShareholder(
 
   const id = `sh-${nextMockSeq++}`;
   const accountNumber = String(++nextAccountSeq);
-  const deposit = input.initialDeposit ?? null;
-
-  const wallets = deposit
-    ? [{ currency: deposit.currency, capital: deposit.amount, profit: '0.00' }]
-    : [];
+  const deposits = input.initialDeposits ?? [];
 
   const record: ShareholderRecord = {
     id,
@@ -132,32 +150,94 @@ export async function createShareholder(
     joinedAt: input.joinedAt,
     status: 'active',
     notes: input.notes?.trim() || undefined,
-    wallets,
+    wallets: deposits.map((d) => ({ currency: d.currency, capital: d.amount, profit: '0.00' })),
   };
+
+  // المجموع لكل عملة على حدة، بلا أي جمع بين العملات
+  const totalCapital = mockOverviewState.totalCapital.map((m) => ({ ...m }));
+  for (const deposit of deposits) {
+    const total = totalCapital.find((m) => m.currency === deposit.currency);
+    if (total) total.amount = addAmounts(total.amount, deposit.amount);
+    else totalCapital.push({ currency: deposit.currency, amount: deposit.amount });
+  }
 
   mockOverviewState = {
     ...mockOverviewState,
     activeCount: mockOverviewState.activeCount + 1,
     totalCount: mockOverviewState.totalCount + 1,
-    totalCapital: deposit
-      ? mockOverviewState.totalCapital.some((m) => m.currency === deposit.currency)
-        ? mockOverviewState.totalCapital.map((m) =>
-            m.currency === deposit.currency
-              ? { ...m, amount: addAmounts(m.amount, deposit.amount) }
-              : m,
-          )
-        : [...mockOverviewState.totalCapital, { currency: deposit.currency, amount: deposit.amount }]
-      : mockOverviewState.totalCapital,
+    totalCapital,
     shareholders: [record, ...mockOverviewState.shareholders],
   };
 
   mockCreationMeta[id] = {
     addedBy: input.createdBy,
-    initialDepositDate: deposit?.effectiveDate,
+    initialDepositDate: deposits[0]?.effectiveDate,
   };
 
   return {
     shareholder: { ...record, wallets: record.wallets.map((w) => ({ ...w })) },
-    initialDeposit: deposit,
+    initialDeposits: deposits,
   };
+}
+
+export function getMockDeposits(id: string): MockCapitalDeposit[] {
+  return mockDeposits[id] ?? [];
+}
+
+function patchRecord(id: string, patch: (sh: ShareholderRecord) => ShareholderRecord) {
+  mockOverviewState = {
+    ...mockOverviewState,
+    shareholders: mockOverviewState.shareholders.map((sh) => (sh.id === id ? patch(sh) : sh)),
+  };
+}
+
+/** TODO: PATCH /admin/shareholders/:id */
+export async function updateShareholder(
+  id: string,
+  patch: Partial<Pick<ShareholderRecord, 'name' | 'phone' | 'notes' | 'status'>>,
+): Promise<void> {
+  if (!env.useMocks) throw new Error('PATCH /admin/shareholders/:id غير موصول بعد');
+  await wait();
+  const existing = patch.phone ? findShareholderByPhone(patch.phone) : null;
+  if (existing && existing.id !== id) {
+    throw new DuplicateShareholderPhoneError(existing.id, existing.name);
+  }
+  patchRecord(id, (sh) => ({ ...sh, ...patch }));
+}
+
+/** TODO: POST /admin/shareholders/:id/deposits */
+export async function depositCapital(id: string, deposit: MockCapitalDeposit): Promise<void> {
+  if (!env.useMocks) throw new Error('POST /admin/shareholders/:id/deposits غير موصول بعد');
+  await wait();
+  mockDeposits = { ...mockDeposits, [id]: [...getMockDeposits(id), deposit] };
+  patchRecord(id, (sh) => ({
+    ...sh,
+    wallets: sh.wallets.some((w) => w.currency === deposit.currency)
+      ? sh.wallets.map((w) =>
+          w.currency === deposit.currency
+            ? { ...w, capital: addAmounts(w.capital, deposit.amount) }
+            : w,
+        )
+      : [...sh.wallets, { currency: deposit.currency, capital: deposit.amount, profit: '0.00' }],
+  }));
+}
+
+export function getMockAdjustments(id: string): MockAdjustment[] {
+  return mockAdjustments[id] ?? [];
+}
+
+/** TODO: POST /admin/shareholders/:id/adjustments — قيد جديد دون تعديل القيود السابقة */
+export async function recordAdjustment(id: string, adjustment: MockAdjustment): Promise<void> {
+  if (!env.useMocks) throw new Error('POST /admin/shareholders/:id/adjustments غير موصول بعد');
+  await wait();
+  const apply = adjustment.direction === 'credit' ? addAmounts : subtractAmounts;
+  mockAdjustments = { ...mockAdjustments, [id]: [...getMockAdjustments(id), adjustment] };
+  patchRecord(id, (sh) => ({
+    ...sh,
+    wallets: sh.wallets.map((w) =>
+      w.currency === adjustment.currency
+        ? { ...w, [adjustment.bucket]: apply(w[adjustment.bucket], adjustment.amount) }
+        : w,
+    ),
+  }));
 }

@@ -28,16 +28,18 @@ interface AuthSplitLayoutProps {
   /** إن مُرّر: يملأ وسط اللوحة، وينزل العنوان والوصف لأسفلها (بدل التذييل) */
   visual?: ReactNode;
   footer?: string;
+  /** نص الشارة أعلى اللوحة */
+  badge?: string;
   /** لوحة الهوية بنصف العرض (دخول المساهم) بدل نسبة 5:3 */
   balanced?: boolean;
   children: ReactNode;
 }
 
 /** نموذج على جهة، ولوحة هوية داكنة على الجهة الثانية (تختفي تحت 1024px) */
-export function AuthSplitLayout({ brand = 'ريملينك', tagline, headline, highlight, description, visual, footer, balanced = false, children }: AuthSplitLayoutProps) {
+export function AuthSplitLayout({ brand = 'ريملينك', tagline, headline, highlight, description, visual, footer, badge = 'نظام مالي موثّق', balanced = false, children }: AuthSplitLayoutProps) {
   const heading = (
     <div className="rl-stagger relative flex flex-col">
-      <h2 className="m-0 text-[32px]/11.5 font-semibold text-on-sidebar">
+      <h2 className={`m-0 font-semibold text-on-sidebar ${balanced ? 'text-[32px]/11.5' : 'text-[30px]/10.5'}`}>
         {headline}
         <br />
         <span className="text-accent">{highlight}</span>
@@ -46,18 +48,22 @@ export function AuthSplitLayout({ brand = 'ريملينك', tagline, headline, h
     </div>
   );
   return (
-    <div className={`grid min-h-full grid-cols-[minmax(0,1fr)] bg-[#F4F7FF] ${balanced ? 'lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]' : 'lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]'}`}>
+    <div className={`grid min-h-full grid-cols-[minmax(0,1fr)] ${balanced ? 'bg-[#F4F7FF] lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]' : 'bg-surface lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]'}`}>
       <main className="flex flex-col items-center justify-center gap-6 px-4 py-8 sm:gap-8 sm:px-8 sm:py-10 lg:px-12">
         <div className="self-stretch lg:hidden"><Logo brand={brand} tagline={tagline} onLight /></div>
         <div className="flex w-full max-w-[440px] flex-col animate-page-in">{children}</div>
       </main>
       <aside
         style={{
-          backgroundImage:
-            'radial-gradient(circle at 18% 14%, rgba(247,188,70, 0.16) 0%, transparent 42%), radial-gradient(circle at 86% 82%, rgba(21,83,179, 0.34) 0%, transparent 48%), linear-gradient(155deg, #0F2F66 0%, #1344AB 48%, #0B2147 100%)',
+          // لوحة الأدمن تدرّج صافٍ كما في الفيغما؛ بوابة المساهم تحتفظ بالتوهج والشبكة
+          backgroundImage: !balanced
+            ? 'linear-gradient(155deg, #1750A9 0%, #123A85 50%, #0A1F51 100%)'
+            : 'radial-gradient(circle at 18% 14%, rgba(247,188,70, 0.16) 0%, transparent 42%), radial-gradient(circle at 86% 82%, rgba(21,83,179, 0.34) 0%, transparent 48%), linear-gradient(155deg, #0F2F66 0%, #1344AB 48%, #0B2147 100%)',
         }}
         className="relative hidden flex-col justify-between gap-8 overflow-hidden bg-sidebar p-10 text-on-sidebar lg:flex xl:p-12"
       >
+        {balanced && (
+          <>
         {/* شبكة معمارية دقيقة متلاشية بدل النقاط التقليدية */}
         <div
           aria-hidden="true"
@@ -79,11 +85,13 @@ export function AuthSplitLayout({ brand = 'ريملينك', tagline, headline, h
           className="pointer-events-none absolute -bottom-24 -start-20 size-96 rounded-full bg-primary/40 blur-3xl animate-ambient-drift"
           style={{ animationDelay: '-6s' }}
         />
+          </>
+        )}
         <div className="relative flex items-center justify-between gap-4">
           <Logo brand={brand} tagline={tagline} />
           <span className="inline-flex items-center gap-1.5 rounded-full border border-on-sidebar/15 bg-on-sidebar/8 px-3 py-1 text-[11px] font-medium text-on-sidebar-muted backdrop-blur-md">
             <span className="size-1.5 rounded-full bg-success animate-status-pulse" aria-hidden="true" />
-            نظام مالي موثّق
+            {badge}
           </span>
         </div>
         {visual ? (

@@ -1,8 +1,10 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   ArrowLeft,
   CalendarPlus,
   Check,
+  ChevronDown,
+  Info,
   History,
   KeyRound,
   LogIn,
@@ -25,10 +27,10 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Amount, ResponsiveDataTable, StatusBadge } from '@/ui';
+import { Amount, Button, ResponsiveDataTable, StatusBadge } from '@/ui';
 import { cx } from '@/ui/lib/cx';
 import { ASSIGNABLE_PERMISSIONS, PERMISSION_GROUPS } from '../mocks/admins.mock.ts';
-import type { AdminAccountEvent, AdminAccountEventType, AdminDetails, AdminOperation, AdminOperationType } from '../types/admins.types.ts';
+import type { AdminAccountEvent, AdminAccountEventType, AdminDetails, AdminOperation, AdminOperationType, AdminSession } from '../types/admins.types.ts';
 import { usePermissionLabel } from './usePermissionLabel.ts';
 
 export const DETAILS_CARD = 'rounded-xl border border-border bg-surface shadow-[var(--shadow-card)]';
@@ -232,30 +234,39 @@ export function AdminPermissionsCard({ details }: { details: AdminDetails }) {
   const granted = admin.isSuperAdmin ? ASSIGNABLE_PERMISSIONS.map((p) => p.key) : admin.permissions;
   const total = ASSIGNABLE_PERMISSIONS.length;
   const k = 'admins.detailsPage.permissions';
+  const [showMatrix, setShowMatrix] = useState(false);
 
   return (
     <section className={cx(DETAILS_CARD, 'flex flex-col gap-4 p-4 sm:p-5')}>
       <CardTitle
         icon={ShieldCheck}
-        title={t(`${k}.title`)}
+        title={t(`${k}.titleWithCount`, { count: granted.length, total })}
         aside={
-          <span className="rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-semibold text-primary-text tabular-nums">
+          <span className="text-xs font-medium text-text-muted tabular-nums">
             {t(`${k}.count`, { count: granted.length, total })}
           </span>
         }
       />
-      <div className="flex items-center gap-1.5" role="presentation">
-        {Array.from({ length: total }, (_, i) => (
-          <span
-            key={i}
-            className={cx(
-              'h-1.5 flex-1 rounded-full transition-colors duration-300',
-              i < granted.length ? 'bg-primary' : 'bg-surface-2',
-            )}
-          />
+      <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0" aria-label={t(`${k}.title`)}>
+        {ASSIGNABLE_PERMISSIONS.filter((p) => granted.includes(p.key)).map((p) => (
+          <li key={p.key} className="rounded-full bg-primary-soft px-2.5 py-1 text-xs/4 font-medium text-primary-text">
+            {labelOf(p.key)}
+          </li>
         ))}
-      </div>
+        {granted.length === 0 && <li className="text-sm text-text-muted">{t('admins.noPermissions')}</li>}
+      </ul>
 
+      <button
+        type="button"
+        aria-expanded={showMatrix}
+        onClick={() => setShowMatrix((v) => !v)}
+        className="inline-flex w-fit cursor-pointer items-center gap-1 rounded-md border-0 bg-transparent px-1 py-0.5 text-sm font-medium text-primary-text hover:bg-primary-soft"
+      >
+        {showMatrix ? t(`${k}.hideMatrix`) : t(`${k}.showMatrix`)}
+        <ChevronDown size={15} className={cx('transition-transform', showMatrix && 'rotate-180')} aria-hidden="true" />
+      </button>
+
+      {showMatrix && (
       <div className="grid flex-1 gap-3 sm:grid-cols-2">
         {PERMISSION_GROUPS.map((group) => {
           const perms = ASSIGNABLE_PERMISSIONS.filter((p) => p.group === group);
@@ -292,6 +303,7 @@ export function AdminPermissionsCard({ details }: { details: AdminDetails }) {
           );
         })}
       </div>
+      )}
 
       <p className="m-0 inline-flex items-center gap-1.5 text-xs text-text-muted">
         <History size={13} className="shrink-0" aria-hidden="true" />
@@ -417,5 +429,64 @@ export function AuditLink({ href }: { href: string }) {
       {t('admins.detailsPage.viewAllAudit')}
       <ArrowLeft size={15} strokeWidth={2} className="ltr:rotate-180" aria-hidden="true" />
     </a>
+  );
+}
+
+/** ملاحظة ثابتة أعلى الصفحة (05.01) */
+export function AdminNotice() {
+  const { t } = useTranslation();
+  return (
+    <p className="m-0 flex items-start gap-2.5 rounded-lg border border-warning/40 bg-warning-soft px-4 py-3 text-sm/6 text-warning">
+      <Info size={17} className="mt-1 shrink-0" aria-hidden="true" />
+      {t('admins.detailsPage.notice')}
+    </p>
+  );
+}
+
+/** الجلسات النشطة للأدمن، مع إنهاء كل جلسة على حدة */
+export function AdminSessionsCard({
+  sessions,
+  editable,
+  onEnd,
+}: {
+  sessions: AdminSession[];
+  editable: boolean;
+  onEnd: (session: AdminSession) => void;
+}) {
+  const { t } = useTranslation();
+  const k = 'admins.detailsPage.sessionsCard';
+  return (
+    <section className={cx(DETAILS_CARD, 'flex flex-col gap-3 p-4 sm:p-5')}>
+      <CardTitle icon={MonitorSmartphone} title={t(`${k}.title`)} />
+      {sessions.length === 0 ? (
+        <p className="m-0 rounded-lg border border-dashed border-border px-4 py-6 text-center text-sm text-text-muted">{t(`${k}.empty`)}</p>
+      ) : (
+        <ul className="m-0 flex list-none flex-col gap-2 p-0">
+          {sessions.map((s) => (
+            <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface-2/50 px-3.5 py-3">
+              <div className="flex min-w-0 flex-col gap-0.5">
+                <span className="text-sm font-semibold text-heading">
+                  <bdi dir="ltr">{s.device}</bdi>
+                </span>
+                <span className="text-xs text-text-muted">
+                  {t(`${k}.lastActive`)}: <Ltr>{s.lastActiveAt}</Ltr> · IP: <Ltr>{s.ip}</Ltr>
+                </span>
+              </div>
+              {editable && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="bg-danger-soft! text-danger!"
+                  aria-label={`${t(`${k}.end`)} ${s.device}`}
+                  onClick={() => onEnd(s)}
+                >
+                  {t(`${k}.end`)}
+                </Button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

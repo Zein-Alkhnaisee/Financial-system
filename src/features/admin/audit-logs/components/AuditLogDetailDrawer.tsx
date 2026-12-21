@@ -4,7 +4,7 @@ import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Amount } from '@/ui';
-import { adminDetailsPath, shareholderDetailsPath } from '@/configs/paths';
+import { adminDetailsPath, auditLogPath, shareholderDetailsPath } from '@/configs/paths';
 import { currencyLabel } from '@/utils';
 import type { AuditDiffField, AuditLogEntry } from '../types/auditLogs.types.ts';
 
@@ -182,6 +182,14 @@ export function AuditLogDetailDrawer({ entry, onClose }: AuditLogDetailDrawerPro
               </table>
             </div>
           </section>
+
+          <Link
+            to={auditLogPath(entry.id)}
+            onClick={onClose}
+            className="w-fit text-sm font-medium text-primary-text no-underline hover:underline"
+          >
+            {t('auditLogs.drawer.openFull')}
+          </Link>
 
           <p className="m-0 border-t border-border pt-3 text-xs/5 text-text-muted">
             {t('auditLogs.drawer.readOnlyNote')}

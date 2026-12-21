@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Permission } from '@/configs/permissions';
-import { getAdminDetails, resetAdminTwoFactor, toggleAdminStatus, updateAdminPermissions } from '../services/adminsApi.ts';
+import { endAdminSession, getAdminDetails, resetAdminTwoFactor, toggleAdminStatus, updateAdminPermissions } from '../services/adminsApi.ts';
 import { useAuthStore } from '@/store/authStore';
 import type { AdminAccountEvent, AdminDetails, AdminMember } from '../types/admins.types.ts';
 import type { ToastNotice } from './useAdminsInvitations.ts';
@@ -65,7 +65,7 @@ export function useAdminDetails({
       const suspended = updated.status === 'suspended';
       applyAdmin(
         updated,
-        suspended ? { openSessions: 0, suspension: { at: nowStamp(), by: actorName } } : { suspension: null },
+        suspended ? { openSessions: 0, sessions: [], suspension: { at: nowStamp(), by: actorName } } : { suspension: null },
         { type: suspended ? 'suspended' : 'reactivated', detail: null },
       );
       onStatusChanged();
@@ -83,7 +83,7 @@ export function useAdminDetails({
   const twoFactorMutation = useMutation({
     mutationFn: () => resetAdminTwoFactor(adminId),
     onSuccess: (updated) => {
-      applyAdmin(updated, { openSessions: 0 }, { type: 'two_factor_reset', detail: null });
+      applyAdmin(updated, { openSessions: 0, sessions: [] }, { type: 'two_factor_reset', detail: null });
       onTwoFactorReset();
       onNotify({ tone: 'success', message: `تمت إعادة تعيين التحقق الثنائي لحساب ${updated.name}.` });
     },
@@ -93,5 +93,22 @@ export function useAdminDetails({
     },
   });
 
-  return { query, details: query.data ?? null, permissionsMutation, statusMutation, twoFactorMutation };
+  const endSessionMutation = useMutation({
+    mutationFn: (sessionId: string) => endAdminSession(adminId, sessionId).then(() => sessionId),
+    onSuccess: (sessionId) => {
+      queryClient.setQueryData<AdminDetails | null>(queryKey, (prev) =>
+        prev
+          ? {
+              ...prev,
+              sessions: prev.sessions.filter((x) => x.id !== sessionId),
+              openSessions: Math.max(0, prev.openSessions - 1),
+            }
+          : prev,
+      );
+      onNotify({ tone: 'success', message: 'تم إنهاء الجلسة، وسيُطلب من الأدمن الدخول مجددًا على ذلك الجهاز.' });
+    },
+    onError: (err: Error) => onNotify({ tone: 'danger', message: err.message || 'تعذّر إنهاء الجلسة.' }),
+  });
+
+  return { query, endSessionMutation, details: query.data ?? null, permissionsMutation, statusMutation, twoFactorMutation };
 }

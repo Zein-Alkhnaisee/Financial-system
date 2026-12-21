@@ -12,7 +12,7 @@ export const ADMIN_NAV = [
   { key: 'audit-logs', label: 'سجل التدقيق', title: 'سجل التدقيق', path: PATHS.admin.auditLogs, permission: PERM.auditView },
   { key: 'settings', label: 'الإعدادات', title: 'الإعدادات', path: PATHS.admin.settings },
   { key: 'two-factor', label: 'التحقق الثنائي', title: 'التحقق الثنائي', path: PATHS.admin.twoFactor, hidden: true },
-  { key: 'profile', label: 'الملف الشخصي', title: 'الملف الشخصي', path: PATHS.admin.profile, hidden: true },
+  { key: 'profile', label: 'الحساب الشخصي والأمان', title: 'إعدادات الحساب الشخصي والأمان', path: PATHS.admin.profile, hidden: true },
 ];
 
 export const PLATFORM_NAV = [

@@ -18,8 +18,23 @@ export function PeriodField({ range, onChange, today, joinedAt }: PeriodFieldPro
   const invalid = range.from !== '' && range.to !== '' && !isRangeValid(range);
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap gap-2" role="group" aria-label={t('statements.steps.period')}>
+    <div className="contents">
+      <div className="contents">
+        <DatePicker
+          id="statement-from"
+          label={t('statements.period.from')}
+          value={range.from}
+          onChange={(e) => onChange({ ...range, from: e.target.value })}
+        />
+        <DatePicker
+          id="statement-to"
+          label={t('statements.period.to')}
+          value={range.to}
+          error={invalid ? t('statements.period.invalid') : undefined}
+          onChange={(e) => onChange({ ...range, to: e.target.value })}
+        />
+      </div>
+      <div className="flex flex-wrap gap-2 md:col-span-2 xl:col-span-4" role="group" aria-label={t('statements.steps.period')}>
         {PRESETS.map((preset) => {
           const disabled = preset === 'sinceJoin' && !joinedAt;
           const next = presetRange(preset, today, joinedAt ?? '');
@@ -42,21 +57,6 @@ export function PeriodField({ range, onChange, today, joinedAt }: PeriodFieldPro
             </button>
           );
         })}
-      </div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <DatePicker
-          id="statement-from"
-          label={t('statements.period.from')}
-          value={range.from}
-          onChange={(e) => onChange({ ...range, from: e.target.value })}
-        />
-        <DatePicker
-          id="statement-to"
-          label={t('statements.period.to')}
-          value={range.to}
-          error={invalid ? t('statements.period.invalid') : undefined}
-          onChange={(e) => onChange({ ...range, to: e.target.value })}
-        />
       </div>
     </div>
   );

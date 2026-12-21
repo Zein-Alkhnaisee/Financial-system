@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Menu, X } from 'lucide-react';
+import { LogOut, Menu, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { ConfirmDialog, Header, LanguageToggle, Sidebar, ThemeToggle, useTheme } from '@/ui';
@@ -163,8 +163,10 @@ export function DashboardLayout({ nav, brand, subtitle, user, onLogout = undefin
         open={confirmLogout}
         id="logout"
         title={t('userMenu.logoutConfirmTitle')}
-        confirmLabel={t('userMenu.logout')}
-        cancelLabel={t('common.cancel')}
+        tone="danger"
+        icon={<LogOut size={20} />}
+        confirmLabel={t('userMenu.logoutConfirmAction')}
+        cancelLabel={t('userMenu.logoutStay')}
         onCancel={() => setConfirmLogout(false)}
         onConfirm={() => {
           setConfirmLogout(false);

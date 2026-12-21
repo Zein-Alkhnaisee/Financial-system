@@ -43,9 +43,9 @@ describe('StatementsPage', () => {
   it('الحالة الأولى: لا مساهم، والملخص فارغ، وأزرار PDF والطباعة معطّلة', () => {
     renderPage();
     expect(screen.getByText('اختر مساهمًا')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'تحميل PDF' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'طباعة' })).toBeDisabled();
-    expect(screen.getByText('تظهر بعد اختيار المساهم.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'تصدير PDF' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'طباعة الكشف' })).toBeDisabled();
+    expect(screen.queryByText('تظهر بعد اختيار المساهم.')).toBeNull();
   });
 
   it('البحث بالاسم ثم اختيار مساهم بمحفظة واحدة يعرض ملخصًا بمبالغ نصية بعملة واحدة', async () => {
@@ -56,10 +56,10 @@ describe('StatementsPage', () => {
     setRange('2026-06-01', '2026-11-19');
     const summary = screen.getByRole('region', { name: 'ملخص الكشف' });
     expect(await within(summary).findByText('8,610.85')).toBeInTheDocument();
-    expect(within(summary).getByText('4,223.35')).toBeInTheDocument();
-    expect(within(summary).getByText('12,834.20')).toBeInTheDocument();
-    expect(within(summary).getByText('3')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'تحميل PDF' })).toBeEnabled();
+    expect(within(summary).getByText('+4,223.35')).toBeInTheDocument();
+    expect(within(summary).getAllByText('12,834.20').length).toBeGreaterThan(0);
+    expect(within(summary).getAllByRole('row')).toHaveLength(4);
+    expect(screen.getByRole('button', { name: 'تصدير PDF' })).toBeEnabled();
   });
 
   it('البحث برقم الحساب أو الهاتف، وتغيير المساهم يعيد الاختيار', async () => {
@@ -73,14 +73,13 @@ describe('StatementsPage', () => {
     renderPage();
     await pickShareholder('عمر', 'عمر الشامي');
     expect(screen.getByText(/لديه محفظتان/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'تحميل PDF' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'تصدير PDF' })).toBeDisabled();
 
     setRange('2025-01-01', '2026-11-19');
     fireEvent.change(screen.getByLabelText('عملة الكشف'), { target: { value: 'GOLD' } });
     const summary = screen.getByRole('region', { name: 'ملخص الكشف' });
     expect((await within(summary).findAllByText('135.50')).length).toBeGreaterThanOrEqual(2);
-    expect(within(summary).getByText('2')).toBeInTheDocument();
-    expect(within(summary).getByText('ذهب (غرام)')).toBeInTheDocument();
+    expect(within(summary).getAllByRole('row')).toHaveLength(3);
   });
 
   it('فترة بلا حركات: تنبيه معلوماتي والرصيدان متساويان', async () => {
@@ -109,7 +108,7 @@ describe('StatementsPage', () => {
     renderPage('?preview=error');
     expect(await screen.findByText('تعذّر تحضير الكشف')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'إعادة المحاولة' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'طباعة' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'طباعة الكشف' })).toBeDisabled();
   });
 
   it('تحميل PDF: يُعلَن النجاح بعد اكتمال التصدير فقط', async () => {
@@ -119,9 +118,9 @@ describe('StatementsPage', () => {
     renderPage();
     await pickShareholder('رنا', 'رنا الحسن');
     setRange('2026-06-01', '2026-11-19');
-    await within(screen.getByRole('region', { name: 'ملخص الكشف' })).findByText('12,834.20');
+    await within(screen.getByRole('region', { name: 'ملخص الكشف' })).findAllByText('12,834.20');
 
-    fireEvent.click(screen.getByRole('button', { name: 'تحميل PDF' }));
+    fireEvent.click(screen.getByRole('button', { name: 'تصدير PDF' }));
     expect(await screen.findByRole('button', { name: 'جارٍ التحضير…' })).toBeDisabled();
     expect(screen.queryByText(/تم تنزيل الملف/)).not.toBeInTheDocument();
     await waitFor(() => expect(screen.getByText(/تم تنزيل الملف: كشف-حساب-101000245-USD-2026-11-19\.pdf/)).toBeInTheDocument());
@@ -135,8 +134,8 @@ describe('StatementsPage', () => {
     renderPage();
     await pickShareholder('رنا', 'رنا الحسن');
     setRange('2026-06-01', '2026-11-19');
-    await within(screen.getByRole('region', { name: 'ملخص الكشف' })).findByText('12,834.20');
-    fireEvent.click(screen.getByRole('button', { name: 'طباعة' }));
+    await within(screen.getByRole('region', { name: 'ملخص الكشف' })).findAllByText('12,834.20');
+    fireEvent.click(screen.getByRole('button', { name: 'طباعة الكشف' }));
     expect(print).toHaveBeenCalledTimes(1);
   });
 

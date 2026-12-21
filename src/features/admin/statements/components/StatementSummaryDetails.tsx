@@ -1,21 +1,26 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Amount, Button, Skeleton } from '@/ui';
+import { Alert, Amount, Skeleton } from '@/ui';
 import { currencyLabel } from '@/utils';
 import type { AccountStatementSummary } from '../types/statements.types.ts';
 
-function Row({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-sm/6 sm:flex-nowrap">
-      <dt className="w-20 flex-none text-text-muted">{label}</dt>
-      <dd className="m-0 min-w-0 break-words text-heading">{children}</dd>
-    </div>
-  );
-}
+const ROW_TONE = { capital: 'capital', profit: 'profit', withdrawal: 'warning' } as const;
 
-function Tile({ label, children, wide }: { label: string; children: ReactNode; wide?: boolean }) {
+function Tile({
+  label,
+  children,
+  highlight,
+}: {
+  label: string;
+  children: ReactNode;
+  highlight?: boolean;
+}) {
   return (
-    <div className={`flex flex-col gap-1 rounded-sm bg-surface-2 px-4 py-3 ${wide ? 'sm:col-span-2' : ''}`}>
+    <div
+      className={`flex flex-col gap-1 rounded-md border bg-surface px-4 py-3 shadow-card ${
+        highlight ? 'border-primary-text/30' : 'border-border'
+      }`}
+    >
       <span className="text-xs/5 text-text-muted">{label}</span>
       {children}
     </div>
@@ -24,82 +29,84 @@ function Tile({ label, children, wide }: { label: string; children: ReactNode; w
 
 export function StatementSummarySkeleton() {
   return (
-    <div className="flex flex-col gap-3" aria-busy="true" aria-label="loading">
-      <div className="flex flex-col gap-2">
-        <Skeleton height={10} width="75%" />
-        <Skeleton height={10} width="60%" />
-        <Skeleton height={10} width="85%" />
-        <Skeleton height={10} width="50%" />
+    <div className="flex flex-col gap-4" aria-busy="true" aria-label="loading">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {[0, 1, 2, 3].map((i) => (
+          <Skeleton key={i} height={68} radius={12} />
+        ))}
       </div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <Skeleton height={52} radius={8} />
-        <Skeleton height={52} radius={8} />
-        <Skeleton height={52} radius={8} />
-        <Skeleton height={52} radius={8} />
-        <div className="sm:col-span-2">
-          <Skeleton height={52} radius={8} />
-        </div>
-      </div>
+      <Skeleton height={180} radius={12} />
     </div>
   );
 }
 
-interface StatementSummaryDetailsProps {
-  summary: AccountStatementSummary;
-  /** يظهر رابط المعاينة على الشاشة فقط، وليس في نسخة الطباعة */
-  onPreview?: () => void;
-}
-
-export function StatementSummaryDetails({ summary, onPreview }: StatementSummaryDetailsProps) {
+/** بطاقات الأرصدة الأربع وسجل الحركات (02.07)، للشاشة وللطباعة */
+export function StatementSummaryDetails({ summary }: { summary: AccountStatementSummary }) {
   const { t } = useTranslation();
   const unit = currencyLabel(summary.currency);
+  const columns = ['date', 'reference', 'description', 'credit', 'debit', 'balance'] as const;
 
   return (
     <div className="flex flex-col gap-4">
-      <dl className="m-0 flex flex-col gap-1">
-        <Row label={t('statements.summary.shareholder')}>{summary.shareholder.name}</Row>
-        <Row label={t('statements.summary.account')}>
-          <bdi dir="ltr" className="font-semibold tabular-nums">
-            {summary.shareholder.accountNumber}
-          </bdi>
-        </Row>
-        <Row label={t('statements.summary.currency')}>{t(`statements.currency.names.${summary.currency}`)}</Row>
-        <Row label={t('statements.summary.period')}>
-          {t('statements.summary.periodValue', { from: summary.from, to: summary.to })}
-        </Row>
-      </dl>
-
-      {summary.movementsCount === 0 && (
-        <Alert tone="info" title={t('statements.summary.noMovementsTitle')}>
-          {t('statements.summary.noMovementsBody')}
-        </Alert>
-      )}
-
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Tile label={t('statements.summary.opening')}>
           <Amount value={summary.openingBalance} currency={unit} size="md" />
         </Tile>
-        <Tile label={t('statements.summary.count')}>
-          <bdi dir="ltr" className="w-fit text-[14px] font-medium tabular-nums text-text">
-            {summary.movementsCount}
-          </bdi>
+        <Tile label={t('statements.summary.credit')}>
+          <Amount value={summary.totalCredit} currency={unit} size="md" tone="profit" showSign />
         </Tile>
         <Tile label={t('statements.summary.debit')}>
-          <Amount value={summary.totalDebit} currency={unit} size="md" />
+          <Amount value={`-${summary.totalDebit}`} currency={unit} size="md" tone="warning" />
         </Tile>
-        <Tile label={t('statements.summary.credit')}>
-          <Amount value={summary.totalCredit} currency={unit} size="md" />
-        </Tile>
-        <Tile label={t('statements.summary.closing')} wide>
-          <Amount value={summary.closingBalance} currency={unit} size="lg" />
+        <Tile label={t('statements.summary.closing')} highlight>
+          <Amount value={summary.closingBalance} currency={unit} size="md" className="font-bold text-primary-text!" />
         </Tile>
       </div>
 
-      {onPreview && (
-        <div>
-          <Button variant="ghost" size="sm" onClick={onPreview}>
-            {t('statements.summary.previewAsPrinted')}
-          </Button>
+      {summary.movementsCount === 0 ? (
+        <Alert tone="info" title={t('statements.summary.noMovementsTitle')}>
+          {t('statements.summary.noMovementsBody')}
+        </Alert>
+      ) : (
+        <div className="overflow-x-auto rounded-md border border-border bg-surface shadow-card">
+          <table className="w-full border-collapse text-sm/5">
+            <thead>
+              <tr className="bg-surface-2 text-xs/5 text-text-muted">
+                {columns.map((key) => (
+                  <th key={key} className="px-4 py-2.5 text-start font-medium whitespace-nowrap">
+                    {t(`statements.ledger.${key}`)}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {summary.rows.map((row) => (
+                <tr key={row.id} className="border-t border-border">
+                  <td className="px-4 py-3 whitespace-nowrap text-text-muted tabular-nums">
+                    <bdi dir="ltr">{row.date}</bdi>
+                  </td>
+                  <td className="px-4 py-3 whitespace-nowrap">
+                    <bdi dir="ltr" className="text-xs font-medium text-primary-text tabular-nums">
+                      {row.reference}
+                    </bdi>
+                  </td>
+                  <td className="px-4 py-3 text-heading">{row.description}</td>
+                  {[row.credit, row.debit].map((value, i) => (
+                    <td key={i} className="px-4 py-3">
+                      {value ? (
+                        <Amount value={value} tone={ROW_TONE[row.kind]} />
+                      ) : (
+                        <span className="text-text-muted">—</span>
+                      )}
+                    </td>
+                  ))}
+                  <td className="px-4 py-3">
+                    <Amount value={row.balance} currency={unit} className="font-semibold" />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
     </div>

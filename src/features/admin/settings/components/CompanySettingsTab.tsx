@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { Alert, Toast } from '@/ui';
+import { Toast } from '@/ui';
 import { AsyncState } from '@/components';
 import { PATHS } from '@/configs/paths';
 import { useCompanySettings } from '../hooks/useCompanySettings.ts';
@@ -122,8 +122,6 @@ export function CompanySettingsTab({ previewLoading, scenario }: CompanySettings
     >
       {data && (
         <div className="flex flex-col gap-5">
-          <Alert tone="info">{t('settings.company.auditNotice')}</Alert>
-
           <WithdrawalSettingsCard
             withdrawal={data.withdrawal}
             isSaving={saveWithdrawal.isPending}

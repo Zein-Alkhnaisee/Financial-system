@@ -34,6 +34,21 @@ export interface AccountStatementSummary extends DateRange {
   totalDebit: string;
   closingBalance: string;
   movementsCount: number;
+  /** حركات الفترة، الأحدث أولًا، مع الرصيد التراكمي */
+  rows: StatementRow[];
+}
+
+export type StatementRowKind = 'capital' | 'profit' | 'withdrawal';
+
+export interface StatementRow {
+  id: string;
+  date: string;
+  reference: string;
+  description: string;
+  kind: StatementRowKind;
+  credit: string | null;
+  debit: string | null;
+  balance: string;
 }
 
 /** معاينة حالات الشاشة في وضع المحاكاة */

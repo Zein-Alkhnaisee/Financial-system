@@ -23,6 +23,11 @@ export const AUTH_NOTICES = {
     title: 'حسابك موقوف',
     body: 'تواصل مع السوبر أدمن في شركتك لإعادة تفعيله.',
   },
+  'company-suspended': {
+    tone: 'warning',
+    title: 'الشركة موقوفة',
+    body: 'حساب شركتك موقوف حاليًا. تواصل مع إدارة المنصة.',
+  },
   'session-expired': {
     tone: 'warning',
     title: 'انتهت جلستك',

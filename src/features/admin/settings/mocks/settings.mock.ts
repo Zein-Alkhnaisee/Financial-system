@@ -48,6 +48,8 @@ export const INITIAL_COMPANY_SETTINGS: CompanySettingsData = {
   withdrawal: {
     capitalGraceDays: 30,
     minimumWithdrawalUsd: '100.00',
+    capitalIncreasePaymentDays: 7,
+    capitalIncreaseMinimums: {},
   },
   currencies: INITIAL_COMPANY_CURRENCIES.map((c) => ({ ...c })),
   adminsSummary: {

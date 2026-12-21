@@ -80,11 +80,8 @@ describe('CapitalAnalysisPage', () => {
 
   it('يعرض تحليل الدولار افتراضيًا بالمؤشرات ومخطط التوزّع والجدول المرتّب', async () => {
     renderCapitalAnalysis();
-    expect(await screen.findByText('حصة أكبر 10 مساهمين')).toBeInTheDocument();
-    expect(screen.getAllByText('112').length).toBeGreaterThanOrEqual(2);
-    expect(screen.getAllByText('1,780,500.00').length).toBeGreaterThanOrEqual(2);
-    expect(screen.getByText('17.07%')).toBeInTheDocument();
-    expect(screen.getByText('و102 مساهمًا يملكون الباقي')).toBeInTheDocument();
+    expect(await screen.findByText('أكبر خمسة مساهمين، والباقون مجتمعين')).toBeInTheDocument();
+    expect(screen.getAllByText('1,780,500.00').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText('أكبر خمسة مساهمين، والباقون مجتمعين')).toBeInTheDocument();
     expect(screen.getByText('الباقون (107 مساهمًا)')).toBeInTheDocument();
     expect(screen.getByText('88.61%')).toBeInTheDocument();
@@ -92,30 +89,24 @@ describe('CapitalAnalysisPage', () => {
 
   it('التبديل إلى اليورو يعرض كل المساهمين (5) ومبلغ مهلة السحب وتاريخ استحقاقه', async () => {
     renderCapitalAnalysis();
-    await screen.findByText('حصة أكبر 10 مساهمين');
+    await screen.findByText('أكبر خمسة مساهمين، والباقون مجتمعين');
 
-    fireEvent.click(screen.getByRole('tab', { name: 'يورو' }));
+    fireEvent.change(screen.getByLabelText('العملة'), { target: { value: 'EUR' } });
 
     expect(await screen.findByText('كل المساهمين بهذه العملة')).toBeInTheDocument();
-    expect(screen.getAllByText('60,000.00').length).toBeGreaterThanOrEqual(2);
-    expect(screen.getByText('حصة أكبر 3 مساهمين')).toBeInTheDocument();
-    expect(screen.getByText('82.50%')).toBeInTheDocument();
+    expect(screen.getAllByText('60,000.00').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText('5,000.00')).toBeInTheDocument();
     expect(screen.getByText('يستحق 13-12-2026')).toBeInTheDocument();
   });
 
   it('التبديل إلى الذهب يعرض بيانات الـ 16 مساهمًا ونسبة أكبر 10 مساهمين', async () => {
     renderCapitalAnalysis();
-    await screen.findByText('حصة أكبر 10 مساهمين');
+    await screen.findByText('أكبر خمسة مساهمين، والباقون مجتمعين');
 
-    fireEvent.click(screen.getByRole('tab', { name: 'ذهب' }));
+    fireEvent.change(screen.getByLabelText('العملة'), { target: { value: 'GOLD' } });
 
-    expect(await screen.findByText('88.88%')).toBeInTheDocument();
-    expect(screen.getAllByText('16').length).toBeGreaterThanOrEqual(2);
-    expect(screen.getAllByText('1,250.00').length).toBeGreaterThanOrEqual(2);
-    expect(screen.getByText('و6 مساهمًا يملكون الباقي')).toBeInTheDocument();
-    expect(screen.getByText('الباقون (11 مساهمًا)')).toBeInTheDocument();
-    expect(screen.getByText('29.20%')).toBeInTheDocument();
+    expect(await screen.findByText('الباقون (11 مساهمًا)')).toBeInTheDocument();
+    expect(screen.getAllByText('1,250.00').length).toBeGreaterThanOrEqual(1);
   });
 
   it('حالات المعاينة: التحميل والفراغ والخطأ', async () => {
@@ -135,5 +126,22 @@ describe('CapitalAnalysisPage', () => {
   it('بدون صلاحية عرض المساهمين يعرض رسالة المنع', () => {
     renderCapitalAnalysis({ permissions: [] });
     expect(screen.getByText('لا تملك صلاحية عرض تحليل رؤوس الأموال')).toBeInTheDocument();
+  });
+
+  it('بطاقات كل عملة تعرض رأس المال والأرباح الموزعة، والفترة تغيّر الأرباح', async () => {
+    renderCapitalAnalysis();
+    expect(await screen.findByText('93,100.07')).toBeInTheDocument();
+    expect(screen.getByText('5,712.93')).toBeInTheDocument();
+    expect(screen.getByText('31.40')).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText('من تاريخ'), { target: { value: '2026-07-01' } });
+    expect(await screen.findByText('32,000.00')).toBeInTheDocument();
+    expect(screen.queryByText('93,100.07')).toBeNull();
+  });
+
+  it('أزرار التصدير ظاهرة', async () => {
+    renderCapitalAnalysis();
+    expect(await screen.findByRole('button', { name: 'تصدير PDF' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'تصدير Excel' })).toBeInTheDocument();
   });
 });

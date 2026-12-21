@@ -380,10 +380,18 @@ export function ShareholdersPage() {
       label: '',
       align: 'end' as const,
       render: (row: ShareholderRecord) => (
-        <DropdownMenu
-          label={t('shareholders.actions.menuAria', { name: row.name })}
-          items={buildRowActions(row)}
-        />
+        <div className="flex items-center justify-end gap-1">
+          <Link
+            to={shareholderDetailsPath(row.id)}
+            className="whitespace-nowrap text-sm/5 font-medium text-primary-text no-underline hover:underline"
+          >
+            {t('shareholders.actions.file')}
+          </Link>
+          <DropdownMenu
+            label={t('shareholders.actions.menuAria', { name: row.name })}
+            items={buildRowActions(row)}
+          />
+        </div>
       ),
     },
   ];
@@ -460,7 +468,7 @@ export function ShareholdersPage() {
                       onChange={(e) => setSearch(e.target.value)}
                     />
                   </div>
-                  <div className="lg:w-44">
+                  <div className="lg:w-28">
                     <Select
                       id="shareholders-status-filter"
                       label={t('shareholders.filters.statusLabel')}
@@ -473,7 +481,7 @@ export function ShareholdersPage() {
                       ]}
                     />
                   </div>
-                  <div className="lg:w-44">
+                  <div className="lg:w-28">
                     <Select
                       id="shareholders-currency-filter"
                       label={t('shareholders.filters.currencyLabel')}

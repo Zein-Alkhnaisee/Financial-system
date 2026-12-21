@@ -8,6 +8,7 @@ interface RequestsSummaryCardsProps {
 }
 
 const MONEY_CARD = '@container';
+const CENTERED = 'items-center text-center [&>span]:text-primary-text';
 const FLUID_AMOUNT = 'text-[clamp(1.15rem,11cqi,1.5rem)]!';
 
 /** بطاقات ملخص الطلبات الأربع: بانتظار المراجعة، جاهز للتسليم، رأس مال في المهلة، ومستحق خلال 30 يومًا لكل عملة على حدة */
@@ -20,22 +21,24 @@ export function RequestsSummaryCards({ summary }: RequestsSummaryCardsProps) {
       <StatCard
         label={t('adminRequests.summary.pending')}
         value={<AnimatedNumber value={summary.pendingCount} />}
-        className={cx(summary.pendingCount > 0 && 'border-accent/80 ring-1 ring-accent/25')}
+        className={cx(CENTERED, summary.pendingCount > 0 && 'border-accent/80 ring-1 ring-accent/25')}
       />
 
       <StatCard
         label={t('adminRequests.summary.readyToDeliver')}
         value={<AnimatedNumber value={summary.readyToDeliverCount} />}
+        className={CENTERED}
       />
 
       <StatCard
         label={t('adminRequests.summary.capitalInGrace')}
         value={<AnimatedNumber value={summary.capitalInGraceCount} />}
+        className={CENTERED}
       />
 
       <div
         className={cx(
-          'flex min-w-0 flex-col gap-1.5 rounded-md border border-border bg-surface px-4 py-3.5 shadow-card sm:px-6 sm:py-4',
+          'flex min-w-0 flex-col items-center gap-1.5 text-center rounded-md border border-border bg-surface px-4 py-3.5 shadow-card sm:px-6 sm:py-4',
           MONEY_CARD,
         )}
       >
@@ -43,7 +46,7 @@ export function RequestsSummaryCards({ summary }: RequestsSummaryCardsProps) {
           {t('adminRequests.summary.dueWithin30Days')}
         </span>
         {firstDue ? (
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col items-center gap-1">
             <Amount
               value={firstDue.amount}
               currency={currencyLabel(firstDue.currency)}

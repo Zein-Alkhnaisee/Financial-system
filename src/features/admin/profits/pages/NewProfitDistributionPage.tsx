@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { Stepper } from '@/ui';
+import { History } from 'lucide-react';
+import { Alert, Button, Stepper } from '@/ui';
 import { PATHS } from '@/configs/paths';
-import { useHeaderMeta } from '@/layouts/DashboardLayout';
+import { useHeaderActions, useHeaderMeta } from '@/layouts/DashboardLayout';
+import { useAuthStore } from '@/store/authStore';
 import { ApproveDistributionDialog } from '../components/ApproveDistributionDialog.tsx';
 import { DistributionApprovedCard } from '../components/DistributionApprovedCard.tsx';
 import { Step1DistributionDetails } from '../components/Step1DistributionDetails.tsx';
@@ -15,26 +17,70 @@ import {
   MOCK_ACTIVE_SHAREHOLDERS,
   MOCK_PREVIOUS_DISTRIBUTION,
 } from '../mocks/profits.mock.ts';
+import { recordDistribution } from '../mocks/distributions.mock.ts';
 import type { ProfitDistributionDraft } from '../types/profits.types.ts';
 import { computePreviewSummary } from '../utils/profitMath.ts';
+
+const PREVIEW_VALIDITY_MS = 30 * 60 * 1000;
 
 /** شاشة «توزيع أرباح جديد» متعددة الخطوات (4 خطوات + شاشة نجاح الاعتماد) */
 export function NewProfitDistributionPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const userName = useAuthStore((s) => s.user?.name ?? '');
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState<ProfitDistributionDraft>(INITIAL_PROFIT_DRAFT);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [approvedCode, setApprovedCode] = useState<string | null>(null);
 
+  const [preview, setPreview] = useState<{ reference: string; expiresAt: number } | null>(null);
+  const [previewExpired, setPreviewExpired] = useState(false);
+
+  const stepTitle =
+    step === 1
+      ? t('profits.titles.included')
+      : step === 2
+        ? t('profits.titles.preview')
+        : step === 3
+          ? t('profits.titles.approve')
+          : t('profits.newTitle');
+
   useHeaderMeta({
-    title: t('profits.newTitle'),
+    title: stepTitle,
     breadcrumb: [
       { label: t('nav.home'), href: `#${PATHS.admin.home}` },
       { label: t('nav.profits'), href: `#${PATHS.admin.profits}` },
-      { label: t('profits.newCrumb') },
+      { label: t('profits.stepCrumb', { step: step + 1 }) },
     ],
   });
+
+  useHeaderActions(
+    useMemo(() => {
+      if (step === 2) {
+        return (
+          <span className="rounded-full bg-success-soft px-3 py-1 text-xs/5 font-medium text-success">
+            {t('profits.step3.validChip')}
+          </span>
+        );
+      }
+      return step < 2 ? (
+        <Button variant="secondary" size="sm" onClick={() => navigate(PATHS.admin.profitHistory)}>
+          <History size={15} aria-hidden="true" />
+          {t('profits.step1.history')}
+        </Button>
+      ) : null;
+    }, [step, t, navigate]),
+  );
+
+  const generatePreview = () => {
+    const now = Date.now();
+    setPreview({
+      reference: `PV-${new Date(now).getUTCFullYear()}-${String(now % 10000).padStart(4, '0')}`,
+      expiresAt: now + PREVIEW_VALIDITY_MS,
+    });
+    setPreviewExpired(false);
+    setStep(2);
+  };
 
   const updateDraft = (patch: Partial<ProfitDistributionDraft>) => {
     setDraft((prev) => ({ ...prev, ...patch }));
@@ -64,27 +110,48 @@ export function NewProfitDistributionPage() {
     t('profits.steps.approve'),
   ];
 
+  const approve = () => {
+    // TODO: POST /admin/profits
+    setApprovedCode(
+      recordDistribution({
+        date: draft.distributionDate,
+        method: draft.capitalMethod,
+        distributed: previewSummary.allocatedToSelected,
+        externalProfit: previewSummary.externalAmount,
+        retained: previewSummary.totalCompanyRemainder,
+        retainedPercent: String(Math.round((100 - Number(draft.distributionPercent)) * 100) / 100),
+        shareholdersCount: previewSummary.selectedCount,
+        approvedBy: userName,
+        periodFrom: MOCK_PREVIOUS_DISTRIBUTION.date,
+        periodTo: draft.distributionDate,
+      }),
+    );
+    setConfirmOpen(false);
+  };
+
   if (approvedCode) {
     return (
       <DistributionApprovedCard
         distributionCode={approvedCode}
         summary={previewSummary}
-        onViewDistribution={() => {
-          setApprovedCode(null);
-          setStep(2);
-        }}
+        onViewDistribution={() =>
+          navigate(PATHS.admin.profitHistory, { state: { code: approvedCode } })
+        }
         onOpenStatements={() => navigate(PATHS.admin.statements)}
-        onAllDistributions={() => {
-          setApprovedCode(null);
-          setStep(0);
-        }}
+        onAllDistributions={() => navigate(PATHS.admin.profitHistory)}
       />
     );
   }
 
   return (
     <div className="flex flex-col gap-5">
-      <Stepper steps={steps} current={step} />
+      {step < 3 && (
+        <div className="rounded-md border border-border bg-surface px-4 py-3 shadow-card">
+          <Stepper steps={steps} current={step} />
+        </div>
+      )}
+
+      {previewExpired && <Alert tone="warning">{t('profits.step3.expired')}</Alert>}
 
       {step === 0 && (
         <Step1DistributionDetails
@@ -103,23 +170,31 @@ export function NewProfitDistributionPage() {
           shareholders={MOCK_ACTIVE_SHAREHOLDERS}
           onChange={updateDraft}
           onBack={() => setStep(0)}
-          onNext={() => setStep(2)}
+          onNext={generatePreview}
         />
       )}
 
-      {step === 2 && (
+      {step === 2 && preview && (
         <Step3PreviewShares
-          draft={draft}
           summary={previewSummary}
+          draft={draft}
+          reference={preview.reference}
+          expiresAt={preview.expiresAt}
           onChangeCustomNote={handleChangeCustomNote}
           onBack={() => setStep(1)}
-          onNext={() => setStep(3)}
+          onNext={() => {
+            if (Date.now() > preview.expiresAt) {
+              setPreviewExpired(true);
+              setStep(1);
+              return;
+            }
+            setStep(3);
+          }}
         />
       )}
 
       {step === 3 && (
         <Step4ReviewApprove
-          draft={draft}
           summary={previewSummary}
           onBack={() => setStep(2)}
           onApproveClick={() => setConfirmOpen(true)}
@@ -131,10 +206,7 @@ export function NewProfitDistributionPage() {
         draft={draft}
         summary={previewSummary}
         onCancel={() => setConfirmOpen(false)}
-        onConfirm={() => {
-          setConfirmOpen(false);
-          setApprovedCode('DIST-2026-0011');
-        }}
+        onConfirm={approve}
       />
     </div>
   );

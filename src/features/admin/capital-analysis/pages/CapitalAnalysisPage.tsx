@@ -1,24 +1,27 @@
-import { useState } from 'react';
-import { PieChart } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { FileSpreadsheet, FileText, PieChart } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Alert, Amount, AnimatedNumber, Button, StatCard, Tabs } from '@/ui';
+import { Alert, Button, DatePicker, Select } from '@/ui';
 import { AsyncState } from '@/components';
 import { env } from '@/configs/env';
 import { PATHS } from '@/configs/paths';
 import { PERM } from '@/configs/permissions';
 import { useCan } from '@/hooks/useCan';
+import { useHeaderActions, useHeaderMeta } from '@/layouts/DashboardLayout';
 import type { Currency } from '@/types/money';
-import { currencyLabel } from '@/utils';
 import { CapitalAnalysisSkeleton } from '../components/CapitalAnalysisSkeleton.tsx';
+import { CurrencySummaryCards } from '../components/CurrencySummaryCards.tsx';
 import { CapitalDonutChart } from '../components/CapitalDonutChart.tsx';
 import { CapitalShareholdersTable } from '../components/CapitalShareholdersTable.tsx';
-import { useCapitalAnalysis } from '../hooks/useCapitalAnalysis.ts';
+import { useCapitalAnalysis, useDistributedProfits } from '../hooks/useCapitalAnalysis.ts';
 import type { CapitalAnalysisScenario } from '../types/capitalAnalysis.types.ts';
+import { downloadCsv } from '../utils/exportReport.ts';
+import { currencyLabel } from '@/utils';
 
 const CURRENCIES: readonly Currency[] = ['USD', 'EUR', 'GOLD'];
-const MONEY_CARD = '@container';
-const FLUID_AMOUNT = 'text-[clamp(1.25rem,12.5cqi,1.875rem)]!';
+const DEFAULT_FROM = '2026-01-01';
+const DEFAULT_TO = '2026-12-18';
 
 function isCurrency(value: string): value is Currency {
   return CURRENCIES.includes(value as Currency);
@@ -43,6 +46,54 @@ export function CapitalAnalysisPage() {
 
   const query = useCapitalAnalysis(currency, scenario, canView && preview !== 'loading');
 
+  const [from, setFrom] = useState(DEFAULT_FROM);
+  const [to, setTo] = useState(DEFAULT_TO);
+  const rangeInvalid = Boolean(from && to && from > to);
+
+  const usd = useCapitalAnalysis('USD', undefined, canView && preview !== 'loading');
+  const eur = useCapitalAnalysis('EUR', undefined, canView && preview !== 'loading');
+  const gold = useCapitalAnalysis('GOLD', undefined, canView && preview !== 'loading');
+  const distributed = useDistributedProfits(from, to, canView && !rangeInvalid && preview !== 'loading');
+
+  useHeaderMeta({
+    title: t('capitalAnalysis.reportsTitle'),
+    breadcrumb: [{ label: t('nav.home'), href: `#${PATHS.admin.home}` }, { label: t('capitalAnalysis.reportsTitle') }],
+  });
+
+  const summary = query.data;
+  const exportExcel = () => {
+    if (!summary) return;
+    const unit = currencyLabel(summary.currency);
+    downloadCsv(`capital-${summary.currency}-${from}_${to}.csv`, [
+      [t('capitalAnalysis.filters.currency'), unit, t('capitalAnalysis.filters.from'), from, t('capitalAnalysis.filters.to'), to],
+      [t('capitalAnalysis.kpi.totalCapital'), summary.totalCapital],
+      [t('capitalAnalysis.summary.distributed'), distributed.data?.[summary.currency] ?? ''],
+      [],
+      ['#', t('capitalAnalysis.table.columns.shareholder'), t('capitalAnalysis.table.columns.capital'), t('capitalAnalysis.table.columns.sharePercent')],
+      ...summary.rows.map((r) => [String(r.rank), r.name, r.capital, r.sharePercentText]),
+    ]);
+  };
+
+  const headerAction = useMemo(
+    () =>
+      canView ? (
+        <div className="flex items-center gap-2">
+          <Button variant="secondary" size="sm" onClick={() => window.print()}>
+            <FileText size={15} aria-hidden="true" />
+            {t('capitalAnalysis.export.pdf')}
+          </Button>
+          <Button variant="primary" size="sm" disabled={!summary} onClick={exportExcel}>
+            <FileSpreadsheet size={15} aria-hidden="true" />
+            {t('capitalAnalysis.export.excel')}
+          </Button>
+        </div>
+      ) : null,
+    // exportExcel يعتمد على summary والفترة فقط
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [canView, summary, from, to, distributed.data, t],
+  );
+  useHeaderActions(headerAction);
+
   if (!canView) {
     return (
       <Alert
@@ -61,30 +112,45 @@ export function CapitalAnalysisPage() {
 
   const isLoading = preview === 'loading' || query.isLoading;
   const isError = !isLoading && (preview === 'error' || query.isError);
-  const summary = query.data;
   const isEmpty = !isLoading && !isError && (!summary || summary.shareholdersCount === 0);
 
-  const currencyTabs = CURRENCIES.map((code) => ({
-    key: code,
-    label: t(`capitalAnalysis.currencies.${code}`),
-  }));
+  const currencyOptions = CURRENCIES.map((code) => ({ value: code, label: t(`capitalAnalysis.currencies.${code}`) }));
+  const cards = [
+    { currency: 'USD' as const, capital: usd.data?.totalCapital ?? null },
+    { currency: 'EUR' as const, capital: eur.data?.totalCapital ?? null },
+    { currency: 'GOLD' as const, capital: gold.data?.totalCapital ?? null },
+  ].map((c) => ({ ...c, distributed: distributed.data?.[c.currency] ?? null }));
 
   return (
     <div className="flex flex-1 flex-col gap-5">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="w-fit max-w-full rounded-md border border-border bg-surface px-1 shadow-card [&_[role=tablist]]:border-b-0">
-          <Tabs
-            id="capital-analysis-currency-tabs"
-            label={t('capitalAnalysis.currencyTabsLabel')}
-            tabs={currencyTabs}
-            activeKey={currency}
-            onChange={(key: string) => {
-              if (isCurrency(key)) setCurrency(key);
-            }}
-          />
-        </div>
-        <p className="m-0 max-w-xl text-xs/5.5 text-text-muted">{t('capitalAnalysis.note')}</p>
-      </div>
+      <section className="grid grid-cols-1 gap-3 rounded-md border border-border bg-surface p-4 shadow-card sm:grid-cols-3">
+        <Select
+          id="report-currency"
+          label={t('capitalAnalysis.filters.currency')}
+          value={currency}
+          options={currencyOptions}
+          onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
+            if (isCurrency(e.target.value)) setCurrency(e.target.value);
+          }}
+        />
+        <DatePicker
+          id="report-from"
+          label={t('capitalAnalysis.filters.from')}
+          value={from}
+          max={to || undefined}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFrom(e.target.value)}
+        />
+        <DatePicker
+          id="report-to"
+          label={t('capitalAnalysis.filters.to')}
+          value={to}
+          min={from || undefined}
+          error={rangeInvalid ? t('capitalAnalysis.filters.rangeError') : undefined}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTo(e.target.value)}
+        />
+      </section>
+
+      <CurrencySummaryCards items={cards} selected={currency} />
 
       <AsyncState
         isLoading={isLoading}
@@ -102,46 +168,6 @@ export function CapitalAnalysisPage() {
       >
         {summary && (
           <div className="flex flex-col gap-5">
-            <div className="rl-stagger grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              <StatCard
-                label={t('capitalAnalysis.kpi.totalCapital')}
-                value={
-                  <Amount
-                    value={summary.totalCapital}
-                    currency={currencyLabel(summary.currency)}
-                    tone="capital"
-                    size="xl"
-                    className={FLUID_AMOUNT}
-                  />
-                }
-                hint={t('capitalAnalysis.kpi.activeShareholdersHint')}
-                className={MONEY_CARD}
-              />
-
-              <StatCard
-                label={t('capitalAnalysis.kpi.shareholdersCount')}
-                value={summary.shareholdersCount}
-              />
-
-              <StatCard
-                label={t('capitalAnalysis.kpi.largestShare')}
-                value={<AnimatedNumber value={summary.largestSharePercentText} />}
-                hint={summary.largestShareholderName}
-              />
-
-              <StatCard
-                label={t('capitalAnalysis.kpi.topShare', { count: summary.topConcentrationCount })}
-                value={<AnimatedNumber value={summary.topConcentrationPercentText} />}
-                hint={
-                  summary.remainingShareholdersCount > 0
-                    ? t('capitalAnalysis.kpi.remainingHint', {
-                        count: summary.remainingShareholdersCount,
-                      })
-                    : undefined
-                }
-              />
-            </div>
-
             <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
               <CapitalDonutChart summary={summary} />
               <CapitalShareholdersTable currency={summary.currency} rows={summary.rows} />

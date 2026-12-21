@@ -103,7 +103,7 @@ export function CurrenciesCard({
                   variant="ghost"
                   size="sm"
                   disabled={busy}
-                  className="text-danger enabled:hover:bg-danger-soft"
+                  className="text-danger! enabled:hover:bg-danger-soft"
                   onClick={() => onDeleteClick(row)}
                 >
                   {t('settings.company.currencies.actions.delete')}
@@ -129,7 +129,7 @@ export function CurrenciesCard({
           </h2>
           <p className="m-0 text-xs/5 text-text-muted">{t('settings.company.currencies.subtitle')}</p>
         </div>
-        <Button variant="secondary" size="sm" onClick={onAddClick}>
+        <Button variant="primary" size="sm" onClick={onAddClick}>
           {t('settings.company.currencies.addButton')}
         </Button>
       </div>

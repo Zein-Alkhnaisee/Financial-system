@@ -38,7 +38,7 @@ export function TwoFactorRecommendation({ email, onEnable, onDismissed }: Props)
   }
 
   return (
-    <div className="mb-4">
+    <div className="mb-4 [&>div]:border [&>div]:border-primary/20">
       <Alert
         tone="info"
         title={t('twoFactor.recommendation.title')}

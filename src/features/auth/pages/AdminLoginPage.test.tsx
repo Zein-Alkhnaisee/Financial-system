@@ -29,8 +29,8 @@ async function submitPassword(email: string) {
   fireEvent.click(screen.getByRole('button', { name: 'دخول' }));
 }
 
-const codeField = () => screen.getByLabelText('الكود المكوّن من 6 أرقام');
-const submitCode = (name = 'تحقق ودخول') => fireEvent.click(screen.getByRole('button', { name }));
+const codeField = () => screen.getByLabelText('رمز تطبيق المصادقة');
+const submitCode = (name = 'تأكيد الدخول') => fireEvent.click(screen.getByRole('button', { name }));
 
 describe('دخول الأدمن مع التحقق الثنائي', () => {
   beforeEach(() => {
@@ -41,7 +41,7 @@ describe('دخول الأدمن مع التحقق الثنائي', () => {
   it('كلمة المرور الصحيحة لا تصدر جلسة، بل تطلب كود التطبيق', async () => {
     renderLogin();
     await submitPassword('bound-admin@reemlink.test');
-    expect(await screen.findByRole('heading', { name: 'أدخل كود التحقق' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'التحقق بخطوتين' })).toBeInTheDocument();
     expect(screen.getByText('bound-admin@reemlink.test')).toBeInTheDocument();
     expect(useAuthStore.getState().token).toBeNull();
   });
@@ -49,7 +49,7 @@ describe('دخول الأدمن مع التحقق الثنائي', () => {
   it('صيغة الكود خاطئة: رسالة تحقق بلا استدعاء للخدمة', async () => {
     renderLogin();
     await submitPassword('bound-admin@reemlink.test');
-    await screen.findByRole('heading', { name: 'أدخل كود التحقق' });
+    await screen.findByRole('heading', { name: 'التحقق بخطوتين' });
     fireEvent.change(codeField(), { target: { value: '12ab' } });
     submitCode();
     expect(screen.getByText('الكود مكوّن من 6 أرقام.')).toBeInTheDocument();
@@ -58,7 +58,7 @@ describe('دخول الأدمن مع التحقق الثنائي', () => {
   it('كود خاطئ يعرض المحاولات المتبقية، والصحيح يدخل إلى الرئيسية', async () => {
     renderLogin();
     await submitPassword('bound-admin@reemlink.test');
-    await screen.findByRole('heading', { name: 'أدخل كود التحقق' });
+    await screen.findByRole('heading', { name: 'التحقق بخطوتين' });
 
     fireEvent.change(codeField(), { target: { value: '000000' } });
     submitCode();
@@ -74,11 +74,11 @@ describe('دخول الأدمن مع التحقق الثنائي', () => {
   it('خمس محاولات خاطئة تقفل الدخول', async () => {
     renderLogin();
     await submitPassword('bound-admin@reemlink.test');
-    await screen.findByRole('heading', { name: 'أدخل كود التحقق' });
+    await screen.findByRole('heading', { name: 'التحقق بخطوتين' });
     for (let i = 0; i < 5; i++) {
       fireEvent.change(codeField(), { target: { value: '000000' } });
       submitCode();
-      await waitFor(() => expect(screen.getByRole('button', { name: 'تحقق ودخول' })).toBeEnabled());
+      await waitFor(() => expect(screen.getByRole('button', { name: 'تأكيد الدخول' })).toBeEnabled());
     }
     expect(await screen.findByText('محاولات كثيرة')).toBeInTheDocument();
     expect(useAuthStore.getState().token).toBeNull();
@@ -88,23 +88,23 @@ describe('دخول الأدمن مع التحقق الثنائي', () => {
     renderLogin();
     markTwoFactorEnabled('limited@reemlink.test');
     await submitPassword('limited@reemlink.test');
-    await screen.findByRole('heading', { name: 'أدخل كود التحقق' });
+    await screen.findByRole('heading', { name: 'التحقق بخطوتين' });
 
-    fireEvent.click(screen.getByRole('button', { name: 'ليس معي هاتفي: استخدم كودًا احتياطيًا' }));
+    fireEvent.click(screen.getByRole('button', { name: 'استخدام رمز استرداد احتياطي' }));
     expect(screen.getByRole('heading', { name: 'كود احتياطي' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'تحقق ودخول' }));
+    fireEvent.click(screen.getByRole('button', { name: 'تأكيد الدخول' }));
     expect(screen.getByText(/الكود الاحتياطي مكوّن من 8 أحرف/)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'استخدام تطبيق المصادقة بدلًا من ذلك' }));
-    expect(screen.getByRole('heading', { name: 'أدخل كود التحقق' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'التحقق بخطوتين' })).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'ليس معي هاتفي: استخدم كودًا احتياطيًا' }));
+    fireEvent.click(screen.getByRole('button', { name: 'استخدام رمز استرداد احتياطي' }));
     fireEvent.change(screen.getByLabelText('الكود الاحتياطي'), { target: { value: 'ZZZZ-ZZZZ' } });
-    fireEvent.click(screen.getByRole('button', { name: 'تحقق ودخول' }));
+    fireEvent.click(screen.getByRole('button', { name: 'تأكيد الدخول' }));
     expect(await screen.findByText(/الكود الاحتياطي غير صحيح أو مستخدم من قبل/)).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText('الكود الاحتياطي'), { target: { value: '4fq7-k2mz' } });
-    fireEvent.click(screen.getByRole('button', { name: 'تحقق ودخول' }));
+    fireEvent.click(screen.getByRole('button', { name: 'تأكيد الدخول' }));
     await waitFor(() => expect(screen.getByText('admin-home')).toBeInTheDocument());
     expect(useAuthStore.getState().user?.name).toBe('رامي عيسى');
   });
@@ -112,8 +112,8 @@ describe('دخول الأدمن مع التحقق الثنائي', () => {
   it('رجوع من شاشة الكود يعيد نموذج كلمة المرور', async () => {
     renderLogin();
     await submitPassword('bound-admin@reemlink.test');
-    await screen.findByRole('heading', { name: 'أدخل كود التحقق' });
-    fireEvent.click(screen.getByRole('button', { name: 'رجوع' }));
+    await screen.findByRole('heading', { name: 'التحقق بخطوتين' });
+    fireEvent.click(screen.getByRole('button', { name: 'تبديل الحساب' }));
     expect(screen.getByRole('heading', { name: 'تسجيل الدخول' })).toBeInTheDocument();
   });
 
@@ -121,7 +121,7 @@ describe('دخول الأدمن مع التحقق الثنائي', () => {
     renderLogin();
     await submitPassword('new-admin@reemlink.test');
     await waitFor(() => expect(screen.getByText('admin-home')).toBeInTheDocument());
-    expect(screen.queryByRole('heading', { name: 'أدخل كود التحقق' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'التحقق بخطوتين' })).toBeNull();
     expect(screen.queryByRole('heading', { name: 'فعّل التحقق الثنائي' })).toBeNull();
     expect(useAuthStore.getState().token).not.toBeNull();
   });
@@ -130,7 +130,7 @@ describe('دخول الأدمن مع التحقق الثنائي', () => {
     renderLogin();
     await submitPassword(email);
     await waitFor(() => expect(screen.getByText('admin-home')).toBeInTheDocument());
-    expect(screen.queryByRole('heading', { name: 'أدخل كود التحقق' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'التحقق بخطوتين' })).toBeNull();
     expect(useAuthStore.getState().token).not.toBeNull();
   });
 
@@ -138,7 +138,7 @@ describe('دخول الأدمن مع التحقق الثنائي', () => {
     renderLogin();
     await submitPassword('suspended@reemlink.test');
     expect(await screen.findByText('حسابك موقوف')).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'أدخل كود التحقق' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'التحقق بخطوتين' })).toBeNull();
     expect(useAuthStore.getState().token).toBeNull();
   });
 
@@ -146,7 +146,7 @@ describe('دخول الأدمن مع التحقق الثنائي', () => {
     markTwoFactorEnabled('super-a@reemlink.test');
     renderLogin();
     await submitPassword('super-a@reemlink.test');
-    expect(await screen.findByRole('heading', { name: 'أدخل كود التحقق' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'التحقق بخطوتين' })).toBeInTheDocument();
     expect(useAuthStore.getState().token).toBeNull();
   });
 
@@ -154,7 +154,7 @@ describe('دخول الأدمن مع التحقق الثنائي', () => {
     markTwoFactorEnabled('limited@reemlink.test');
     renderLogin();
     await submitPassword('limited@reemlink.test');
-    await screen.findByRole('heading', { name: 'أدخل كود التحقق' });
+    await screen.findByRole('heading', { name: 'التحقق بخطوتين' });
     fireEvent.change(codeField(), { target: { value: '123456' } });
     submitCode();
     await waitFor(() => expect(screen.getByText('admin-home')).toBeInTheDocument());

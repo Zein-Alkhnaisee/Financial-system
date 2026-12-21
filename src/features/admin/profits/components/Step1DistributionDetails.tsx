@@ -12,6 +12,9 @@ interface Step1DistributionDetailsProps {
   onNext: () => void;
 }
 
+const CARD = 'flex flex-col gap-4 rounded-[12px] border border-border bg-surface p-4 shadow-[var(--shadow-card)] sm:p-6';
+const CARD_TITLE = 'm-0 text-base/6 font-semibold text-heading';
+
 export function Step1DistributionDetails({
   draft,
   previousMeta,
@@ -23,8 +26,9 @@ export function Step1DistributionDetails({
   const breakdown = computeDistributionBreakdown(draft.externalProfit, draft.distributionPercent);
 
   return (
-    <section className="flex flex-col gap-5 rounded-[12px] border border-border bg-surface p-4 shadow-[var(--shadow-card)] sm:p-6">
-      <h2 className="m-0 text-base/6 font-semibold text-heading">{t('profits.step1.sectionTitle')}</h2>
+    <div className="flex flex-col gap-5">
+      <section className={CARD}>
+      <h2 className={CARD_TITLE}>{t('profits.step1.sectionTitle')}</h2>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <TextField
@@ -93,12 +97,12 @@ export function Step1DistributionDetails({
         </div>
       </div>
 
-      <fieldset className="m-0 flex flex-col gap-3 rounded-[10px] border border-border px-4 pb-4 pt-3">
-        <legend className="px-2 text-sm/5.5 font-semibold text-heading">
-          {t('profits.step1.capitalMethodTitle')}
-        </legend>
+      </section>
 
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+      <section className={CARD}>
+        <h2 className={CARD_TITLE}>{t('profits.step1.capitalMethodTitle')}</h2>
+
+        <div role="radiogroup" aria-label={t('profits.step1.capitalMethodTitle')} className="grid grid-cols-1 gap-3 md:grid-cols-2">
           <RadioOptionCard
             name="capital-method"
             value="snapshot"
@@ -128,16 +132,14 @@ export function Step1DistributionDetails({
           )}
           <p className="m-0 text-xs/5 text-text-muted">{t('profits.step1.withdrawalGraceNote')}</p>
         </div>
-      </fieldset>
+      </section>
 
-      <fieldset className="m-0 flex flex-col gap-3 rounded-[10px] border border-border px-4 pb-4 pt-3">
-        <legend className="px-2 text-sm/5.5 font-semibold text-heading">
-          {t('profits.step1.exchangeRatesTitle')}
-        </legend>
+      <section className={CARD}>
+        <h2 className={CARD_TITLE}>{t('profits.step1.exchangeRatesTitle')}</h2>
 
         <p className="m-0 text-xs/5 text-text-muted">{t('profits.step1.exchangeRatesDesc')}</p>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <TextField
             id="rate-eur"
             label={t('profits.step1.rateEurLabel')}
@@ -163,8 +165,9 @@ export function Step1DistributionDetails({
             }
           />
         </div>
-      </fieldset>
+      </section>
 
+      <section className={CARD}>
       <Textarea
         id="profit-note"
         label={t('profits.step1.noteLabel')}
@@ -176,13 +179,17 @@ export function Step1DistributionDetails({
       />
 
       <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-        <Button variant="ghost" onClick={onCancel}>
-          {t('common.cancel')}
-        </Button>
+        <div className="flex flex-wrap items-center gap-1">
+          <Button variant="ghost" onClick={onCancel}>
+            {t('common.cancel')}
+          </Button>
+          {/* لا توجد صفحة للسجل بعد */}
+        </div>
         <Button variant="primary" onClick={onNext}>
           {t('profits.step1.nextIncluded')}
         </Button>
       </div>
-    </section>
+      </section>
+    </div>
   );
 }

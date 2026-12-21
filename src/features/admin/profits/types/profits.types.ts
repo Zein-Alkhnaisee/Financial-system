@@ -30,6 +30,7 @@ export interface ProfitDistributionDraft {
   note: string;
   scope: ProfitScope;
   selectedShareholderIds: string[];
+  selectionReason: string;
   customNotes: Record<string, string>;
 }
 
@@ -65,4 +66,18 @@ export interface DistributionPreviewSummary {
   unselectedCount: number;
   activeCount: number;
   rows: ShareholderPreviewRow[];
+}
+
+export interface DistributionRecord {
+  code: string;
+  date: string;
+  method: CapitalCalcMethod;
+  distributed: string;
+  externalProfit: string;
+  retained: string;
+  retainedPercent: string;
+  shareholdersCount: number;
+  approvedBy: string;
+  periodFrom: string;
+  periodTo: string;
 }

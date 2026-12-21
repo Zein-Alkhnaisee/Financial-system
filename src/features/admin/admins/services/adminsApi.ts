@@ -6,6 +6,7 @@ import type {
   AdminDetails,
   AdminInvitation,
   AdminMember,
+  AdminSession,
   AdminsInvitationsData,
   AdminsScenario,
   InviteAdminInput,
@@ -29,10 +30,15 @@ const wait = (ms = 350) => new Promise((resolve) => setTimeout(resolve, ms));
 let mockAdmins: AdminMember[] = INITIAL_MOCK_ADMINS.map((a) => ({ ...a, permissions: [...a.permissions] }));
 let mockInvitations: AdminInvitation[] = INITIAL_MOCK_INVITATIONS.map((i) => ({ ...i, permissions: [...i.permissions] }));
 
+const initialSessions = (): Record<string, AdminSession[]> =>
+  Object.fromEntries(Object.entries(MOCK_ADMIN_EXTRAS).map(([id, x]) => [id, x.sessions.map((x) => ({ ...x }))]));
+let mockSessions: Record<string, AdminSession[]> = initialSessions();
+
 /** يُستخدم في الاختبارات لإعادة حالة المحاكاة إلى وضعها الابتدائي */
 export function resetAdminsMockState() {
   mockAdmins = INITIAL_MOCK_ADMINS.map((a) => ({ ...a, permissions: [...a.permissions] }));
   mockInvitations = INITIAL_MOCK_INVITATIONS.map((i) => ({ ...i, permissions: [...i.permissions] }));
+  mockSessions = initialSessions();
 }
 
 function nowTimestamp(offsetHours = 0): string {
@@ -107,6 +113,7 @@ export async function toggleAdminStatus({ adminId, status }: ToggleAdminStatusIn
   if (!target) throw new Error('تعذّر العثور على حساب الأدمن.');
   if (target.isSuperAdmin) throw new Error('لا يمكن إيقاف حساب السوبر أدمن.');
   const updated: AdminMember = { ...target, status };
+  if (status === 'suspended') mockSessions = { ...mockSessions, [adminId]: [] };
   mockAdmins = mockAdmins.map((a) => (a.id === adminId ? updated : a));
   return { ...updated, permissions: [...updated.permissions] };
 }
@@ -152,6 +159,7 @@ export async function resetAdminTwoFactor(adminId: string): Promise<AdminMember>
   if (target.isSuperAdmin) throw new Error('لا يمكن إعادة تعيين التحقق الثنائي للسوبر أدمن من هنا.');
   resetTwoFactorForAccount(target.email);
   const updated: AdminMember = { ...target, twoFactorEnabled: false };
+  mockSessions = { ...mockSessions, [adminId]: [] };
   mockAdmins = mockAdmins.map((a) => (a.id === adminId ? updated : a));
   return { ...updated, permissions: [...updated.permissions] };
 }
@@ -166,6 +174,7 @@ export async function getAdminDetails(adminId: string): Promise<AdminDetails | n
     phone: null,
     invitedBy: null,
     openSessions: 0,
+    sessions: [],
     suspension: null,
     permissionsUpdatedAt: null,
     permissionsUpdatedBy: null,
@@ -173,10 +182,22 @@ export async function getAdminDetails(adminId: string): Promise<AdminDetails | n
     operations: [],
     accountEvents: [],
   };
+  const sessions = (mockSessions[adminId] ?? extras.sessions).map((x) => ({ ...x }));
   return {
     ...extras,
+    sessions,
+    openSessions: sessions.length,
     admin: { ...admin, permissions: [...admin.permissions] },
     operations: extras.operations.map((o) => ({ ...o })),
     accountEvents: extras.accountEvents.map((e) => ({ ...e })),
   };
+}
+
+/** إنهاء جلسة واحدة مفتوحة لأدمن (يخرج من ذلك الجهاز فقط) */
+export async function endAdminSession(adminId: string, sessionId: string): Promise<void> {
+  if (!env.useMocks) throw new Error('admins-api-not-connected');
+  await wait(250);
+  const list = mockSessions[adminId] ?? [];
+  if (!list.some((x) => x.id === sessionId)) throw new Error('تعذّر العثور على هذه الجلسة، ربما انتهت.');
+  mockSessions = { ...mockSessions, [adminId]: list.filter((x) => x.id !== sessionId) };
 }

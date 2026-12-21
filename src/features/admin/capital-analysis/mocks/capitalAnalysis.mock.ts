@@ -101,3 +101,16 @@ export const MOCK_CAPITAL_BY_CURRENCY: Record<Currency, readonly RawCapitalEntry
   EUR: MOCK_EUR_ENTRIES,
   GOLD: MOCK_GOLD_ENTRIES,
 };
+
+/** أرباح موزَّعة فعليًا (محاكاة). مجموع كل عملة يطابق إطار 07.01 عند الفترة الافتراضية */
+export const MOCK_DISTRIBUTED_PROFITS: ReadonlyArray<{ date: string; currency: Currency; amount: string }> = [
+  { date: '2026-03-01', currency: 'USD', amount: '31000.00' },
+  { date: '2026-06-01', currency: 'USD', amount: '30100.07' },
+  { date: '2026-09-01', currency: 'USD', amount: '32000.00' },
+  { date: '2026-03-01', currency: 'EUR', amount: '2000.00' },
+  { date: '2026-06-01', currency: 'EUR', amount: '1712.93' },
+  { date: '2026-09-01', currency: 'EUR', amount: '2000.00' },
+  { date: '2026-03-01', currency: 'GOLD', amount: '10.40' },
+  { date: '2026-06-01', currency: 'GOLD', amount: '10.50' },
+  { date: '2026-09-01', currency: 'GOLD', amount: '10.50' },
+];

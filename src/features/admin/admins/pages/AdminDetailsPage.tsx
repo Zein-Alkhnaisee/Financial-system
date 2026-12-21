@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { KeyRound, ShieldCheck, UserCheck, UserX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Alert, Button, Skeleton, Tabs, Toast } from '@/ui';
+import { Alert, Button, ConfirmDialog, Skeleton, Tabs, Toast } from '@/ui';
 import { AsyncState } from '@/components';
 import { PATHS } from '@/configs/paths';
 import { PERM } from '@/configs/permissions';
@@ -13,6 +13,8 @@ import {
   AccountTimeline,
   AdminAccountCard,
   AdminHero,
+  AdminNotice,
+  AdminSessionsCard,
   AdminPermissionsCard,
   AuditLink,
   DETAILS_CARD,
@@ -20,6 +22,7 @@ import {
 } from '../components/AdminDetailsSections.tsx';
 import { EditPermissionsDialog } from '../components/EditPermissionsDialog.tsx';
 import { useAdminDetails } from '../hooks/useAdminDetails.ts';
+import type { AdminSession } from '../types/admins.types.ts';
 import type { ToastNotice } from '../hooks/useAdminsInvitations.ts';
 
 type DetailsTab = 'operations' | 'account';
@@ -36,6 +39,7 @@ export function AdminDetailsPage() {
   const [editOpen, setEditOpen] = useState(false);
   const [statusOpen, setStatusOpen] = useState(false);
   const [twoFactorOpen, setTwoFactorOpen] = useState(false);
+  const [sessionToEnd, setSessionToEnd] = useState<AdminSession | null>(null);
   const [toast, setToast] = useState<ToastNotice | null>(null);
 
   useEffect(() => {
@@ -44,7 +48,7 @@ export function AdminDetailsPage() {
     return () => window.clearTimeout(timer);
   }, [toast]);
 
-  const { query, details, permissionsMutation, statusMutation, twoFactorMutation } = useAdminDetails({
+  const { query, details, endSessionMutation, permissionsMutation, statusMutation, twoFactorMutation } = useAdminDetails({
     adminId,
     enabled: canManage,
     onNotify: setToast,
@@ -76,6 +80,9 @@ export function AdminDetailsPage() {
     () =>
       editable ? (
         <div className="flex items-center gap-2">
+          <Button variant="secondary" size="sm" onClick={() => navigate(PATHS.admin.security)}>
+            {t('admins.invitePage.back')}
+          </Button>
           {!suspended && (
             <Button
               variant="secondary"
@@ -113,7 +120,7 @@ export function AdminDetailsPage() {
       ) : null,
     // permissionsMutation.reset ثابت المرجع
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [editable, suspended, twoFactorEnabled, t],
+    [editable, suspended, twoFactorEnabled, t, navigate],
   );
   useHeaderActions(headerActions);
 
@@ -164,11 +171,14 @@ export function AdminDetailsPage() {
             </Alert>
           )}
           <AdminHero details={details} />
+          <AdminNotice />
 
           <div className="grid gap-4 sm:gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
             <AdminAccountCard details={details} />
             <AdminPermissionsCard details={details} />
           </div>
+
+          <AdminSessionsCard sessions={details.sessions} editable={editable} onEnd={setSessionToEnd} />
 
           <section className={`${DETAILS_CARD} flex flex-col`}>
             <div className="px-2 pt-2 sm:px-4 sm:pt-3">
@@ -221,6 +231,25 @@ export function AdminDetailsPage() {
         onCancel={() => setTwoFactorOpen(false)}
         onConfirm={() => twoFactorMutation.mutate()}
       />
+
+      {sessionToEnd && (
+        <ConfirmDialog
+          open
+          id="end-admin-session"
+          title={t('admins.detailsPage.sessionsCard.confirmTitle')}
+          confirmLabel={t('admins.detailsPage.sessionsCard.end')}
+          cancelLabel={t('common.cancel')}
+          loading={endSessionMutation.isPending}
+          onCancel={() => setSessionToEnd(null)}
+          onConfirm={() =>
+            endSessionMutation.mutate(sessionToEnd.id, { onSettled: () => setSessionToEnd(null) })
+          }
+        >
+          <p className="m-0 text-sm/5.5 text-text-muted">
+            <bdi dir="ltr">{sessionToEnd.device}</bdi> — {t('admins.detailsPage.sessionsCard.confirmBody')}
+          </p>
+        </ConfirmDialog>
+      )}
 
       {toast && (
         <div className="fixed inset-x-4 bottom-4 z-[var(--z-toast)] sm:inset-x-auto sm:bottom-6 sm:end-6">

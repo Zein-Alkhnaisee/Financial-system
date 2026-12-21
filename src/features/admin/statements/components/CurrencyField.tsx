@@ -13,24 +13,22 @@ interface CurrencyFieldProps {
 export function CurrencyField({ shareholder, currency, onChange }: CurrencyFieldProps) {
   const { t } = useTranslation();
 
-  if (!shareholder) {
-    return <p className="m-0 text-sm text-text-muted">{t('statements.currency.afterShareholder')}</p>;
-  }
-  if (shareholder.currencies.length === 1) {
-    return (
-      <p className="m-0 text-sm text-text">
-        {t('statements.currency.single', { name: t(`statements.currency.names.${shareholder.currencies[0]}`) })}
-      </p>
-    );
-  }
+  const currencies = shareholder?.currencies ?? [];
+  const hint = !shareholder
+    ? undefined
+    : currencies.length === 1
+      ? t('statements.currency.single', { name: t(`statements.currency.names.${currencies[0]}`) })
+      : t('statements.currency.multiHint');
+
   return (
     <Select
       id="statement-currency"
       label={t('statements.currency.label')}
       placeholder={t('statements.currency.placeholder')}
-      hint={t('statements.currency.multiHint')}
+      hint={hint}
+      disabled={currencies.length < 2}
       value={currency ?? ''}
-      options={shareholder.currencies.map((c) => ({ value: c, label: t(`statements.currency.names.${c}`) }))}
+      options={currencies.map((c) => ({ value: c, label: t(`statements.currency.names.${c}`) }))}
       onChange={(e) => onChange(e.target.value as Currency)}
     />
   );

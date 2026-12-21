@@ -30,6 +30,7 @@ function moneyCard(label: string, items: Money[], tone: Tone, hint: string, icon
   const [first, ...rest] = items;
   return (
     <StatCard
+      outlined
       label={label}
       icon={icon}
       accent={tone}
@@ -63,6 +64,7 @@ function Stats({ data }: { data: DashboardData }) {
   return (
     <div className="rl-stagger grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
       <StatCard
+        outlined
         label="المساهمون النشطون"
         accent="primary"
         icon={<Users size={16} strokeWidth={1.75} />}
@@ -72,6 +74,7 @@ function Stats({ data }: { data: DashboardData }) {
       {moneyCard('إجمالي رأس المال', data.totalCapital, 'capital', 'لكل عملة على حدة', <Landmark size={16} strokeWidth={1.75} />)}
       {moneyCard('الأرباح المتاحة', data.availableProfit, 'profit', 'لم تُسحب بعد', <TrendingUp size={16} strokeWidth={1.75} />)}
       <StatCard
+        outlined
         label="إيداعات نوفمبر"
         accent="warning"
         icon={<ArrowDownToLine size={16} strokeWidth={1.75} />}
@@ -219,25 +222,25 @@ export function DashboardPage() {
   return (
     <div className="flex flex-col gap-6">
       {!showOnboarding && (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap justify-center gap-2">
           {can(PERM.shareholdersCreate) && (
             <Button variant="accent" onClick={() => navigate(PATHS.admin.newShareholder)}>
-              إضافة مساهم <Plus size={16} aria-hidden="true" />
+              <Plus size={16} aria-hidden="true" /> إضافة مساهم
             </Button>
           )}
           {can(PERM.statementsView) && (
             <Button variant="secondary" onClick={() => navigate(PATHS.admin.statements)}>
-              كشف حساب <FileText size={16} aria-hidden="true" />
+              <FileText size={16} aria-hidden="true" /> كشف حساب
             </Button>
           )}
           {can(PERM.shareholdersView) && (
             <Button variant="secondary" onClick={() => navigate(PATHS.admin.shareholders)}>
-              المساهمون <UserRound size={16} aria-hidden="true" />
+              <UserRound size={16} aria-hidden="true" /> المساهمون
             </Button>
           )}
           {can(PERM.invitesManage) && (
             <Button variant="secondary" onClick={() => navigate(PATHS.admin.security)}>
-              دعوة أدمن <Mail size={16} aria-hidden="true" />
+              <Mail size={16} aria-hidden="true" /> دعوة أدمن
             </Button>
           )}
         </div>

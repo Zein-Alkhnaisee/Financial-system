@@ -9,4 +9,12 @@ export const AUTH_FIELDS = 'flex flex-col gap-4.5';
 export const AUTH_SUBMIT = 'mt-2 h-11 w-full justify-center text-[15px]/6';
 export const AUTH_LINK = 'mt-6 self-center text-sm/5 font-medium text-primary-text no-underline hover:underline';
 export const AUTH_BACK = 'mb-6 inline-flex items-center gap-1 self-start text-sm/5 text-text-muted no-underline hover:text-text';
+/** شاشات استعادة كلمة المرور (الفيغما 01.02 – 01.05): محتوى متوسّط، وحقول وأزرار بارتفاع 48px */
+export const AUTH_CENTER_HEAD = 'mb-6 flex flex-col items-center text-center';
+export const AUTH_ICON = 'mb-6 inline-flex size-12 items-center justify-center rounded-md border';
+export const AUTH_FLOW_TITLE = 'm-0 text-[26px]/9 font-semibold text-heading';
+export const AUTH_INPUT = 'h-12 rounded-md';
+export const AUTH_BUTTON = 'h-12 w-full justify-center gap-2 rounded-md text-[15px]/6';
+export const AUTH_BACK_CENTER = 'mt-6 inline-flex items-center gap-2 self-center text-sm/5 font-medium text-primary-text no-underline hover:underline';
+export const AUTH_PANEL = 'rounded-md border border-border bg-surface-2 p-4';
 export const AUTH_FOOTNOTE = 'mt-4 mb-0 text-[13px]/5 text-text-muted';

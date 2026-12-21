@@ -28,8 +28,9 @@ describe('authSchemas', () => {
     expect(forgotPasswordSchema.safeParse({ email: '' }).success).toBe(false);
   });
   it('التأكيد يجب أن يطابق كلمة المرور', () => {
-    expect(resetPasswordSchema.safeParse({ password: 'abcdefg1', confirm: 'abcdefg1' }).success).toBe(true);
-    const mismatch = resetPasswordSchema.safeParse({ password: 'abcdefg1', confirm: 'abcdefg2' });
+    expect(resetPasswordSchema.safeParse({ password: 'Abcdefg1!x', confirm: 'Abcdefg1!x' }).success).toBe(true);
+    expect(resetPasswordSchema.safeParse({ password: 'abcdefg1', confirm: 'abcdefg1' }).success).toBe(false);
+    const mismatch = resetPasswordSchema.safeParse({ password: 'Abcdefg1!x', confirm: 'Abcdefg1!y' });
     expect(mismatch.success).toBe(false);
   });
   it('دخول المساهم يتحقق من رقم الهاتف ورمز OTP من 6 أرقام', () => {

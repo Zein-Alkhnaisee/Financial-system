@@ -159,7 +159,7 @@ export function CapitalDonutChart({ summary }: CapitalDonutChartProps) {
             : slice.label;
           const isHovered = hoveredKey === slice.key;
           const isDimmed = hoveredKey !== null && !isHovered;
-          const barWidth = Math.min(100, Math.max(2, slice.basisPoints / 100));
+          const barWidth = Math.min(100, Math.max(2, (slice.basisPoints / 100) * (slice.isOthers ? 1 : 5)));
           const color = chartSliceColor(slice.colorIndex);
           return (
             <li

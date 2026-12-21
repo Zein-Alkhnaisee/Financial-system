@@ -60,7 +60,8 @@ export function AdminLayout() {
     const count = i.key === 'admin-requests' && unreadRequests > 0 ? unreadRequests : undefined;
     return 'greeting' in i && i.greeting
       ? { ...i, label, count, title: t('common.hello', { name: firstName }), breadcrumb: [homeCrumb, { label: formatLongDate(new Date()) }], crumbSeparator: '·' }
-      : { ...i, label, count, title: label, breadcrumb: [homeCrumb, { label }] };
+      // صفحة الحساب عنوانها أطول من اسمها في المسار (01.11)
+      : { ...i, label, count, title: i.key === 'profile' ? t('nav.profileTitle', { defaultValue: i.title }) : label, breadcrumb: [homeCrumb, { label }] };
   });
 
   // توصية أول دخول: تأتي من حالة التنقل بعد تسجيل الدخول، اختيارية وغير حاجبة، وتختفي نهائيًا بعد «لاحقًا» أو «فعّل الآن»

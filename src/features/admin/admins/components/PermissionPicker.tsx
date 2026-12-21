@@ -28,7 +28,7 @@ interface PermissionPickerProps {
   disabled?: boolean;
   error?: string;
   /** columns: المجموعات جنبًا إلى جنب داخل لوحة واحدة. cards: كل مجموعة بطاقة مستقلة وخياراتها في عمودين */
-  layout?: 'columns' | 'cards';
+  layout?: 'columns' | 'cards' | 'matrix';
   /** إظهار عنوان «الصلاحيات» والعدّاد فوق القائمة (يبقى متاحًا لقارئ الشاشة دائمًا) */
   showHeader?: boolean;
 }
@@ -46,6 +46,7 @@ export function PermissionPicker({
   const { t } = useTranslation();
   const labelOf = usePermissionLabel();
   const cards = layout === 'cards';
+  const matrix = layout === 'matrix';
   const legendId = `${idPrefix}-legend`;
   const errorId = `${idPrefix}-error`;
 
@@ -61,6 +62,49 @@ export function PermissionPicker({
       withRequiredPermissions(
         allSelected ? value.filter((p) => !keys.includes(p)) : [...value, ...keys.filter((k) => !value.includes(k))],
       ),
+    );
+  }
+
+  if (matrix) {
+    return (
+      <div role="group" aria-labelledby={legendId} aria-describedby={error ? errorId : undefined} className="flex min-w-0 flex-col gap-2">
+        <div className={cx('flex items-baseline justify-between gap-3', !showHeader && 'sr-only')}>
+          <span id={legendId} className="text-sm font-medium text-text">
+            {t('admins.inviteDialog.permissionsLegend')}
+          </span>
+          <span className="text-xs text-text-muted tabular-nums">
+            {t('admins.inviteDialog.selectedCount', { count: value.length, total: ASSIGNABLE_PERMISSIONS.length })}
+          </span>
+        </div>
+        <div className="grid gap-2.5 sm:grid-cols-2">
+          {ASSIGNABLE_PERMISSIONS.map((perm) => {
+            const isOn = value.includes(perm.key) || locked.has(perm.key);
+            return (
+              <div
+                key={perm.key}
+                className={cx(
+                  'rounded-md border px-3.5 py-2.5 transition-colors duration-150',
+                  error ? 'border-danger' : isOn ? 'border-primary/40 bg-primary-soft/50' : 'border-border bg-surface hover:bg-surface-2/60',
+                )}
+              >
+                <Checkbox
+                  id={`${idPrefix}-${perm.key}`}
+                  label={labelOf(perm.key)}
+                  description={locked.has(perm.key) ? t('admins.inviteDialog.requiredHint') : undefined}
+                  checked={isOn}
+                  disabled={disabled || locked.has(perm.key)}
+                  onChange={() => toggle(perm.key)}
+                />
+              </div>
+            );
+          })}
+        </div>
+        {error && (
+          <span id={errorId} className="text-xs text-danger">
+            {error}
+          </span>
+        )}
+      </div>
     );
   }
 

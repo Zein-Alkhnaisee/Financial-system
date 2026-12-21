@@ -74,6 +74,7 @@ export const INITIAL_PROFIT_DRAFT: ProfitDistributionDraft = {
   note: 'توزيع أرباح تشرين الأول 2026',
   scope: 'all_active',
   selectedShareholderIds: ['sh-1', 'sh-5', 'sh-6'],
+  selectionReason: '',
   customNotes: {
     'sh-5': 'أرباح تشرين الأول 2026، عن فترة انضمامك من بداية الربع',
   },

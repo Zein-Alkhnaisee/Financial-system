@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ClipboardList } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { AsyncState } from '@/components';
 import { env } from '@/configs/env';
-import { PATHS } from '@/configs/paths';
+import { PATHS, adminRequestPath } from '@/configs/paths';
 import { PERM } from '@/configs/permissions';
 import { useCan } from '@/hooks/useCan';
 import { usePagination } from '@/hooks/usePagination';
@@ -31,12 +31,14 @@ import {
   ApproveRequestDialog,
   ConfirmDeliveryDialog,
   RejectRequestDialog,
+  RequestDetailsDialog,
   ShortenGraceDialog,
 } from '../components/RequestActionDialogs.tsx';
 import { RequestsSummaryCards } from '../components/RequestsSummaryCards.tsx';
-import { useAdminRequests } from '../hooks/useAdminRequests.ts';
+import { createIdempotencyKey, useAdminRequests } from '../hooks/useAdminRequests.ts';
 import {
   computeAdminRequestsSummary,
+  isAwaitingReceipt,
   isCapitalInGrace,
   isOpenRequestStatus,
   isReadyForDelivery,
@@ -53,12 +55,6 @@ type TypeTab = 'all' | AdminRequestType;
 interface ToastNotice {
   tone: 'success' | 'danger';
   message: string;
-}
-
-function createIdempotencyKey(): string {
-  return typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-    ? crypto.randomUUID()
-    : `adm-req-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
 function RequestsPageSkeleton() {
@@ -85,6 +81,7 @@ const TYPE_DOT: Record<AdminRequestType, string> = {
   profit_withdrawal: 'bg-success',
   capital_withdrawal: 'bg-capital',
   reinvest: 'bg-primary',
+  capital_increase: 'bg-primary',
 };
 
 const STATUS_BADGE_MAP: Record<AdminRequestRecord['status'], string> = {
@@ -119,7 +116,7 @@ export function AdminRequestsPage() {
 
   const [typeTab, setTypeTab] = useState<TypeTab>(
     initialTabParam &&
-      ['all', 'profit_withdrawal', 'capital_withdrawal', 'reinvest'].includes(initialTabParam)
+      ['all', 'profit_withdrawal', 'capital_withdrawal', 'reinvest', 'capital_increase'].includes(initialTabParam)
       ? initialTabParam
       : 'all',
   );
@@ -137,6 +134,7 @@ export function AdminRequestsPage() {
   const [approveTarget, setApproveTarget] = useState<AdminRequestRecord | null>(null);
   const [rejectTarget, setRejectTarget] = useState<AdminRequestRecord | null>(null);
   const [deliveryTarget, setDeliveryTarget] = useState<AdminRequestRecord | null>(null);
+  const [detailsTarget, setDetailsTarget] = useState<AdminRequestRecord | null>(null);
   const [shortenTarget, setShortenTarget] = useState<AdminRequestRecord | null>(null);
   const [toast, setToast] = useState<ToastNotice | null>(null);
 
@@ -177,6 +175,7 @@ export function AdminRequestsPage() {
       profit_withdrawal: baseFiltered.filter((r) => r.type === 'profit_withdrawal').length,
       capital_withdrawal: baseFiltered.filter((r) => r.type === 'capital_withdrawal').length,
       reinvest: baseFiltered.filter((r) => r.type === 'reinvest').length,
+      capital_increase: baseFiltered.filter((r) => r.type === 'capital_increase').length,
     }),
     [baseFiltered],
   );
@@ -208,9 +207,11 @@ export function AdminRequestsPage() {
               />
               <span>{t(`adminRequests.types.${row.type}`)}</span>
             </span>
-            <bdi dir="ltr" className="w-fit text-xs/4.5 text-text-muted tabular-nums">
-              {row.reference}
-            </bdi>
+            <Link to={adminRequestPath(row.id)} className="w-fit text-xs/4.5 text-primary-text">
+              <bdi dir="ltr" className="tabular-nums">
+                {row.reference}
+              </bdi>
+            </Link>
           </div>
         ),
       },
@@ -231,12 +232,17 @@ export function AdminRequestsPage() {
         label: t('adminRequests.columns.amount'),
         render: (row) => {
           const unit = currencyLabel(row.currency);
-          const tone = row.type === 'capital_withdrawal' ? 'capital' : 'profit';
+          const tone = row.type === 'capital_withdrawal' || row.type === 'capital_increase' ? 'capital' : 'profit';
           let hintText: string;
           if (row.type === 'profit_withdrawal') {
             hintText = t('adminRequests.balanceHints.availableProfit', {
               amount: formatAmount(row.shareholderAvailableProfit).text,
             });
+          } else if (row.type === 'capital_increase') {
+            const method = row.deliveryMethod ? t(`adminRequests.deliveryMethods.${row.deliveryMethod}`) : '';
+            hintText = row.receiptDeadline
+              ? t('adminRequests.balanceHints.increaseDeadline', { method, date: row.receiptDeadline })
+              : t('adminRequests.balanceHints.increaseIntent', { method });
           } else if (row.type === 'reinvest') {
             hintText = t('adminRequests.balanceHints.reinvestBoth', {
               profit: formatAmount(row.shareholderAvailableProfit).text,
@@ -274,7 +280,7 @@ export function AdminRequestsPage() {
           <div className="flex flex-col items-start gap-1">
             <StatusBadge
               status={STATUS_BADGE_MAP[row.status]}
-              label={t(`adminRequests.statuses.${row.status}`)}
+              label={isAwaitingReceipt(row) ? t('adminRequests.meta.awaitingReceipt') : t(`adminRequests.statuses.${row.status}`)}
             />
             {row.type === 'capital_withdrawal' && row.status === 'ready' && row.dueDate && (
               <span className="text-xs/4.5 text-text-muted">
@@ -307,9 +313,15 @@ export function AdminRequestsPage() {
         label: '',
         align: 'end',
         render: (row) => {
+          const details = row.type === 'capital_increase' && (
+            <Button variant="ghost" size="sm" onClick={() => setDetailsTarget(row)}>
+              {t('adminRequests.actions.details')}
+            </Button>
+          );
+
           if (row.status === 'pending') {
             return (
-              <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
+              <div className="inline-flex items-center justify-end gap-1.5">
                 <Button variant="primary" size="sm" onClick={() => setApproveTarget(row)}>
                   {t('adminRequests.actions.approve')}
                 </Button>
@@ -321,6 +333,18 @@ export function AdminRequestsPage() {
                 >
                   {t('adminRequests.actions.reject')}
                 </Button>
+                {details}
+              </div>
+            );
+          }
+
+          if (isAwaitingReceipt(row)) {
+            return (
+              <div className="inline-flex items-center justify-end gap-1.5">
+                <Button variant="accent" size="sm" onClick={() => setDeliveryTarget(row)}>
+                  {t('adminRequests.actions.confirmReceipt')}
+                </Button>
+                {details}
               </div>
             );
           }
@@ -415,7 +439,7 @@ export function AdminRequestsPage() {
     setDeliveryTarget(null);
     setToast({
       tone: 'success',
-      message: t('adminRequests.deliveryDialog.toast', { reference: data.request.reference }),
+      message: t(data.request.type === 'capital_increase' ? 'adminRequests.receiptDialog.toast' : 'adminRequests.deliveryDialog.toast', { reference: data.request.reference }),
     });
   }
 
@@ -489,6 +513,11 @@ export function AdminRequestsPage() {
                   label: t('adminRequests.tabs.reinvest'),
                   count: tabCounts.reinvest,
                 },
+                {
+                  key: 'capital_increase',
+                  label: t('adminRequests.tabs.capital_increase'),
+                  count: tabCounts.capital_increase,
+                },
               ]}
             />
           </div>
@@ -497,7 +526,7 @@ export function AdminRequestsPage() {
           <div className="flex flex-col gap-3 border-b border-border px-4 py-4 sm:px-5">
             <div
               role="search"
-              className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between"
+              className="flex flex-col gap-3"
             >
               <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2 lg:flex lg:min-w-0 lg:flex-1 lg:flex-wrap lg:items-end">
                 <div className="lg:w-52">
@@ -556,7 +585,7 @@ export function AdminRequestsPage() {
                 )}
               </div>
 
-              <p className="m-0 text-xs/5 text-text-muted lg:max-w-sm lg:pb-2 lg:text-end">
+              <p className="m-0 text-xs/5 text-text-muted ">
                 {t('adminRequests.filters.policyNote')}
               </p>
             </div>
@@ -630,6 +659,8 @@ export function AdminRequestsPage() {
         onCancel={() => setDeliveryTarget(null)}
         onConfirm={(data) => void handleConfirmDelivery(data)}
       />
+
+      <RequestDetailsDialog request={detailsTarget} onClose={() => setDetailsTarget(null)} />
 
       <ShortenGraceDialog
         key={shortenTarget?.id ?? 'shorten-closed'}

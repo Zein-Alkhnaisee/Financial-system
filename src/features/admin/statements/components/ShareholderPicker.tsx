@@ -21,23 +21,19 @@ export function ShareholderPicker({ selected, onSelect, onClear }: ShareholderPi
 
   if (selected) {
     return (
-      <div className="flex flex-wrap items-center gap-3 rounded-sm bg-surface-2 px-3 py-3">
-        <span
-          aria-hidden="true"
-          className="inline-flex size-9 flex-none items-center justify-center rounded-full bg-primary-soft font-semibold text-primary-text"
-        >
-          {selected.name.charAt(0)}
-        </span>
-        <div className="flex min-w-0 flex-1 flex-col">
-          <span className="font-semibold text-heading">{selected.name}</span>
-          <span className="text-xs/5 text-text-muted">
-            {t('statements.shareholder.accountNumber')} <bdi dir="ltr">{selected.accountNumber}</bdi> ·{' '}
-            <bdi dir="ltr">{selected.phone}</bdi>
+      <div className="flex flex-col gap-1.5">
+        <span className="text-sm/5.5 text-heading">{t('statements.steps.shareholder')}</span>
+        <div className="flex min-h-10 items-center justify-between gap-2 rounded-sm border border-border-control bg-surface px-3">
+          <span className="min-w-0 truncate text-sm/5 font-medium text-heading">
+            {selected.name}{' '}
+            <bdi dir="ltr" className="text-xs text-text-muted tabular-nums">
+              ({selected.accountNumber})
+            </bdi>
           </span>
+          <Button variant="ghost" size="sm" onClick={onClear}>
+            {t('statements.shareholder.change')}
+          </Button>
         </div>
-        <Button variant="ghost" size="sm" onClick={onClear}>
-          {t('statements.shareholder.change')}
-        </Button>
       </div>
     );
   }
@@ -79,6 +75,9 @@ export function ShareholderPicker({ selected, onSelect, onClear }: ShareholderPi
       }}
       onKeyDown={onKeyDown}
     >
+      <span aria-hidden="true" className="mb-1.5 block text-sm/5.5 text-heading">
+        {t('statements.steps.shareholder')}
+      </span>
       <SearchInput
         id="statement-shareholder-search"
         label={t('statements.shareholder.searchLabel')}

@@ -76,7 +76,7 @@ describe('التحقق الثنائي اختياري', () => {
         renderApp();
         await submitPassword(NEW_ADMIN);
         expect(await screen.findByText('admin-home')).toBeInTheDocument();
-        expect(screen.queryByRole('heading', { name: 'أدخل كود التحقق' })).toBeNull();
+        expect(screen.queryByRole('heading', { name: 'التحقق بخطوتين' })).toBeNull();
         const banner = await screen.findByText('فعّل التحقق الثنائي لحماية حسابك');
         expect(banner).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'فعّل الآن' })).toBeInTheDocument();
@@ -94,7 +94,7 @@ describe('التحقق الثنائي اختياري', () => {
         await signOutAndLoginAgain(NEW_ADMIN);
         expect(await screen.findByText('admin-home')).toBeInTheDocument();
         expect(screen.queryByText('فعّل التحقق الثنائي لحماية حسابك')).toBeNull();
-        expect(screen.queryByRole('heading', { name: 'أدخل كود التحقق' })).toBeNull();
+        expect(screen.queryByRole('heading', { name: 'التحقق بخطوتين' })).toBeNull();
     }, 20000);
 
     it('الإدخال متاح من القائمة الجانبية سواء كان التحقق مفعّلًا أم لا', async () => {
@@ -119,10 +119,10 @@ describe('التحقق الثنائي اختياري', () => {
         fireEvent.click(await screen.findByRole('button', { name: 'تفعيل التحقق الثنائي' }));
         await completeSetup();
         expect(screen.getByText('تم تفعيل التحقق الثنائي. سيُطلب الكود عند دخولك القادم.')).toBeInTheDocument();
-        expect(screen.getByText(/متبقي 10 أكواد احتياطية من 10/)).toBeInTheDocument();
+        expect(screen.getByText(/متبقي 8 أكواد احتياطية من 8/)).toBeInTheDocument();
 
         await signOutAndLoginAgain(NEW_ADMIN);
-        expect(await screen.findByRole('heading', { name: 'أدخل كود التحقق' })).toBeInTheDocument();
+        expect(await screen.findByRole('heading', { name: 'التحقق بخطوتين' })).toBeInTheDocument();
         expect(useAuthStore.getState().token).toBeNull();
 
         cleanup();
@@ -139,7 +139,7 @@ describe('التحقق الثنائي اختياري', () => {
 
         await signOutAndLoginAgain(NEW_ADMIN);
         expect(await screen.findByText('admin-home')).toBeInTheDocument();
-        expect(screen.queryByRole('heading', { name: 'أدخل كود التحقق' })).toBeNull();
+        expect(screen.queryByRole('heading', { name: 'التحقق بخطوتين' })).toBeNull();
         // التفعيل ثم التعطيل لا يعيدان توصية أول دخول
         expect(screen.queryByText('فعّل التحقق الثنائي لحماية حسابك')).toBeNull();
     }, 40000);

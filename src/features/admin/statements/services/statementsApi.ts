@@ -9,6 +9,7 @@ import {
 import type {
   AccountStatementSummary,
   StatementQuery,
+  StatementRow,
   StatementShareholder,
   StatementsScenario,
 } from '../types/statements.types.ts';
@@ -48,7 +49,8 @@ export async function getAccountStatementSummary(
   let credit = 0n;
   let debit = 0n;
   let count = 0;
-  for (const tx of transactions) {
+  const rows: StatementRow[] = [];
+  for (const [index, tx] of [...transactions].sort((a, b) => a.date.localeCompare(b.date)).entries()) {
     const minor = toMinor(tx.amount);
     const signed = tx.direction === 'credit' ? minor : -minor;
     if (tx.date < query.from) opening += signed;
@@ -56,6 +58,18 @@ export async function getAccountStatementSummary(
       count += 1;
       if (tx.direction === 'credit') credit += minor;
       else debit += minor;
+      const kind = tx.direction === 'debit' ? 'withdrawal' : (tx.kind ?? 'capital');
+      const prefix = { capital: 'DEP', profit: 'DIST', withdrawal: 'WDR' }[kind];
+      rows.push({
+        id: `${query.shareholderId}-${query.currency}-${index}`,
+        date: tx.date,
+        reference: `${prefix}-${tx.date.slice(0, 4)}-${String(index + 1).padStart(4, '0')}`,
+        description: { capital: 'إيداع رأس مال', profit: 'توزيع أرباح', withdrawal: 'سحب' }[kind],
+        kind,
+        credit: tx.direction === 'credit' ? tx.amount : null,
+        debit: tx.direction === 'debit' ? tx.amount : null,
+        balance: fromMinor(opening + credit - debit),
+      });
     }
   }
   return {
@@ -68,5 +82,6 @@ export async function getAccountStatementSummary(
     totalDebit: fromMinor(debit),
     closingBalance: fromMinor(opening + credit - debit),
     movementsCount: count,
+    rows: rows.reverse(),
   };
 }

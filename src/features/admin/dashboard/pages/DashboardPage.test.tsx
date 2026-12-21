@@ -78,13 +78,13 @@ describe('DashboardPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'قائمة الحساب' }));
     expect(screen.getByText('super-a@reemlink.test')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('menuitem', { name: 'تسجيل الخروج' }));
-    expect(screen.getByRole('alertdialog', { name: 'تسجيل الخروج؟' })).toBeInTheDocument();
+    expect(screen.getByRole('alertdialog', { name: 'تأكيد تسجيل الخروج' })).toBeInTheDocument();
     expect(useAuthStore.getState().token).not.toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'إلغاء' }));
+    fireEvent.click(screen.getByRole('button', { name: 'البقاء في الجلسة' }));
     expect(useAuthStore.getState().token).not.toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'قائمة الحساب' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'تسجيل الخروج' }));
-    fireEvent.click(screen.getByRole('button', { name: 'تسجيل الخروج' }));
+    fireEvent.click(screen.getByRole('button', { name: 'تأكيد الخروج' }));
     await waitFor(() => expect(screen.getByText('admin-login')).toBeInTheDocument());
     expect(useAuthStore.getState().token).toBeNull();
   });

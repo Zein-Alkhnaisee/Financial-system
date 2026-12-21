@@ -1,25 +1,14 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ChangeEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Amount, Button, SearchInput } from '@/ui';
+import { Amount, Button, SearchInput, TextField } from '@/ui';
+import { env } from '@/configs/env';
 import type {
   ActiveShareholderCapital,
   PreviousDistributionMeta,
   ProfitDistributionDraft,
-  ShareholderCurrencyBalance,
 } from '../types/profits.types.ts';
 import { centsToAmountString, computeShareholderCapitalCents } from '../utils/profitMath.ts';
 import { RadioOptionCard } from './RadioOptionCard.tsx';
-
-export function formatBalancesSubtext(
-  balances: ShareholderCurrencyBalance[],
-  goldUnitLabel: string,
-): string | null {
-  const hasNonUsd = balances.some((b) => b.currency !== 'USD');
-  if (!hasNonUsd) return null;
-  return balances
-    .map((b) => (b.currency === 'GOLD' ? `${b.amount} ${goldUnitLabel}` : `${b.amount} ${b.currency}`))
-    .join(' + ');
-}
 
 interface Step2IncludedShareholdersProps {
   draft: ProfitDistributionDraft;
@@ -40,8 +29,9 @@ export function Step2IncludedShareholders({
 }: Step2IncludedShareholdersProps) {
   const { t } = useTranslation();
   const [search, setSearch] = useState('');
+  const [attempted, setAttempted] = useState(false);
 
-  const filteredShareholders = useMemo(() => {
+  const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     if (!q) return shareholders;
     return shareholders.filter(
@@ -49,131 +39,193 @@ export function Step2IncludedShareholders({
     );
   }, [shareholders, search]);
 
-  const selectedSet = useMemo(() => new Set(draft.selectedShareholderIds), [draft.selectedShareholderIds]);
-  const allFilteredSelected =
-    filteredShareholders.length > 0 && filteredShareholders.every((sh) => selectedSet.has(sh.id));
+  const isSelectedScope = draft.scope === 'selected';
+  const selected = new Set(draft.selectedShareholderIds);
+  const allFilteredSelected = filtered.length > 0 && filtered.every((sh) => selected.has(sh.id));
+  const noneSelected = isSelectedScope && selected.size === 0;
+  const reasonMissing = isSelectedScope && !draft.selectionReason.trim();
 
-  const toggleShareholder = (id: string) => {
-    const next = new Set(draft.selectedShareholderIds);
-    if (next.has(id)) {
-      next.delete(id);
-    } else {
-      next.add(id);
-    }
-    onChange({ selectedShareholderIds: Array.from(next) });
+  const setSelected = (next: Set<string>) => onChange({ selectedShareholderIds: [...next] });
+
+  const toggle = (id: string) => {
+    const next = new Set(selected);
+    if (!next.delete(id)) next.add(id);
+    setSelected(next);
   };
 
-  const toggleSelectAll = () => {
-    if (allFilteredSelected) {
-      const filteredIds = new Set(filteredShareholders.map((sh) => sh.id));
-      onChange({
-        selectedShareholderIds: draft.selectedShareholderIds.filter((id) => !filteredIds.has(id)),
-      });
-    } else {
-      const next = new Set(draft.selectedShareholderIds);
-      for (const sh of filteredShareholders) {
-        next.add(sh.id);
-      }
-      onChange({ selectedShareholderIds: Array.from(next) });
+  const toggleAll = () => {
+    const next = new Set(selected);
+    for (const sh of filtered) {
+      if (allFilteredSelected) next.delete(sh.id);
+      else next.add(sh.id);
     }
+    setSelected(next);
   };
 
-  const canProceed = draft.scope === 'all_active' || draft.selectedShareholderIds.length > 0;
+  const handleNext = () => {
+    setAttempted(true);
+    if (!noneSelected && !reasonMissing) onNext();
+  };
 
   return (
-    <section className="flex flex-col gap-5 rounded-[12px] border border-border bg-surface p-4 shadow-[var(--shadow-card)] sm:p-6">
-      <h2 className="m-0 text-base/6 font-semibold text-heading">{t('profits.step2.sectionTitle')}</h2>
-
+    <section className="flex flex-col gap-5 rounded-md border border-border bg-surface p-4 shadow-card sm:p-6">
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <RadioOptionCard
           name="profit-scope"
           value="all_active"
-          checked={draft.scope === 'all_active'}
+          checked={!isSelectedScope}
           title={t('profits.step2.allActiveTitle')}
-          description={t('profits.step2.allActiveDesc', { count: previousMeta.activeShareholdersCount })}
+          description={t('profits.step2.allActiveDesc', {
+            count: previousMeta.activeShareholdersCount,
+          })}
           onSelect={() => onChange({ scope: 'all_active' })}
         />
         <RadioOptionCard
           name="profit-scope"
           value="selected"
-          checked={draft.scope === 'selected'}
+          checked={isSelectedScope}
           title={t('profits.step2.selectedTitle')}
           description={t('profits.step2.selectedDesc')}
           onSelect={() => onChange({ scope: 'selected' })}
         />
       </div>
 
-      {draft.scope === 'selected' && (
+      {isSelectedScope && (
         <div className="flex flex-col gap-3">
-          <div className="w-full sm:max-w-sm [&_[data-rl-field]]:w-full">
-            <SearchInput
-              id="profit-shareholders-search"
-              label={t('profits.step2.searchPlaceholder')}
-              placeholder={t('profits.step2.searchPlaceholder')}
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </div>
+          <TextField
+            id="profit-selection-reason"
+            label={t('profits.step2.reasonLabel')}
+            required
+            maxLength={200}
+            value={draft.selectionReason}
+            error={attempted && reasonMissing ? t('profits.step2.reasonRequired') : undefined}
+            onChange={(e: ChangeEvent<HTMLInputElement>) =>
+              onChange({ selectionReason: e.target.value })
+            }
+          />
 
-          <div className="overflow-hidden rounded-[10px] border border-border">
-            <div className="flex items-center justify-between bg-surface-2 px-4 py-2.5 text-xs/5">
-              <span className="font-semibold text-heading">
-                {t('profits.step2.activeListHeader', { count: filteredShareholders.length })}
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div className="w-full sm:max-w-sm [&_[data-rl-field]]:w-full">
+              <SearchInput
+                id="profit-shareholders-search"
+                label={t('profits.step2.searchPlaceholder')}
+                placeholder={t('profits.step2.searchPlaceholder')}
+                value={search}
+                onChange={(e: ChangeEvent<HTMLInputElement>) => setSearch(e.target.value)}
+              />
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-full bg-primary-soft px-3 py-1 text-xs/5 font-medium text-primary-text">
+                {t('profits.step2.selectedChip', { total: selected.size })}
               </span>
-              <button
-                type="button"
-                onClick={toggleSelectAll}
-                className="cursor-pointer border-0 bg-transparent p-0 text-xs/5 font-semibold text-primary-text hover:underline"
-              >
-                {allFilteredSelected ? t('profits.step2.clearAll') : t('profits.step2.selectAll')}
-              </button>
-            </div>
-
-            <div className="divide-y divide-border">
-              {filteredShareholders.map((sh) => {
-                const checked = selectedSet.has(sh.id);
-                const capitalUsd = centsToAmountString(
-                  computeShareholderCapitalCents(sh, draft.exchangeRates),
-                );
-                const subtext = formatBalancesSubtext(sh.balances, t('profits.units.goldGram'));
-
-                return (
-                  <label
-                    key={sh.id}
-                    className="flex cursor-pointer flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 transition-colors hover:bg-primary-soft/60 sm:flex-nowrap"
-                  >
-                    <span className="flex min-w-0 items-center gap-3">
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => toggleShareholder(sh.id)}
-                        className="size-4 shrink-0 cursor-pointer accent-primary"
-                      />
-                      <span className="flex min-w-0 flex-col">
-                        <span className="truncate text-sm/5 font-semibold text-heading">{sh.name}</span>
-                        <bdi dir="ltr" className="text-xs/4.5 tabular-nums text-text-muted">
-                          {sh.accountNumber}
-                        </bdi>
-                      </span>
-                    </span>
-
-                    <span className="flex shrink-0 flex-col items-end text-end">
-                      <Amount value={capitalUsd} currency="USD" tone="capital" />
-                      {subtext && <span className="text-[11px]/4 text-text-muted">{subtext}</span>}
-                    </span>
-                  </label>
-                );
-              })}
+              {env.useMocks && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelected(new Set());
+                    setAttempted(true);
+                  }}
+                  className="cursor-pointer rounded-full border-0 bg-danger-soft px-3 py-1 text-xs/5 font-medium text-danger"
+                >
+                  {t('profits.step2.emptyPreview')}
+                </button>
+              )}
             </div>
           </div>
+
+          <div className="overflow-x-auto rounded-sm border border-border">
+            <table className="w-full border-collapse text-sm/5">
+              <thead>
+                <tr className="bg-surface-2 text-xs/5 text-text-muted">
+                  <th className="w-10 px-4 py-2.5">
+                    <input
+                      type="checkbox"
+                      checked={allFilteredSelected}
+                      onChange={toggleAll}
+                      aria-label={t('profits.step2.selectAll')}
+                      className="size-4 cursor-pointer accent-primary"
+                    />
+                  </th>
+                  <th className="px-3 py-2.5 text-start font-medium">
+                    {t('profits.step3.columns.shareholder')}
+                  </th>
+                  <th className="px-3 py-2.5 text-start font-medium">
+                    {t('profits.step2.columnCapital')}
+                  </th>
+                  <th className="px-3 py-2.5 text-start font-medium">
+                    {t('profits.step2.columnStatus')}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((sh) => {
+                  return (
+                    <tr key={sh.id} className="border-t border-border">
+                      <td className="px-4 py-3 text-center">
+                        <input
+                          type="checkbox"
+                          checked={selected.has(sh.id)}
+                          onChange={() => toggle(sh.id)}
+                          aria-label={sh.name}
+                          className="size-4 cursor-pointer accent-primary"
+                        />
+                      </td>
+                      <td className="px-3 py-3">
+                        <span className="font-semibold text-heading">{sh.name}</span>{' '}
+                        <bdi dir="ltr" className="text-xs/4.5 text-text-muted tabular-nums">
+                          ({sh.accountNumber})
+                        </bdi>
+                      </td>
+                      <td className="px-3 py-3">
+                        <div className="flex flex-col items-start">
+                          <Amount
+                            value={centsToAmountString(
+                              computeShareholderCapitalCents(sh, draft.exchangeRates),
+                            )}
+                            currency="USD"
+                            tone="capital"
+                          />
+                          {sh.balances.some((b) => b.currency !== 'USD') && (
+                            <span className="flex flex-wrap gap-x-2 text-[11px]/4 text-text-muted">
+                              {sh.balances.map((b) => (
+                                <Amount
+                                  key={b.currency}
+                                  value={b.amount}
+                                  currency={
+                                    b.currency === 'GOLD' ? t('profits.units.goldGram') : b.currency
+                                  }
+                                  className="text-[11px]!"
+                                />
+                              ))}
+                            </span>
+                          )}
+                        </div>
+                      </td>
+                      <td className="px-3 py-3">
+                        <span className="rounded-full bg-success-soft px-2.5 py-0.5 text-xs/5 font-medium text-success">
+                          {t('profits.step2.eligible')}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          {attempted && noneSelected && (
+            <p role="alert" className="m-0 text-xs/5 text-danger">
+              {t('profits.step2.emptyError')}
+            </p>
+          )}
         </div>
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
-        <Button variant="ghost" onClick={onBack}>
+        <Button variant="secondary" onClick={onBack}>
           {t('profits.actions.previous')}
         </Button>
-        <Button variant="primary" disabled={!canProceed} onClick={onNext}>
+        <Button variant="primary" onClick={handleNext}>
           {t('profits.step2.nextPreview')}
         </Button>
       </div>

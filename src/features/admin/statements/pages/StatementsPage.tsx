@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { FileText } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { FileDown, FileText, Printer } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Alert, Button, Toast } from '@/ui';
@@ -8,12 +8,12 @@ import { env } from '@/configs/env';
 import { PATHS } from '@/configs/paths';
 import { PERM } from '@/configs/permissions';
 import { useCan } from '@/hooks/useCan';
+import { useHeaderActions, useHeaderMeta } from '@/layouts/DashboardLayout';
 import type { Currency } from '@/types/money';
 import { CurrencyField } from '../components/CurrencyField.tsx';
 import { PeriodField } from '../components/PeriodField.tsx';
 import { ShareholderPicker } from '../components/ShareholderPicker.tsx';
 import { StatementSummaryDetails, StatementSummarySkeleton } from '../components/StatementSummaryDetails.tsx';
-import { StepLabel } from '../components/StepLabel.tsx';
 import '../components/statements.print.css';
 import { useStatementExport, useStatementSummary } from '../hooks/useStatements.ts';
 import type { DateRange, StatementShareholder, StatementsScenario } from '../types/statements.types.ts';
@@ -24,8 +24,6 @@ interface Notice {
   message: string;
 }
 
-const CARD = 'flex flex-col gap-5 rounded-md border border-border bg-surface p-4 shadow-card sm:p-5';
-const CARD_TITLE = 'm-0 text-lg/7 font-semibold text-heading';
 
 /** معاينة الحالات في وضع المحاكاة فقط: ‎#/admin/statements?preview=loading أو ‎?preview=error */
 export function StatementsPage() {
@@ -74,6 +72,45 @@ export function StatementsPage() {
     onFailed: () => setNotice({ tone: 'danger', message: t('statements.toast.exportFailed') }),
   });
 
+  const actionsDisabled = !summary || isLoading || isError;
+  const { mutate: exportPdf, isPending: isExporting } = exportMutation;
+
+  const headerActions = useMemo(
+    () =>
+      canView ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="secondary"
+            size="sm"
+            disabled={actionsDisabled}
+            loading={isExporting}
+            loadingText={t('statements.actions.preparing')}
+            onClick={() => summary && exportPdf(summary)}
+          >
+            <FileDown size={15} aria-hidden="true" />
+            {t('statements.actions.pdf')}
+          </Button>
+          <Button size="sm" disabled={actionsDisabled} onClick={() => window.print()}>
+            <Printer size={15} aria-hidden="true" />
+            {t('statements.actions.print')}
+          </Button>
+        </div>
+      ) : null,
+    [canView, actionsDisabled, isExporting, exportPdf, summary, t],
+  );
+  const hasHeaderSlot = useHeaderActions(headerActions);
+
+  useHeaderMeta({
+    title: t('statements.pageTitle'),
+    breadcrumb: [
+      { label: t('nav.home'), href: `#${PATHS.admin.home}` },
+      { label: t('nav.statements') },
+      ...(shareholder
+        ? [{ label: currency ? `${shareholder.name} (${currency})` : shareholder.name }]
+        : []),
+    ],
+  });
+
   if (!canView) {
     return (
       <Alert
@@ -114,69 +151,42 @@ export function StatementsPage() {
     return { icon, title: t('statements.empty.shareholder.title'), description: t('statements.empty.shareholder.body') };
   })();
 
-  const actionsDisabled = !summary || isLoading || isError;
-
   return (
     <div className="flex flex-1 flex-col gap-5">
-      <p className="m-0 text-sm text-text-muted">{t('statements.intro')}</p>
+      {!hasHeaderSlot && headerActions}
 
-      <div className="grid items-start gap-5 lg:grid-cols-2">
-        <section className={CARD} aria-labelledby="statement-form-title">
-          <h2 id="statement-form-title" className={CARD_TITLE}>
-            {t('statements.form.title')}
-          </h2>
+      <section
+        aria-label={t('statements.form.title')}
+        className="grid grid-cols-1 items-start gap-4 rounded-md border border-border bg-surface p-4 shadow-card sm:p-5 md:grid-cols-2 xl:grid-cols-4"
+      >
+        <ShareholderPicker
+          selected={shareholder}
+          onSelect={selectShareholder}
+          onClear={() => selectShareholder(null)}
+        />
+        <CurrencyField shareholder={shareholder} currency={currency} onChange={setCurrencyChoice} />
+        <PeriodField
+          range={range}
+          onChange={setRange}
+          today={today}
+          joinedAt={shareholder?.joinedAt}
+        />
+      </section>
 
-          <div className="flex flex-col gap-2">
-            <StepLabel step={1}>{t('statements.steps.shareholder')}</StepLabel>
-            <ShareholderPicker selected={shareholder} onSelect={selectShareholder} onClear={() => selectShareholder(null)} />
-          </div>
-
-          {shareholder && (
-            <div className="flex flex-col gap-2">
-              <StepLabel step={2}>{t('statements.steps.period')}</StepLabel>
-              <PeriodField range={range} onChange={setRange} today={today} joinedAt={shareholder.joinedAt} />
-            </div>
-          )}
-
-          <div className="flex flex-col gap-2">
-            <StepLabel step={shareholder ? 3 : 2}>{t('statements.steps.currency')}</StepLabel>
-            <CurrencyField shareholder={shareholder} currency={currency} onChange={setCurrencyChoice} />
-          </div>
-
-          <div className="flex flex-wrap gap-2 border-t border-border pt-4">
-            <Button
-              variant="primary"
-              disabled={actionsDisabled}
-              loading={exportMutation.isPending}
-              loadingText={t('statements.actions.preparing')}
-              onClick={() => summary && exportMutation.mutate(summary)}
-            >
-              {t('statements.actions.pdf')}
-            </Button>
-            <Button variant="secondary" disabled={actionsDisabled} onClick={() => window.print()}>
-              {t('statements.actions.print')}
-            </Button>
-          </div>
-        </section>
-
-        <section className={CARD} aria-labelledby="statement-summary-title">
-          <h2 id="statement-summary-title" className={CARD_TITLE}>
-            {t('statements.summary.title')}
-          </h2>
-          <AsyncState
-            isLoading={isLoading}
-            isError={isError}
-            isEmpty={!summary}
-            onRetry={() => void summaryQuery.refetch()}
-            loadingFallback={<StatementSummarySkeleton />}
-            errorTitle={t('statements.error.title')}
-            errorMessage={t('statements.error.body')}
-            empty={emptyState}
-          >
-            {summary && <StatementSummaryDetails summary={summary} onPreview={() => window.print()} />}
-          </AsyncState>
-        </section>
-      </div>
+      <section aria-label={t('statements.summary.title')}>
+        <AsyncState
+          isLoading={isLoading}
+          isError={isError}
+          isEmpty={!summary}
+          onRetry={() => void summaryQuery.refetch()}
+          loadingFallback={<StatementSummarySkeleton />}
+          errorTitle={t('statements.error.title')}
+          errorMessage={t('statements.error.body')}
+          empty={emptyState}
+        >
+          {summary && <StatementSummaryDetails summary={summary} />}
+        </AsyncState>
+      </section>
 
       {summary && (
         <div className="statement-print hidden print:block" aria-hidden="true">

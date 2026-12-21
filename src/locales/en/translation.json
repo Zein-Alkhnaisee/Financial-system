@@ -16,7 +16,8 @@
     "backToHome": "Back to Home",
     "hello": "Hello {{name}}",
     "close": "Close",
-    "retry": "Retry"
+    "retry": "Retry",
+    "soon": "Coming soon"
   },
   "errors": {
     "load": {
@@ -58,12 +59,13 @@
     "platform": "Platform",
     "companies": "Companies",
     "settings": "Settings",
-    "profile": "Profile",
+    "profile": "Account and security",
     "wallet": "Wallet",
     "requests": "My Requests",
     "transactions": "Transactions",
     "notifications": "Notifications",
-    "two-factor": "Two-factor authentication"
+    "two-factor": "Two-factor authentication",
+    "profileTitle": "Account and security settings"
   },
   "userMenu": {
     "label": "Account menu",
@@ -71,8 +73,10 @@
     "changePassword": "Change Password",
     "logout": "Sign Out",
     "logoutShort": "Sign out",
-    "logoutConfirmTitle": "Sign out?",
-    "logoutConfirmBody": "You will only be signed out on this device. You'll need your email and password to sign back in."
+    "logoutConfirmTitle": "Confirm sign out",
+    "logoutConfirmBody": "Are you sure you want to sign out of the Reemlink admin panel? You'll need your password and two-factor code to get back in.",
+    "logoutConfirmAction": "Sign out",
+    "logoutStay": "Stay signed in"
   },
   "pagination": {
     "ariaLabel": "Pagination",
@@ -131,7 +135,8 @@
       "resendInvite": "Resend with a new link",
       "cancelInvite": "Cancel invitation",
       "viewDetails": "View details",
-      "resetTwoFactor": "Reset two-factor authentication"
+      "resetTwoFactor": "Reset two-factor authentication",
+      "detailsAndPermissions": "Details and permissions"
     },
     "empty": {
       "admins": "No admins registered yet.",
@@ -141,6 +146,18 @@
     "guard": {
       "title": "Super Admin access only",
       "body": "You don't have permission to manage admins and invitations. Contact your company's Super Admin if needed."
+    },
+    "invitePage": {
+      "title": "Invite a new admin and set permissions",
+      "crumb": "Invite admin",
+      "back": "Back to list",
+      "detailsTitle": "Invitee details",
+      "emailHint": "The invitation link is sent to this email, valid for 48 hours and single use.",
+      "phoneLabel": "Phone number (to send the invite on WhatsApp)",
+      "phoneOptional": "Optional",
+      "matrixTitle": "Full permissions matrix",
+      "matrixHint": "Choose what they can do after accepting. Invitation permissions cannot be edited once sent; after acceptance edit them from the admin page.",
+      "submit": "Send invitation and save permissions"
     },
     "inviteDialog": {
       "title": "Invite Admin",
@@ -297,6 +314,15 @@
     "detailsPage": {
       "roleAdmin": "Admin",
       "roleSuperAdmin": "Super Admin",
+      "notice": "Note: manage admin accounts from here only. Suspending an account or ending a session takes effect immediately, and all past operations remain in the audit log.",
+      "sessionsCard": {
+        "title": "Admin active sessions",
+        "empty": "No open sessions right now.",
+        "lastActive": "Last active",
+        "end": "End session",
+        "confirmTitle": "End this session?",
+        "confirmBody": "The admin is signed out of this device immediately and can sign in again with their credentials."
+      },
       "profile": {
         "email": "Email",
         "phone": "Phone",
@@ -316,6 +342,9 @@
         "founder": "Founder"
       },
       "permissions": {
+        "titleWithCount": "Current permissions",
+        "showMatrix": "Show all permissions",
+        "hideMatrix": "Hide details",
         "title": "Permissions",
         "count": "{{count}} of {{total}}",
         "lastEdit": "Last edited: {{at}} by {{by}}",
@@ -393,10 +422,10 @@
     "newTitle": "New Profit Distribution",
     "newCrumb": "New distribution",
     "steps": {
-      "data": "Details",
-      "included": "Shareholders",
+      "data": "Distribution data",
+      "included": "Select shareholders",
       "preview": "Preview",
-      "approve": "Approval"
+      "approve": "Final approval"
     },
     "actions": {
       "previous": "Back"
@@ -426,19 +455,28 @@
       "rateGoldLabel": "1 gram of gold = ... USD",
       "noteLabel": "Statement note",
       "noteHint": "Written on each selected shareholder's statement. You can customize it per shareholder in the preview.",
-      "nextIncluded": "Next: Shareholders"
+      "nextIncluded": "Next: Shareholders",
+      "history": "Previous distributions"
     },
     "step2": {
       "sectionTitle": "Included in distribution",
       "allActiveTitle": "All active shareholders",
       "allActiveDesc": "{{count}} shareholders · Suspended shareholders are excluded",
       "selectedTitle": "Specific shareholders",
-      "selectedDesc": "Each selected shareholder receives their share as if distributed to all, and unselected shares remain with the company",
-      "searchPlaceholder": "Search by name or account number",
+      "selectedDesc": "The whole distributable amount goes to the selected shareholders only; no share is kept by the company.",
+      "searchPlaceholder": "Search by name or number…",
       "activeListHeader": "Active shareholders ({{count}})",
       "selectAll": "Select all",
       "clearAll": "Clear all",
-      "nextPreview": "Next: Preview"
+      "nextPreview": "Generate preview (step 3)",
+      "reasonLabel": "Reason for selecting specific shareholders",
+      "reasonRequired": "Give a reason for selecting specific shareholders.",
+      "selectedChip": "Selected: {{total}}",
+      "emptyPreview": "Preview empty selection error",
+      "emptyError": "Select at least one shareholder.",
+      "columnCapital": "Eligible capital (USD)",
+      "columnStatus": "Status",
+      "eligible": "Eligible"
     },
     "step3": {
       "sectionTitle": "Shares preview",
@@ -452,16 +490,28 @@
       "kpiTotalActiveCapital": "Total active capital",
       "columns": {
         "shareholder": "Shareholder",
-        "approvedCapital": "Approved capital (USD)",
-        "ratio": "Share of all active",
-        "share": "Allocated share",
+        "approvedCapital": "Capital (USD)",
+        "ratio": "Participation",
+        "share": "Profit share",
         "note": "Statement note"
       },
       "extraCentHint": "Includes 0.01 from rounding",
       "generalNoteLabel": "General note",
       "editNoteAria": "Edit note for {{name}}",
       "formulaFootnote": "Ratio = Approved capital ÷ {{totalCapital}} (total of all active shareholders), and Share = Ratio × {{distributable}}. Each share is rounded down to the nearest cent, then remaining fractional cents ({{leftover}}) are distributed 1 cent each to shareholders with the largest remainders first, so the full amount is distributed.",
-      "nextApprove": "Next: Approval"
+      "nextApprove": "Continue to final approval (step 4)",
+      "validChip": "Valid preview",
+      "validity": "This preview is valid for 30 minutes (expires at {{time}} UTC).",
+      "expired": "The preview expired. Generate a new one.",
+      "external": "External profit",
+      "percent": "Distribution rate",
+      "distributable": "Distributable profit",
+      "retained": "Retained by company",
+      "roundingLeft": "Rounding left to company",
+      "eligibleCapital": "Total eligible capital",
+      "tableAll": "Distribution across active shareholders ({{total}})",
+      "tableSelected": "Distribution across selected shareholders ({{total}})",
+      "tableHint": "Profits are recorded entirely in US dollars (USD)"
     },
     "step4": {
       "sectionTitle": "Review & approve",
@@ -489,7 +539,16 @@
       "confirmAmountLabel": "Added to selected shareholders' profits",
       "confirmLine1": "For {{count}} shareholders, dated {{date}}. Company keeps {{remainder}} USD.",
       "confirmLine2": "This action cannot be undone after approval.",
-      "approvedToast": "Profit distribution approved and added to shareholder wallets"
+      "approvedToast": "Profit distribution approved and added to shareholder wallets",
+      "finalNotice": "Approved distributions are final and cannot be edited, deleted or reversed. Review the financial summary carefully before approving.",
+      "currency": "Currency",
+      "distributed": "Distributed profit",
+      "retained": "Retained by company",
+      "count": "Shareholders",
+      "shareholdersCount": "{{total}} shareholders",
+      "acknowledge": "I confirm that I reviewed all shares and agree to approve this distribution and post it to shareholder wallets.",
+      "backToPreview": "Back to preview",
+      "approveFinal": "Approve distribution"
     },
     "customNoteDialog": {
       "title": "Custom note for {{name}}",
@@ -510,6 +569,36 @@
       "viewDistribution": "View distribution",
       "statements": "Statements",
       "allDistributions": "All distributions"
+    },
+    "titles": {
+      "included": "Profit distribution — select shareholders",
+      "preview": "Distribution preview (USD)",
+      "approve": "Final distribution approval"
+    },
+    "stepCrumb": "Step {{step}}",
+    "history": {
+      "title": "Previous distributions",
+      "crumb": "Distribution history",
+      "new": "New profit distribution",
+      "approved": "Approved (final)",
+      "detailsTitle": "Distribution details",
+      "immutable": "Record cannot be edited or deleted",
+      "external": "External profit",
+      "retained": "Retained by company ({{percent}}%)",
+      "approvedBy": "Approved by",
+      "period": "Calculation period",
+      "columns": {
+        "code": "Reference",
+        "date": "Date",
+        "method": "Method",
+        "distributed": "Distributed (USD)",
+        "shareholders": "Shareholders",
+        "status": "Status"
+      },
+      "methods": {
+        "daily_average": "Daily weighted average",
+        "snapshot": "Balance on distribution date"
+      }
     }
   },
   "statements": {
@@ -562,9 +651,9 @@
       "periodValue": "From {{from}} to {{to}}",
       "opening": "Opening balance",
       "count": "Movements",
-      "debit": "Debit (out)",
-      "credit": "Credit (in)",
-      "closing": "Closing balance",
+      "debit": "Total withdrawals and reservations",
+      "credit": "Total deposits and profits",
+      "closing": "Available closing balance",
       "previewAsPrinted": "Preview as printed →",
       "noMovementsTitle": "No movements in this period.",
       "noMovementsBody": "The statement will only contain the opening and closing balances. Widen the period to see movements."
@@ -589,9 +678,9 @@
       "body": "We couldn't load the movements for this period. Check your connection and try again. Print and download return once preparation succeeds."
     },
     "actions": {
-      "pdf": "Download PDF",
+      "pdf": "Export PDF",
       "preparing": "Preparing…",
-      "print": "Print"
+      "print": "Print statement"
     },
     "toast": {
       "saved": "File downloaded: {{filename}}",
@@ -603,18 +692,26 @@
     "guard": {
       "title": "You don't have statement access",
       "body": "Ask the super admin to grant you permission to issue account statements."
+    },
+    "pageTitle": "Shareholder account statement",
+    "ledger": {
+      "date": "Date",
+      "reference": "Reference",
+      "description": "Description",
+      "credit": "Credit",
+      "debit": "Debit",
+      "balance": "Running balance"
     }
   },
   "twoFactor": {
     "challenge": {
-      "title": "Enter the verification code",
-      "subtitlePrefix": "Open your authenticator app and enter the code shown for",
-      "hint": "The code changes every 30 seconds",
-      "submit": "Verify and sign in",
+      "title": "Two-step verification",
+      "submit": "Confirm sign-in",
       "submitting": "Verifying…",
-      "useBackup": "I don't have my phone: use a backup code",
-      "back": "Back",
-      "footnote": "After {{max}} failed attempts, sign-in is locked for {{minutes}} minutes. Lost your phone and have no backup codes? Ask the super admin to reset your two-factor authentication."
+      "useBackup": "Use a backup code",
+      "back": "Switch account",
+      "subtitle": "Enter the 6-digit code from the authenticator app linked to your account.",
+      "label": "Authenticator code"
     },
     "backup": {
       "title": "Backup code",
@@ -696,7 +793,9 @@
       "copied": "Copied",
       "download": "Download",
       "print": "Print",
-      "fileHeader": "REEMLINK backup codes. Each code works once. Keep them somewhere safe."
+      "fileHeader": "REEMLINK backup codes. Each code works once. Keep them somewhere safe.",
+      "copyAll": "Copy all codes",
+      "printAll": "Print codes"
     },
     "disable": {
       "title": "Disable two-factor authentication?",
@@ -717,6 +816,21 @@
     }
   },
   "capitalAnalysis": {
+    "reportsTitle": "Financial reports & capital analysis",
+    "filters": {
+      "currency": "Currency",
+      "from": "From date",
+      "to": "To date",
+      "rangeError": "The start date must be before the end date."
+    },
+    "summary": {
+      "capitalOf": "Capital — {{currency}}",
+      "distributed": "Profits distributed:"
+    },
+    "export": {
+      "pdf": "Export PDF",
+      "excel": "Export Excel"
+    },
     "title": "Capital Analysis",
     "currencyTabsLabel": "Select currency",
     "currencies": {
@@ -765,7 +879,8 @@
     "guard": {
       "title": "You don't have permission to view capital analysis",
       "body": "You need permission to view shareholders to access this screen."
-    }
+    },
+    "reports": "Financial reports"
   },
   "settings": {
     "title": "Settings",
@@ -781,10 +896,10 @@
       "errorTitle": "Unable to load settings",
       "errorBody": "Check your connection and try again.",
       "withdrawal": {
-        "title": "Withdrawal Requests",
-        "subtitle": "Applies to shareholder requests from the app and web portal.",
+        "title": "Request and capital policies",
+        "subtitle": "Changes apply to new requests only, never retroactively.",
         "graceDaysLabel": "Capital withdrawal grace period (days)",
-        "graceDaysHint": "Starts from the approval date. Can be shortened for a specific request from the Requests page.",
+        "graceDaysHint": "1 to 365 days, default 30. Starts from the approval date.",
         "minAmountLabel": "Minimum withdrawal amount (USD)",
         "minAmountHint": "Profit or capital withdrawal requests below this amount are not accepted.",
         "save": "Save Changes",
@@ -797,8 +912,18 @@
         "confirmSubmit": "Confirm Save",
         "validation": {
           "graceDays": "Enter a whole number of days between 1 and 365.",
-          "minAmount": "Enter a valid amount greater than zero (e.g. 100.00)."
-        }
+          "minAmount": "Enter a valid amount greater than zero (e.g. 100.00).",
+          "paymentDays": "Enter a whole number of days between 1 and 90."
+        },
+        "paymentDaysLabel": "Capital increase payment deadline (days)",
+        "paymentDaysHint": "1 to 90 days, default 7. The request is cancelled automatically if unpaid.",
+        "increaseMinTitle": "Minimum capital increase request per currency (optional)",
+        "increaseMinLabel": "Minimum ({{currency}})",
+        "increaseMinPlaceholder": "No minimum",
+        "timezoneLabel": "System time zone",
+        "depositPolicyLabel": "Profit deposit policy",
+        "depositPolicyValue": "Instantly into the available profit wallet",
+        "previewError": "Preview input error"
       },
       "currencies": {
         "title": "Currencies",
@@ -1265,9 +1390,9 @@
     "filters": {
       "searchPlaceholder": "Search by name or phone number",
       "statusLabel": "Status",
-      "allStatuses": "All statuses",
+      "allStatuses": "All",
       "currencyLabel": "Currency",
-      "allCurrencies": "All currencies",
+      "allCurrencies": "All",
       "resultCount": "{{count}} shareholders"
     },
     "currency": {
@@ -1288,7 +1413,8 @@
       "depositCapital": "Record deposit",
       "edit": "Edit details",
       "suspend": "Suspend shareholder",
-      "reactivate": "Reactivate"
+      "reactivate": "Reactivate",
+      "file": "Shareholder file"
     },
     "depositDialog": {
       "title": "Record capital deposit",
@@ -1472,7 +1598,7 @@
       }
     },
     "addWizard": {
-      "title": "Add Shareholder",
+      "title": "Add new shareholder",
       "guardTitle": "You do not have permission to add shareholders",
       "guardBody": "This screen is only available to Super Admins or admins with the add-shareholder permission.",
       "steps": {
@@ -1496,7 +1622,7 @@
         "joinedAtHint": "Cannot be changed after saving.",
         "joinedAtRequired": "Joined date is required.",
         "joinedAtFuture": "Joined date cannot be in the future.",
-        "notesLabel": "Notes",
+        "notesLabel": "Admin notes (optional)",
         "notesPlaceholder": "Optional notes about the shareholder…"
       },
       "step2": {
@@ -1537,7 +1663,101 @@
         "next": "Next",
         "prev": "Previous",
         "cancel": "Cancel"
+      },
+      "backButton": "Back to shareholders",
+      "submit": "Save and create shareholder",
+      "preview": {
+        "title": "Phone check preview",
+        "normal": "Normal state",
+        "duplicate": "Simulate duplicate phone"
+      },
+      "capital": {
+        "title": "Opening capital (optional)",
+        "add": "+ Add currency",
+        "amountLabel": "Opening amount",
+        "remove": "Remove"
+      },
+      "confirm": {
+        "title": "Add {{name}} with the following capital?"
       }
+    },
+    "profile": {
+      "title": "Shareholder file: {{name}}",
+      "backToProfile": "Back to shareholder file",
+      "deposit": "Capital deposit",
+      "edit": "Edit details",
+      "adjustment": "Financial adjustment",
+      "suspend": "Suspend account",
+      "walletsTitle": "Wallets by currency",
+      "walletLabel": "{{name}} wallet ({{code}})",
+      "walletDetails": "Wallet details",
+      "capital": "Capital",
+      "profit": "Profit",
+      "reserved": "Reserved:",
+      "available": "Available:",
+      "openStatement": "Open detailed statement",
+      "openRequests": "Open requests",
+      "requestsCount": "Requests: {{total}}",
+      "noOpenRequests": "No open requests.",
+      "viewRequest": "View request",
+      "latestTitle": "Latest movements",
+      "fullLog": "View full log",
+      "amount": "Amount",
+      "editTitle": "Edit shareholder details",
+      "joinedReadOnly": "Join date (read only)",
+      "adminNotes": "Admin notes",
+      "phoneWarningTitle": "Security notice: phone number change",
+      "phoneWarningBody": "Changing the phone number affects the shareholder's sign-in to the mobile app and verification messages. This change is recorded in the audit log.",
+      "saveError": "Could not save. Try again.",
+      "guardTitle": "This action is not available",
+      "guardBody": "You do not have the required permission.",
+      "depositTitle": "Add capital deposit",
+      "depositDetails": "Deposit details",
+      "receivedDate": "Actual received date",
+      "optionalNotes": "Notes (optional)",
+      "review": "Review and confirm deposit",
+      "openIncreaseTitle": "Note: this shareholder has an open capital increase request",
+      "openIncreaseBody": "{{name}} has a pending capital increase request. Make sure the deposit is not recorded twice before continuing:",
+      "walletTitle": "Wallet details — {{code}}",
+      "logTitle": "Wallet movement log",
+      "logNote": "Amounts reserved for open requests appear in the cards above and are only deducted once delivery is confirmed.",
+      "reference": "Reference",
+      "bucket": "Bucket",
+      "narration": "Description",
+      "buckets": {
+        "capital": "Capital",
+        "profit": "Profit"
+      },
+      "tiles": {
+        "capitalBalance": "Capital balance",
+        "profitBalance": "Profit balance",
+        "reservedCapital": "Reserved capital",
+        "reservedProfit": "Reserved profit",
+        "availableCapital": "Available capital",
+        "availableProfit": "Available profit"
+      },
+      "movementType": "Movement type"
+    },
+    "adjust": {
+      "title": "Manual financial adjustment",
+      "superOnly": "Super admin only",
+      "notice": "Past entries and balances are never edited directly; an adjustment is recorded as a new signed entry in the audit log and the shareholder statement.",
+      "bucket": "Target balance",
+      "buckets": {
+        "profit": "Profit balance",
+        "capital": "Capital"
+      },
+      "amount": "Adjustment amount (positive or negative, not zero)",
+      "reason": "Reason (required)",
+      "previewTitle": "Review and confirm",
+      "change": "Change to {{bucket}} ({{code}}):",
+      "submit": "Record adjustment",
+      "amountError": "Enter a non-zero amount, e.g. 250.00 or -250.00.",
+      "tooMuch": "The amount exceeds the unreserved balance.",
+      "reasonError": "A reason is required.",
+      "confirmTitle": "Record this adjustment?",
+      "confirmBody": "A new entry will be added to the statement of {{name}} and cannot be deleted.",
+      "noWallet": "This shareholder has no wallet yet."
     }
   },
   "adminRequests": {
@@ -1561,7 +1781,8 @@
       "all": "All",
       "profit_withdrawal": "Profit withdrawal",
       "capital_withdrawal": "Capital withdrawal",
-      "reinvest": "Reinvest"
+      "reinvest": "Reinvest",
+      "capital_increase": "Capital increase"
     },
     "filters": {
       "statusLabel": "Status",
@@ -1591,7 +1812,8 @@
     "types": {
       "profit_withdrawal": "Profit withdrawal",
       "capital_withdrawal": "Capital withdrawal",
-      "reinvest": "Reinvest"
+      "reinvest": "Reinvest",
+      "capital_increase": "Capital increase"
     },
     "statuses": {
       "pending": "Pending review",
@@ -1604,7 +1826,9 @@
     "balanceHints": {
       "availableProfit": "Available profit {{amount}}",
       "capital": "Capital {{amount}}",
-      "reinvestBoth": "Available profit {{profit}} · Capital {{capital}}"
+      "reinvestBoth": "Available profit {{profit}} · Capital {{capital}}",
+      "increaseDeadline": "{{method}} · due by {{date}}",
+      "increaseIntent": "{{method}} · increase intent"
     },
     "meta": {
       "maturedOn": "Matured on {{date}}",
@@ -1612,13 +1836,16 @@
       "daysRemainingOne": "1 day left · {{date}}",
       "daysRemainingTwo": "2 days left · {{date}}",
       "deliveredInfo": "{{method}} · {{reference}}",
-      "rejectedReason": "Reason: {{reason}}"
+      "rejectedReason": "Reason: {{reason}}",
+      "awaitingReceipt": "Approved — awaiting receipt"
     },
     "actions": {
       "approve": "Approve",
       "reject": "Reject",
       "confirmDelivery": "Confirm delivery",
-      "shortenGrace": "Shorten grace"
+      "shortenGrace": "Shorten grace",
+      "details": "Details",
+      "confirmReceipt": "Confirm receipt"
     },
     "deliveryMethods": {
       "cash_office": "Cash at office",
@@ -1649,10 +1876,16 @@
           "The amount transfers immediately from available profit to capital: {{before}} → {{after}}.",
           "Their share increases in the next distribution. No delivery needed.",
           "The shareholder receives an approval notification."
+        ],
+        "capital_increase": [
+          "The request moves to awaiting receipt with a deadline.",
+          "The amount is added to capital only after receipt is confirmed.",
+          "The shareholder is notified."
         ]
       },
       "toast": "Request {{reference}} approved",
-      "toastReinvest": "Reinvestment {{reference}} approved and transferred to capital"
+      "toastReinvest": "Reinvestment {{reference}} approved and transferred to capital",
+      "titleIncrease": "Approve capital increase for {{name}}?"
     },
     "rejectDialog": {
       "title": "Reject {{type}} request for {{name}}?",
@@ -1710,6 +1943,74 @@
     "error": {
       "title": "Could not load requests",
       "body": "Something went wrong while fetching requests. Please try again."
+    },
+    "receiptDialog": {
+      "title": "Confirm receipt of {{type}} from {{name}}",
+      "description": "Once confirmed, the amount is added to the shareholder's capital and recorded.",
+      "amountLabel": "Amount received",
+      "confirm": "Confirm receipt",
+      "toast": "Receipt of {{reference}} confirmed and added to capital",
+      "methodLabel": "Payment method",
+      "deadlineLabel": "Receipt deadline"
+    },
+    "detailsTitle": "Request {{reference}} details",
+    "detailsPage": {
+      "title": "{{type}} request — {{reference}}",
+      "fallbackTitle": "Request details",
+      "back": "Back to requests",
+      "notFound": "Request not found",
+      "awaitingDue": "Approved — awaiting due date",
+      "approve": "Approve request",
+      "deliverBeforeDue": "Confirm delivery (not available before due date)",
+      "shorten": "Shorten notice period",
+      "shortenTitle": "Shorten capital withdrawal notice",
+      "closed": "This request is closed.",
+      "noticePeriod": "Required notice period",
+      "dueDate": "Due date",
+      "daysLeft": "Days remaining",
+      "days": "{{total}} days",
+      "capitalNote": "Capital is not deducted on approval; it stays reserved until actual delivery is confirmed after the due date.",
+      "type": "Request type",
+      "currency": "Currency",
+      "totalProfit": "Total profit balance",
+      "reservedProfit": "Reserved for this request",
+      "availableProfit": "Available profit",
+      "currentCapital": "Current capital",
+      "currentStatus": "Current status: {{status}}",
+      "timeline": "Request timeline",
+      "submitted": "Submitted from the app",
+      "reservedStep": "Reserved from profit:",
+      "reservedHint": "Automatically until the request is decided",
+      "reinvest": {
+        "note": "On approval the amount moves instantly from the profit balance to capital, with no delivery or waiting.",
+        "shareholder": "Shareholder",
+        "from": "From (profit balance)",
+        "to": "To (capital)",
+        "approve": "Approve and complete internal transfer",
+        "reject": "Reject request"
+      },
+      "increase": {
+        "requestedAmount": "Requested amount",
+        "currency": "Currency",
+        "expectedDate": "Expected payment date",
+        "receiptDeadline": "Receipt deadline",
+        "method": "Payment method",
+        "shareholder": "Shareholder",
+        "formTitle": "Confirm receipt of the capital increase",
+        "receivedAmount": "Amount actually received",
+        "receivedDate": "Actual receipt date",
+        "transferRef": "Transfer reference",
+        "transferRefPlaceholder": "e.g. WIRE-774120",
+        "differenceTitle": "Difference from requested amount",
+        "differenceLess": "The received amount is {{diff}} less than requested. Only the amount received is added to capital.",
+        "differenceMore": "The received amount is {{diff}} more than requested. The amount received is added to capital.",
+        "amountError": "Enter an amount greater than zero.",
+        "confirm": "Confirm receipt and add balance",
+        "hint": "The amount is added to capital immediately and recorded in the audit log.",
+        "pendingNote": "On approval we wait for the shareholder's payment; nothing is added to capital before receipt is confirmed.",
+        "approve": "Approve request",
+        "completedNote": "{{amount}} received and added to capital."
+      }
     }
   },
   "auditLogs": {
@@ -1768,7 +2069,18 @@
       "distributedAmount": "Distributed amount",
       "amount": "Amount"
     },
+    "detailsPage": {
+      "title": "Audit event details — {{reference}}",
+      "fallbackTitle": "Audit event details",
+      "readOnlyBadge": "Read-only log (cannot be edited)",
+      "back": "Back to log",
+      "notFound": "Event not found",
+      "occurredAt": "Date & time",
+      "before": "Previous values",
+      "after": "Updated values"
+    },
     "drawer": {
+      "openFull": "Open full details page",
       "ipAddress": "IP address",
       "device": "Device",
       "whatChanged": "What changed",

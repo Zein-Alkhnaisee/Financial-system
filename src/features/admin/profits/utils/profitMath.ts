@@ -126,14 +126,20 @@ export function computePreviewSummary(
   const baseRemainderCents = parseAmountToCents(breakdown.companyRemainder) ?? 0n;
 
   const capitals = shareholders.map((sh) => computeShareholderCapitalCents(sh, draft.exchangeRates));
-  const totalActiveCapitalCents = capitals.reduce((acc, c) => acc + c, 0n);
+  const selectedSet =
+    draft.scope === 'all_active'
+      ? new Set(shareholders.map((sh) => sh.id))
+      : new Set(draft.selectedShareholderIds);
+  // مع «مساهمين محددين» يوزَّع كامل المبلغ عليهم وحدهم (Figma 03.02)
+  const weights = capitals.map((c, i) => (selectedSet.has(shareholders[i].id) ? c : 0n));
+  const totalActiveCapitalCents = weights.reduce((acc, c) => acc + c, 0n);
 
   const floorShares: bigint[] = [];
   const remainders: { index: number; rem: bigint }[] = [];
   let sumFloor = 0n;
 
   for (let i = 0; i < shareholders.length; i += 1) {
-    const cap = capitals[i];
+    const cap = weights[i];
     if (totalActiveCapitalCents > 0n) {
       const product = cap * distributableCents;
       const fl = product / totalActiveCapitalCents;
@@ -164,11 +170,6 @@ export function computePreviewSummary(
     }
   }
 
-  const selectedSet =
-    draft.scope === 'all_active'
-      ? new Set(shareholders.map((sh) => sh.id))
-      : new Set(draft.selectedShareholderIds);
-
   let allocatedCents = 0n;
   let unselectedCents = 0n;
 
@@ -190,7 +191,7 @@ export function computePreviewSummary(
       shareholder: sh,
       capitalUsd: centsToAmountString(capitals[i]),
       hasNonUsdBalance,
-      ratioPercentText: formatRatioPercent4(capitals[i], totalActiveCapitalCents),
+      ratioPercentText: formatRatioPercent4(weights[i], totalActiveCapitalCents),
       shareAmount: centsToAmountString(shareCents),
       extraCent,
       included,

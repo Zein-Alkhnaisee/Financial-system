@@ -54,8 +54,8 @@ describe('SettingsPage', () => {
     expect(within(sidebar).getByRole('link', { name: 'الإعدادات' })).toBeInTheDocument();
     expect(within(sidebar).queryByRole('link', { name: 'التحقق الثنائي' })).toBeNull();
 
-    expect(await screen.findByText('هذه الإعدادات خاصة بشركتك فقط، ويُسجَّل كل تغيير فيها في سجل التدقيق.')).toBeInTheDocument();
-    expect(screen.getByLabelText('مهلة سحب رأس المال (بالأيام)')).toHaveValue('30');
+    expect(await screen.findByLabelText('مهلة سحب رأس المال (بالأيام)')).toHaveValue('30');
+    expect(screen.getByLabelText('مهلة سداد طلب زيادة رأس المال (بالأيام)')).toHaveValue('7');
     expect(screen.getByLabelText('الحد الأدنى للسحب (USD)')).toHaveValue('100.00');
     expect(screen.getByText('دولار أمريكي')).toBeInTheDocument();
     expect(screen.getByText('لا تُوقَف')).toBeInTheDocument();
@@ -76,6 +76,13 @@ describe('SettingsPage', () => {
 
     expect(await screen.findByText('تم حفظ إعدادات طلبات السحب بنجاح.')).toBeInTheDocument();
     await waitFor(() => expect(screen.getByLabelText('مهلة سحب رأس المال (بالأيام)')).toHaveValue('45'));
+  });
+
+  it('معاينة خطأ الإدخال ترفض مهلة خارج النطاق دون فتح التأكيد', async () => {
+    renderSettings();
+    fireEvent.click(await screen.findByRole('button', { name: 'معاينة خطأ إدخال' }));
+    expect(screen.getByText('أدخل عدد أيام صحيحًا بين 1 و 365.')).toBeInTheDocument();
+    expect(screen.queryByRole('alertdialog')).toBeNull();
   });
 
   it('إضافة عملة: يرفض التكرار ويعرض خطأ، ثم يضيف عملة جديدة بنجاح', async () => {

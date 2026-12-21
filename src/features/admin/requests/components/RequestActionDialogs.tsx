@@ -53,7 +53,10 @@ export function ApproveRequestDialog({
     after: capitalAfter,
   }) as string[];
 
-  const titleKey = isCapital
+  const isIncrease = request.type === 'capital_increase';
+  const titleKey = isIncrease
+    ? 'titleIncrease'
+    : isCapital
     ? 'titleCapital'
     : isReinvest
       ? 'titleReinvest'
@@ -71,7 +74,7 @@ export function ApproveRequestDialog({
           ? t('adminRequests.approveDialog.reinvestAmountLabel')
           : t('adminRequests.approveDialog.amountLabel')
       }
-      amountTone={isCapital ? 'capital' : 'profit'}
+      amountTone={isCapital || isIncrease ? 'capital' : 'profit'}
       confirmLabel={t('adminRequests.approveDialog.confirm')}
       cancelLabel={t('common.cancel')}
       loading={loading}
@@ -182,7 +185,10 @@ export function ConfirmDeliveryDialog({
   if (!request) return null;
 
   const unit = currencyLabel(request.currency);
-  const isCapital = request.type === 'capital_withdrawal';
+  const isIncrease = request.type === 'capital_increase';
+  const isCapital = request.type === 'capital_withdrawal' || isIncrease;
+  // زيادة رأس المال استلام من المساهم لا تسليم له، فنصوصها مختلفة
+  const texts = isIncrease ? 'adminRequests.receiptDialog' : 'adminRequests.deliveryDialog';
 
   const handleSubmit = () => {
     const nextErrors: { reference?: string; deliveredAt?: string } = {};
@@ -204,12 +210,12 @@ export function ConfirmDeliveryDialog({
     <FormDialog
       open
       id="confirm-delivery-request"
-      title={t('adminRequests.deliveryDialog.title', {
+      title={t(`${texts}.title`, {
         type: t(`adminRequests.types.${request.type}`),
         name: request.shareholderName,
       })}
-      description={t('adminRequests.deliveryDialog.description')}
-      submitLabel={t('adminRequests.deliveryDialog.confirm')}
+      description={t(`${texts}.description`)}
+      submitLabel={t(`${texts}.confirm`)}
       cancelLabel={t('common.cancel')}
       loading={loading}
       onCancel={onCancel}
@@ -217,7 +223,7 @@ export function ConfirmDeliveryDialog({
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2 rounded-sm bg-surface-2 px-4 py-3">
         <span className="text-sm/5 text-text-muted">
-          {t('adminRequests.deliveryDialog.amountLabel')}
+          {t(`${texts}.amountLabel`)}
         </span>
         <Amount
           value={request.amount}
@@ -395,5 +401,45 @@ export function ShortenGraceDialog({
         required
       />
     </FormDialog>
+  );
+}
+
+/** «التفاصيل»: عرض فقط لبيانات الطلب */
+export function RequestDetailsDialog({ request, onClose }: { request: AdminRequestRecord | null; onClose: () => void }) {
+  const { t } = useTranslation();
+  if (!request) return null;
+
+  const rows = [
+    [t('adminRequests.columns.request'), t(`adminRequests.types.${request.type}`)],
+    [t('adminRequests.columns.shareholder'), `${request.shareholderName} · ${request.accountNumber}`],
+    [t('adminRequests.columns.createdAt'), request.createdAt],
+    [t('adminRequests.columns.status'), t(`adminRequests.statuses.${request.status}`)],
+    ...(request.deliveryMethod ? [[t('adminRequests.receiptDialog.methodLabel'), t(`adminRequests.deliveryMethods.${request.deliveryMethod}`)]] : []),
+    ...(request.receiptDeadline ? [[t('adminRequests.receiptDialog.deadlineLabel'), request.receiptDeadline]] : []),
+  ];
+
+  return (
+    <ConfirmDialog
+      open
+      hideCancel
+      id="admin-request-details"
+      title={t('adminRequests.detailsTitle', { reference: request.reference })}
+      amount={request.amount}
+      currency={currencyLabel(request.currency)}
+      amountLabel={t('adminRequests.columns.amount')}
+      amountTone="capital"
+      confirmLabel={t('common.close')}
+      onCancel={onClose}
+      onConfirm={onClose}
+    >
+      <dl className="m-0 flex flex-col gap-1.5 text-sm/5.5">
+        {rows.map(([term, value]) => (
+          <div key={term} className="flex justify-between gap-3">
+            <dt className="text-text-muted">{term}</dt>
+            <dd className="m-0 text-text"><bdi>{value}</bdi></dd>
+          </div>
+        ))}
+      </dl>
+    </ConfirmDialog>
   );
 }

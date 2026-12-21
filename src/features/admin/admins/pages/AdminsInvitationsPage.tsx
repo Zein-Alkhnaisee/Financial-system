@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Alert, Button, DropdownMenu, ResponsiveDataTable, EmptyState, Pagination, StatusBadge, Tabs, Toast } from '@/ui';
 import { AsyncState } from '@/components';
 import { env } from '@/configs/env';
@@ -13,7 +13,6 @@ import { useHeaderActions } from '@/layouts/DashboardLayout';
 import { AdminStatusDialog, ResetTwoFactorDialog } from '../components/AdminConfirmDialogs.tsx';
 import { AdminsListSkeleton } from '../components/AdminsListSkeleton.tsx';
 import { EditPermissionsDialog } from '../components/EditPermissionsDialog.tsx';
-import { InviteAdminDialog } from '../components/InviteAdminDialog.tsx';
 import { CancelInvitationDialog, ResendInvitationDialog } from '../components/InvitationDialogs.tsx';
 import { InviteSentDialog } from '../components/InviteSentDialog.tsx';
 import { PermissionChips } from '../components/PermissionChips.tsx';
@@ -27,15 +26,18 @@ export function AdminsInvitationsPage() {
   const navigate = useNavigate();
   const can = useCan();
   const [params] = useSearchParams();
+  const location = useLocation();
 
   const canManage = can(PERM.securityView) && can(PERM.invitesManage);
   const preview = env.useMocks ? params.get('preview') : null;
   const scenario: AdminsScenario | undefined =
     preview === 'empty' ? 'empty' : preview === 'error' ? 'error' : undefined;
 
-  const [activeTab, setActiveTab] = useState<ActiveTab>('admins');
-  const [inviteOpen, setInviteOpen] = useState(false);
-  const [sentInvite, setSentInvite] = useState<InviteAdminResult | null>(null);
+  // بعد إرسال دعوة من صفحة الدعوة نعود هنا بنتيجتها في حالة التنقّل
+  const arrivedInvite = (location.state as { invited?: InviteAdminResult } | null)?.invited ?? null;
+  const [activeTab, setActiveTab] = useState<ActiveTab>(arrivedInvite ? 'invitations' : 'admins');
+  const [sentInvite, setSentInvite] = useState<InviteAdminResult | null>(arrivedInvite);
+  const openInvite = () => navigate(PATHS.admin.inviteAdmin);
   const [editingAdmin, setEditingAdmin] = useState<AdminMember | null>(null);
   const [statusTarget, setStatusTarget] = useState<AdminMember | null>(null);
   const [twoFactorTarget, setTwoFactorTarget] = useState<AdminMember | null>(null);
@@ -54,7 +56,6 @@ export function AdminsInvitationsPage() {
     query,
     admins,
     invitations,
-    inviteMutation,
     permissionsMutation,
     statusMutation,
     resendMutation,
@@ -64,11 +65,7 @@ export function AdminsInvitationsPage() {
     enabled: canManage && preview !== 'loading',
     scenario,
     onNotify: setToast,
-    onInvited: (result) => {
-      setInviteOpen(false);
-      setActiveTab('invitations');
-      setSentInvite(result);
-    },
+    onInvited: () => {},
     onPermissionsUpdated: () => setEditingAdmin(null),
     onStatusChanged: () => setStatusTarget(null),
     onInvitationCanceled: () => setCancelTarget(null),
@@ -83,24 +80,16 @@ export function AdminsInvitationsPage() {
   const invitationsPager = usePagination(invitations, { initialPerPage: 5 });
   const activePager = activeTab === 'admins' ? adminsPager : invitationsPager;
   const isLoading = preview === 'loading' || query.isLoading;
-  const resetInviteMutation = inviteMutation.reset;
 
   const inviteHeaderAction = useMemo(
     () =>
       canManage ? (
-        <Button
-          variant="accent"
-          size="sm"
-          onClick={() => {
-            resetInviteMutation();
-            setInviteOpen(true);
-          }}
-        >
+        <Button variant="accent" size="sm" onClick={() => navigate(PATHS.admin.inviteAdmin)}>
           <Plus size={15} aria-hidden="true" />
           {t('admins.inviteButton')}
         </Button>
       ) : null,
-    [canManage, resetInviteMutation, t],
+    [canManage, navigate, t],
   );
   const hasHeaderSlot = useHeaderActions(inviteHeaderAction);
 
@@ -178,37 +167,46 @@ export function AdminsInvitationsPage() {
         if (row.isSuperAdmin) return null;
         const isSuspended = row.status === 'suspended';
         return (
-          <DropdownMenu
-            label={t('admins.actions.adminMenuAria', { name: row.name })}
-            items={[
-              {
-                key: 'details',
-                label: t('admins.actions.viewDetails'),
-                onSelect: () => navigate(adminDetailsPath(row.id)),
-              },
-              {
-                key: 'edit-permissions',
-                label: t('admins.actions.editPermissions'),
-                onSelect: () => {
-                  permissionsMutation.reset();
-                  setEditingAdmin(row);
+          <div className="inline-flex items-center justify-end gap-3">
+            <Link
+              to={adminDetailsPath(row.id)}
+              onClick={(e) => e.stopPropagation()}
+              className="text-xs/5 font-medium whitespace-nowrap text-primary-text no-underline hover:underline"
+            >
+              {t('admins.actions.detailsAndPermissions')}
+            </Link>
+            <DropdownMenu
+              label={t('admins.actions.adminMenuAria', { name: row.name })}
+              items={[
+                {
+                  key: 'details',
+                  label: t('admins.actions.viewDetails'),
+                  onSelect: () => navigate(adminDetailsPath(row.id)),
                 },
-              },
-              {
-                key: 'reset-2fa',
-                label: t('admins.actions.resetTwoFactor'),
-                disabled: !row.twoFactorEnabled,
-                onSelect: () => setTwoFactorTarget(row),
-              },
-              {
-                key: 'toggle-status',
-                label: isSuspended ? t('admins.actions.reactivate') : t('admins.actions.suspend'),
-                tone: isSuspended ? undefined : 'danger',
-                separatorBefore: true,
-                onSelect: () => setStatusTarget(row),
-              },
-            ]}
-          />
+                {
+                  key: 'edit-permissions',
+                  label: t('admins.actions.editPermissions'),
+                  onSelect: () => {
+                    permissionsMutation.reset();
+                    setEditingAdmin(row);
+                  },
+                },
+                {
+                  key: 'reset-2fa',
+                  label: t('admins.actions.resetTwoFactor'),
+                  disabled: !row.twoFactorEnabled,
+                  onSelect: () => setTwoFactorTarget(row),
+                },
+                {
+                  key: 'toggle-status',
+                  label: isSuspended ? t('admins.actions.reactivate') : t('admins.actions.suspend'),
+                  tone: isSuspended ? undefined : 'danger',
+                  separatorBefore: true,
+                  onSelect: () => setStatusTarget(row),
+                },
+              ]}
+            />
+          </div>
         );
       },
     },
@@ -288,15 +286,12 @@ export function AdminsInvitationsPage() {
   return (
     <div className="flex flex-1 flex-col gap-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-        <p className="m-0 max-w-2xl text-sm/6 text-text-muted">{t('admins.notice')}</p>
+        <p className="m-0 flex-1 text-center text-sm/6 text-text-muted">{t('admins.notice')}</p>
         {!hasHeaderSlot && (
           <Button
             variant="accent"
             className="justify-center max-sm:w-full"
-            onClick={() => {
-              inviteMutation.reset();
-              setInviteOpen(true);
-            }}
+            onClick={openInvite}
           >
             <Plus size={16} aria-hidden="true" />
             {t('admins.inviteButton')}
@@ -304,8 +299,8 @@ export function AdminsInvitationsPage() {
         )}
       </div>
 
-      <section className="flex flex-1 flex-col rounded-[var(--radius-md)] border border-border bg-surface shadow-[var(--shadow-card)]">
-        <div className="px-2 pt-2 sm:px-4 sm:pt-3">
+      <section className="flex flex-col rounded-[var(--radius-md)] border border-border bg-surface shadow-[var(--shadow-card)]">
+        <div className="px-2 pt-2 sm:px-4 sm:pt-3 [&>[role=tablist]]:justify-center">
           <Tabs
             id="admins-invitations-tabs"
             label={t('admins.title')}
@@ -341,13 +336,7 @@ export function AdminsInvitationsPage() {
                 title={t('admins.empty.invitationsTitle')}
                 description={t('admins.empty.invitationsDesc')}
                 action={
-                  <Button
-                    variant="accent"
-                    onClick={() => {
-                      inviteMutation.reset();
-                      setInviteOpen(true);
-                    }}
-                  >
+                  <Button variant="accent" onClick={openInvite}>
                     {t('admins.inviteButton')}
                   </Button>
                 }
@@ -361,34 +350,17 @@ export function AdminsInvitationsPage() {
           </AsyncState>
         </div>
 
-        {!isLoading && !query.isError && activePager.total > 0 && (
-          <Pagination
-            embedded
-            className="mt-auto"
-            page={activePager.page}
-            lastPage={activePager.lastPage}
-            perPage={activePager.perPage}
-            total={activePager.total}
-            pageSizeOptions={[5, 10, 20]}
-            onChange={activePager.setPage}
-            onPerPageChange={activePager.setPerPage}
-          />
-        )}
       </section>
 
-      {inviteOpen && (
-        <InviteAdminDialog
-          open={inviteOpen}
-          loading={inviteMutation.isPending}
-          serverError={inviteMutation.error}
-          admins={admins}
-          invitations={invitations}
-          onClearServerError={() => inviteMutation.reset()}
-          onCancel={() => {
-            inviteMutation.reset();
-            setInviteOpen(false);
-          }}
-          onSubmit={(values) => inviteMutation.mutate(values)}
+      {!isLoading && !query.isError && activePager.total > 0 && (
+        <Pagination
+          page={activePager.page}
+          lastPage={activePager.lastPage}
+          perPage={activePager.perPage}
+          total={activePager.total}
+          pageSizeOptions={[5, 10, 20]}
+          onChange={activePager.setPage}
+          onPerPageChange={activePager.setPerPage}
         />
       )}
 

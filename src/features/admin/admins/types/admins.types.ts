@@ -94,11 +94,23 @@ export interface AdminAccountEvent {
   detail: string | null;
 }
 
+/** جلسة مفتوحة لأدمن على تطبيق سطح المكتب */
+export interface AdminSession {
+  id: string;
+  /** مثل: REEMLINK Desktop · Windows 11 */
+  device: string;
+  ip: string;
+  /** آخر نشاط YYYY-MM-DD HH:mm */
+  lastActiveAt: string;
+  startedAt: string;
+}
+
 export interface AdminDetails {
   admin: AdminMember;
   phone: string | null;
   invitedBy: string | null;
   openSessions: number;
+  sessions: AdminSession[];
   /** متى ومن أوقف الحساب (null إن كان نشطًا) */
   suspension: { at: string; by: string } | null;
   permissionsUpdatedAt: string | null;

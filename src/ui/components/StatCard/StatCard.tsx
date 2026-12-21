@@ -17,6 +17,14 @@ var ACCENT_BAR = {
   warning: 'before:bg-accent'
 };
 
+// outlined: إطار كامل بلون البطاقة بدل الشريط العلوي (02 الرئيسية)
+var ACCENT_BORDER = {
+  primary: 'border-primary/70!',
+  capital: 'border-accent!',
+  profit: 'border-success/70!',
+  warning: 'border-accent!'
+};
+
 export function StatCard(props) {
   var isNum = typeof props.value === 'number';
   var animatedNum = useAnimatedInteger(isNum ? props.value : 0, isNum);
@@ -25,7 +33,7 @@ export function StatCard(props) {
   return h('div', {
     className: cx(
       'relative flex min-w-0 flex-col gap-1.5 overflow-hidden rounded-md border border-border bg-surface px-4 py-4 shadow-card transition-[transform,box-shadow,border-color] duration-(--duration-base) ease-out hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-card-hover sm:px-6 sm:py-5',
-      accent && 'before:absolute before:inset-x-0 before:top-0 before:h-0.5 ' + ACCENT_BAR[accent],
+      accent && (props.outlined ? ACCENT_BORDER[accent] : 'before:absolute before:inset-x-0 before:top-0 before:h-0.5 ' + ACCENT_BAR[accent]),
       props.className
     )
   },

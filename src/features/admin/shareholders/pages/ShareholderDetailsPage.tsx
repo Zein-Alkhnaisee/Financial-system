@@ -1,90 +1,42 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Check, Copy, Eye, FileDown, Printer } from 'lucide-react';
+import { ArrowLeft, Ban, Check, Copy, Pencil, SlidersHorizontal, WalletCards } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { AsyncState } from '@/components';
-import { PATHS } from '@/configs/paths';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import {
+  PATHS,
+  shareholderAdjustmentPath,
+  shareholderDepositPath,
+  shareholderDetailsPath,
+  shareholderEditPath,
+} from '@/configs/paths';
 import { PERM } from '@/configs/permissions';
 import { useCan } from '@/hooks/useCan';
 import { useHeaderActions, useHeaderMeta } from '@/layouts/DashboardLayout';
-import { useAuthStore } from '@/store/authStore';
-import type { Currency } from '@/types/money';
-import {
-  Alert,
-  Amount,
-  Button,
-  DatePicker,
-  DropdownMenu,
-  EmptyState,
-  ResponsiveDataTable,
-  Select,
-  Skeleton,
-  StatusBadge,
-  Tabs,
-  Toast,
-  type ResponsiveColumn,
-} from '@/ui';
+import { Alert, Amount, Button, EmptyState, StatusBadge, Toast } from '@/ui';
 import { currencyLabel } from '@/utils';
-import { addAmounts } from '@/features/shareholder/requests/utils/moneyMath';
-import '@/features/admin/statements/components/statements.print.css';
-import { PrintableStatementSheet } from '../components/PrintableStatementSheet.tsx';
-import {
-  DepositCapitalDialog,
-  EditShareholderDialog,
-  ShareholderStatusDialog,
-  type DepositCapitalPayload,
-} from '../components/ShareholderDialogs.tsx';
+import { ShareholderStatusDialog } from '../components/ShareholderDialogs.tsx';
+import { ShareholderPageState } from '../components/ShareholderPageState.tsx';
+import { ShareholderStatementPanel } from '../components/ShareholderStatementPanel.tsx';
 import { ShareholderWalletCard } from '../components/ShareholderWalletCard.tsx';
-import { StatementExportDialog } from '../components/StatementExportDialog.tsx';
-import {
-  buildPrintableStatement,
-  currencyLongName,
-  getShareholderDetails,
-} from '../services/shareholderDetailsApi.ts';
-import type {
-  ShareholderDetailsData,
-  ShareholderProfileRequest,
-  ShareholderStatementTx,
-  ShareholderStatementTxType,
-} from '../types/shareholderDetails.types.ts';
-import type { ShareholderRecord, ShareholderStatus } from '../types/shareholders.types.ts';
+import { useShareholderDetails } from '../hooks/useShareholderPage.tsx';
+import { updateShareholder } from '../services/shareholdersApi.ts';
+import type { ShareholderProfileRequest } from '../types/shareholderDetails.types.ts';
+import type { ShareholderRecord } from '../types/shareholders.types.ts';
 
-type ProfileTab = 'requests' | 'statement' | 'info';
-
-const STATUS_BADGE_MAP: Record<ShareholderProfileRequest['status'], string> = {
-  pending: 'pending',
-  approved: 'processing',
-  ready: 'completed',
-  completed: 'completed',
-  rejected: 'rejected',
-  cancelled: 'closed',
-};
-
-function ShareholderDetailsSkeleton() {
-  return (
-    <div aria-busy="true" className="flex flex-col gap-5">
-      <Skeleton height={110} />
-      <Skeleton height={210} />
-      <Skeleton height={260} />
-    </div>
-  );
-}
+const CARD = 'rounded-md border border-border bg-surface p-4 shadow-card sm:p-5';
+const LINK = 'text-xs/5 font-medium text-primary-text no-underline hover:underline';
+const OPEN_STATUSES: ShareholderProfileRequest['status'][] = ['pending', 'approved', 'ready'];
 
 /**
- * صفحة تفاصيل المساهم (/admin/shareholders/:shareholderId — F12 + تبويب الطلبات F19 + كشف الحساب A4):
- * - بطاقة بيانات الهوية (رقم الحساب مع نسخ، الحالة، العملة، الهاتف، تاريخ الانضمام، أضافه).
- * - بطاقة محفظة لكل عملة (رأس المال، الربح المتاح، المتاح للسحب الآن مع المحجوز، وإجمالي الرصيد).
- * - تبويبات: الطلبات (مع رابط معالجة الطلبات)، كشف الحساب (مع الفلاتر وطباعة/تصدير/معاينة A4)، والبيانات.
+ * ملف المساهم (Figma 02.02): الهوية، المحافظ حسب العملة، الطلبات المفتوحة، وآخر الحركات.
+ * `?tab=statement` يعرض كشف الحساب التفصيلي مع طباعة A4.
  */
 export function ShareholderDetailsPage() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
-  const { shareholderId = '' } = useParams();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const can = useCan();
-  const currentUser = useAuthStore((s) => s.user);
+  const { shareholderId, query, refresh } = useShareholderDetails();
 
   const isSuper = can(PERM.securityView);
   const canDeposit = can(PERM.capitalDeposit) || isSuper;
@@ -92,45 +44,15 @@ export function ShareholderDetailsPage() {
   const canSuspend = can(PERM.shareholdersSuspend) || isSuper;
   const canProcessRequests = can(PERM.requestsProcess) || isSuper;
 
-  const queryKey = useMemo(() => ['admin', 'shareholder-details', shareholderId] as const, [shareholderId]);
-  const query = useQuery({
-    queryKey,
-    queryFn: () => getShareholderDetails(shareholderId),
-    enabled: Boolean(shareholderId),
-  });
-
   const details = query.data ?? null;
   const shareholder = details?.shareholder ?? null;
+  const isSuspended = shareholder?.status === 'suspended';
+  const showStatement = searchParams.get('tab') === 'statement';
+  const statementPath = `${shareholderDetailsPath(shareholderId)}?tab=statement`;
 
-  const tabParam = searchParams.get('tab');
-  const activeTab: ProfileTab =
-    tabParam === 'statement' || tabParam === 'info' || tabParam === 'requests'
-      ? tabParam
-      : 'requests';
-
-  const setActiveTab = (next: ProfileTab) => {
-    setSearchParams(
-      (prev) => {
-        const updated = new URLSearchParams(prev);
-        updated.set('tab', next);
-        return updated;
-      },
-      { replace: true },
-    );
-  };
   const [copiedAccount, setCopiedAccount] = useState(false);
-  const [depositOpen, setDepositOpen] = useState(false);
-  const [editOpen, setEditOpen] = useState(false);
   const [statusOpen, setStatusOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-
-  // فلاتر تبويب كشف الحساب
-  const [txCurrency, setTxCurrency] = useState<'all' | Currency>('all');
-  const [txType, setTxType] = useState<'all' | ShareholderStatementTxType>('all');
-  const [txFrom, setTxFrom] = useState('2026-06-01');
-  const [txTo, setTxTo] = useState('2026-11-18');
-  const [showA4Preview, setShowA4Preview] = useState(false);
-  const [exportModal, setExportModal] = useState<'print' | 'pdf' | null>(null);
 
   useEffect(() => {
     if (!copiedAccount) return undefined;
@@ -144,63 +66,67 @@ export function ShareholderDetailsPage() {
     return () => window.clearTimeout(id);
   }, [toastMessage]);
 
+  const name = shareholder?.name;
   useHeaderMeta(
-    shareholder
-      ? {
-          title: shareholder.name,
-          breadcrumb: [
-            { label: t('nav.shareholders'), href: `#${PATHS.admin.shareholders}` },
-            { label: shareholder.name },
-          ],
-        }
-      : null,
+    useMemo(
+      () =>
+        name
+          ? {
+              title: t('shareholders.profile.title', { name }),
+              breadcrumb: [
+                { label: t('nav.shareholders'), href: `#${PATHS.admin.shareholders}` },
+                { label: name },
+              ],
+            }
+          : null,
+      [name, t],
+    ),
   );
 
-  const isSuspended = shareholder?.status === 'suspended';
-
   const headerActions = useMemo(() => {
-    if (!shareholder) return null;
-    const menuItems: Array<{
-      key: string;
-      label: string;
-      tone?: 'danger';
-      onSelect: () => void;
-    }> = [];
-    if (canEdit) {
-      menuItems.push({
-        key: 'edit',
-        label: t('shareholders.actions.edit'),
-        onSelect: () => setEditOpen(true),
-      });
-    }
-    if (canSuspend) {
-      menuItems.push({
-        key: 'toggle-status',
-        label:
-          shareholder.status === 'active'
-            ? t('shareholders.actions.suspend')
-            : t('shareholders.actions.reactivate'),
-        tone: shareholder.status === 'active' ? 'danger' : undefined,
-        onSelect: () => setStatusOpen(true),
-      });
-    }
-
+    if (!name) return null;
     return (
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {canDeposit && !isSuspended && (
-          <Button variant="accent" size="sm" onClick={() => setDepositOpen(true)}>
-            {t('shareholders.details.depositButton')}
+          <Button size="sm" onClick={() => navigate(shareholderDepositPath(shareholderId))}>
+            <WalletCards size={15} aria-hidden="true" />
+            {t('shareholders.profile.deposit')}
           </Button>
         )}
-        {menuItems.length > 0 && (
-          <DropdownMenu
-            label={t('shareholders.details.moreActions')}
-            items={menuItems}
-          />
+        {canEdit && (
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => navigate(shareholderEditPath(shareholderId))}
+          >
+            <Pencil size={15} aria-hidden="true" />
+            {t('shareholders.profile.edit')}
+          </Button>
+        )}
+        {isSuper && (
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => navigate(shareholderAdjustmentPath(shareholderId))}
+          >
+            <SlidersHorizontal size={15} aria-hidden="true" />
+            {t('shareholders.profile.adjustment')}
+          </Button>
+        )}
+        {canSuspend && (
+          <Button
+            variant="ghost"
+            size="sm"
+            className={isSuspended ? undefined : 'bg-danger-soft! text-danger!'}
+            onClick={() => setStatusOpen(true)}
+          >
+            <Ban size={15} aria-hidden="true" />
+            {isSuspended ? t('shareholders.actions.reactivate') : t('shareholders.profile.suspend')}
+          </Button>
         )}
       </div>
     );
-  }, [shareholder, canDeposit, canEdit, canSuspend, isSuspended, t]);
+  }, [name, isSuper, canDeposit, canEdit, canSuspend, isSuspended, navigate, shareholderId, t]);
 
   useHeaderActions(headerActions);
 
@@ -213,303 +139,32 @@ export function ShareholderDetailsPage() {
     setCopiedAccount(true);
   }
 
-  function handleConfirmDeposit(payload: DepositCapitalPayload) {
-    queryClient.setQueryData<ShareholderDetailsData | null>(queryKey, (old) => {
-      if (!old) return old;
-      const nextWallets = old.wallets.map((w) => {
-        if (w.currency !== payload.currency) return w;
-        const nextCapital = addAmounts(w.capital, payload.amount);
-        return {
-          ...w,
-          capital: nextCapital,
-          totalBalance: addAmounts(nextCapital, w.profit),
-        };
-      });
-      const nextShareholderWallets = old.shareholder.wallets.map((w) =>
-        w.currency === payload.currency
-          ? { ...w, capital: addAmounts(w.capital, payload.amount) }
-          : w,
-      );
-      const updatedWallet = nextWallets.find((w) => w.currency === payload.currency);
-      const newTx: ShareholderStatementTx = {
-        id: `tx-dep-${Date.now()}`,
-        serialNo: (old.transactions[old.transactions.length - 1]?.serialNo ?? 1161) + 1,
-        documentNo: `DEP-2026-000${Math.floor(400 + Math.random() * 500)}`,
-        effectiveDate: payload.date,
-        type: 'capital_deposit',
-        bucket: 'capital',
-        narration: payload.note,
-        currency: payload.currency,
-        debit: null,
-        credit: payload.amount,
-        balanceAfter: updatedWallet?.totalBalance ?? payload.amount,
-        createdBy: currentUser?.name ?? old.addedBy,
-      };
-      return {
-        ...old,
-        shareholder: { ...old.shareholder, wallets: nextShareholderWallets },
-        wallets: nextWallets,
-        transactions: [...old.transactions, newTx],
-      };
-    });
-    setDepositOpen(false);
-    setToastMessage(t('shareholders.depositDialog.successToast'));
-  }
-
-  function handleSaveEdit(_id: string, patch: { name: string; phone: string; notes: string }) {
-    queryClient.setQueryData<ShareholderDetailsData | null>(queryKey, (old) => {
-      if (!old) return old;
-      return {
-        ...old,
-        shareholder: { ...old.shareholder, ...patch },
-      };
-    });
-    setEditOpen(false);
-    setToastMessage(t('shareholders.editDialog.savedToast'));
-  }
-
-  function handleConfirmStatus(target: ShareholderRecord) {
-    const nextStatus: ShareholderStatus = target.status === 'active' ? 'suspended' : 'active';
-    queryClient.setQueryData<ShareholderDetailsData | null>(queryKey, (old) => {
-      if (!old) return old;
-      return {
-        ...old,
-        shareholder: { ...old.shareholder, status: nextStatus },
-      };
-    });
+  async function handleConfirmStatus(target: ShareholderRecord) {
+    const status = target.status === 'active' ? 'suspended' : 'active';
+    await updateShareholder(target.id, { status });
+    await refresh();
     setStatusOpen(false);
     setToastMessage(
-      nextStatus === 'active'
-        ? t('shareholders.statusDialog.reactivatedToast', { name: target.name })
-        : t('shareholders.statusDialog.suspendedToast', { name: target.name }),
+      t(
+        status === 'active'
+          ? 'shareholders.statusDialog.reactivatedToast'
+          : 'shareholders.statusDialog.suspendedToast',
+        { name: target.name },
+      ),
     );
   }
 
-  const openRequestsCount = useMemo(
-    () =>
-      (details?.requests ?? []).filter(
-        (r) => r.status === 'pending' || r.status === 'approved' || r.status === 'ready',
-      ).length,
-    [details],
-  );
-
-  const filteredTransactions = useMemo(() => {
-    const list = details?.transactions ?? [];
-    return list.filter((tx) => {
-      if (txCurrency !== 'all' && tx.currency !== txCurrency) return false;
-      if (txType !== 'all' && tx.type !== txType) return false;
-      if (txFrom && tx.effectiveDate < txFrom) return false;
-      if (txTo && tx.effectiveDate > txTo) return false;
-      return true;
-    });
-  }, [details, txCurrency, txType, txFrom, txTo]);
-
-  const primaryCurrency: Currency = details?.wallets[0]?.currency ?? 'USD';
-  const statementCurrency: Currency = txCurrency === 'all' ? primaryCurrency : txCurrency;
-
-  const printableStatement = useMemo(() => {
-    if (!details) return null;
-    return buildPrintableStatement(
-      details,
-      statementCurrency,
-      txFrom,
-      txTo,
-      currentUser?.name ?? details.addedBy,
-    );
-  }, [details, statementCurrency, txFrom, txTo, currentUser?.name]);
-
-  const requestColumns = useMemo<ResponsiveColumn<ShareholderProfileRequest>[]>(
-    () => [
-      {
-        key: 'request',
-        label: t('shareholders.details.requestsTab.columns.request'),
-        render: (row) => (
-          <div className="flex flex-col gap-0.5">
-            <span className="font-semibold text-heading">
-              {t(`adminRequests.types.${row.type}`)}
-            </span>
-            <bdi dir="ltr" className="w-fit text-xs/4.5 text-text-muted tabular-nums">
-              {row.reference}
-            </bdi>
-          </div>
-        ),
-      },
-      {
-        key: 'amount',
-        label: t('shareholders.details.requestsTab.columns.amount'),
-        render: (row) => (
-          <Amount
-            value={row.amount}
-            currency={currencyLabel(row.currency)}
-            tone={row.type === 'capital_withdrawal' ? 'capital' : 'heading'}
-            className="font-semibold"
-          />
-        ),
-      },
-      {
-        key: 'date',
-        label: t('shareholders.details.requestsTab.columns.date'),
-        render: (row) => (
-          <bdi dir="ltr" className="text-sm/5 text-text-muted tabular-nums">
-            {row.createdAt}
-          </bdi>
-        ),
-      },
-      {
-        key: 'status',
-        label: t('shareholders.details.requestsTab.columns.status'),
-        render: (row) => (
-          <div className="flex flex-col items-start gap-1">
-            <StatusBadge
-              status={STATUS_BADGE_MAP[row.status]}
-              label={t(`adminRequests.statuses.${row.status}`)}
-            />
-            {row.status === 'pending' && (
-              <span className="text-xs/4.5 text-text-muted">
-                {row.type === 'capital_withdrawal'
-                  ? t('shareholders.details.requestsTab.reservedFromCapital')
-                  : t('shareholders.details.requestsTab.reservedFromProfit')}
-              </span>
-            )}
-            {row.status === 'completed' && row.deliveryReference && row.deliveryMethod && (
-              <span className="text-xs/4.5 text-text-muted">
-                {t('shareholders.details.requestsTab.deliveredDetail', {
-                  method: t(`adminRequests.deliveryMethods.${row.deliveryMethod}`),
-                  reference: row.deliveryReference,
-                  date: row.deliveredAt ?? row.createdAt.slice(0, 10),
-                })}
-              </span>
-            )}
-            {row.type === 'capital_withdrawal' && row.status === 'approved' && row.dueDate && (
-              <span className="text-xs/4.5 text-text-muted">
-                {t('adminRequests.meta.daysRemaining', {
-                  days: row.daysRemaining ?? 0,
-                  date: row.dueDate,
-                })}
-              </span>
-            )}
-          </div>
-        ),
-      },
-    ],
-    [t],
-  );
-
-  const transactionColumns = useMemo<ResponsiveColumn<ShareholderStatementTx>[]>(
-    () => [
-      {
-        key: 'date',
-        label: t('shareholders.details.statementTab.columns.date'),
-        render: (row) => (
-          <bdi dir="ltr" className="text-sm/5 text-text-muted tabular-nums">
-            {row.effectiveDate}
-          </bdi>
-        ),
-      },
-      {
-        key: 'documentNo',
-        label: t('shareholders.details.statementTab.columns.documentNo'),
-        render: (row) => (
-          <bdi dir="ltr" className="text-sm/5 text-text-muted tabular-nums">
-            {row.documentNo}
-          </bdi>
-        ),
-      },
-      {
-        key: 'type',
-        label: t('shareholders.details.statementTab.columns.type'),
-        render: (row) => (
-          <div className="flex flex-col gap-0.5">
-            <span className="font-medium text-heading">{row.narration}</span>
-            <span className="text-xs/4.5 text-text-muted">
-              {t(`shareholders.details.statementTab.types.${row.type}`)}
-            </span>
-          </div>
-        ),
-      },
-      {
-        key: 'debit',
-        label: t('shareholders.details.statementTab.columns.debit'),
-        align: 'end',
-        render: (row) =>
-          row.debit ? (
-            <Amount value={`-${row.debit}`} currency={currencyLabel(row.currency)} tone="negative" />
-          ) : (
-            <span className="text-text-muted">—</span>
-          ),
-      },
-      {
-        key: 'credit',
-        label: t('shareholders.details.statementTab.columns.credit'),
-        align: 'end',
-        render: (row) =>
-          row.credit ? (
-            <Amount
-              value={row.credit}
-              currency={currencyLabel(row.currency)}
-              showSign
-              tone={row.bucket === 'capital' ? 'capital' : 'profit'}
-            />
-          ) : (
-            <span className="text-text-muted">—</span>
-          ),
-      },
-      {
-        key: 'balanceAfter',
-        label: t('shareholders.details.statementTab.columns.balanceAfter'),
-        align: 'end',
-        render: (row) => (
-          <Amount
-            value={row.balanceAfter}
-            currency={currencyLabel(row.currency)}
-            tone="heading"
-            className="font-semibold"
-          />
-        ),
-      },
-      {
-        key: 'createdBy',
-        label: t('shareholders.details.statementTab.columns.createdBy'),
-        render: (row) => <span className="text-sm/5 text-text-muted">{row.createdBy}</span>,
-      },
-    ],
-    [t],
-  );
-
-  function handleExportSubmit(params: {
-    currency: Currency;
-    from: string;
-    to: string;
-    mode: 'print' | 'pdf';
-  }) {
-    setTxCurrency(params.currency);
-    setTxFrom(params.from);
-    setTxTo(params.to);
-    setExportModal(null);
-    if (params.mode === 'print') {
-      window.setTimeout(() => window.print(), 50);
-    } else if (shareholder) {
-      const filename = `كشف-حساب-${shareholder.accountNumber}-${params.currency}-${params.to || 'today'}.pdf`;
-      setToastMessage(t('shareholders.details.statementTab.exportSavedToast', { filename }));
-    }
-  }
+  const openRequests = (details?.requests ?? []).filter((r) => OPEN_STATUSES.includes(r.status));
+  const latest = [...(details?.transactions ?? [])]
+    .sort((a, b) => b.effectiveDate.localeCompare(a.effectiveDate))
+    .slice(0, 5);
 
   return (
-    <AsyncState
+    <ShareholderPageState
       isLoading={query.isLoading}
       isError={query.isError}
-      isEmpty={!query.isLoading && !details}
+      isMissing={!details}
       onRetry={() => void query.refetch()}
-      loadingFallback={<ShareholderDetailsSkeleton />}
-      empty={{
-        title: t('shareholders.details.notFoundTitle'),
-        description: t('shareholders.details.notFoundBody'),
-        action: (
-          <Button variant="secondary" onClick={() => navigate(PATHS.admin.shareholders)}>
-            {t('shareholders.details.backToList')}
-          </Button>
-        ),
-      }}
     >
       {details && shareholder && (
         <div className="flex flex-1 flex-col gap-5">
@@ -519,381 +174,241 @@ export function ShareholderDetailsPage() {
             </Alert>
           )}
 
-          {/* بطاقة بيانات الهوية */}
-          <section className="flex flex-col gap-4 rounded-md border border-border bg-surface p-4 shadow-card sm:p-6">
-            <dl className="m-0 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-              <div className="flex flex-col gap-1">
-                <dt className="text-xs/4.5 text-text-muted">
-                  {t('shareholders.details.accountNumber')}
-                </dt>
-                <dd className="m-0 inline-flex items-center gap-1.5">
-                  <bdi dir="ltr" className="text-sm/5 font-semibold text-heading tabular-nums">
-                    {shareholder.accountNumber}
-                  </bdi>
-                  <button
-                    type="button"
-                    aria-label={
-                      copiedAccount
-                        ? t('shareholders.details.copiedAccount')
-                        : t('shareholders.details.copyAccount')
-                    }
-                    onClick={() => void handleCopyAccount(shareholder.accountNumber)}
-                    className="inline-flex size-6 cursor-pointer items-center justify-center rounded-sm border-0 bg-transparent text-text-muted transition-colors hover:bg-surface-2 hover:text-text"
-                  >
-                    {copiedAccount ? (
-                      <Check size={13} strokeWidth={2} className="text-success" aria-hidden="true" />
-                    ) : (
-                      <Copy size={13} strokeWidth={1.5} aria-hidden="true" />
-                    )}
-                  </button>
-                </dd>
-              </div>
-
-              <div className="flex flex-col gap-1">
-                <dt className="text-xs/4.5 text-text-muted">
-                  {t('shareholders.details.status')}
-                </dt>
-                <dd className="m-0">
-                  <StatusBadge
-                    status={shareholder.status}
-                    label={t(`status.${shareholder.status}`)}
-                  />
-                </dd>
-              </div>
-
-              <div className="flex flex-col gap-1">
-                <dt className="text-xs/4.5 text-text-muted">
-                  {t('shareholders.details.currency')}
-                </dt>
-                <dd className="m-0 flex flex-wrap gap-1.5">
-                  {details.wallets.map((w) => (
-                    <span
-                      key={w.currency}
-                      className="inline-flex items-center rounded-sm bg-surface-2 px-2 py-0.5 text-xs/5 font-medium text-heading"
-                    >
-                      {currencyLongName(w.currency, i18n.language)}&nbsp;
-                      <bdi dir="ltr">{w.currency}</bdi>
-                    </span>
-                  ))}
-                </dd>
-              </div>
-
-              <div className="flex flex-col gap-1">
-                <dt className="text-xs/4.5 text-text-muted">
-                  {t('shareholders.details.phone')}
-                </dt>
-                <dd className="m-0">
-                  <bdi dir="ltr" className="text-sm/5 font-medium text-heading tabular-nums">
-                    {shareholder.phone}
-                  </bdi>
-                </dd>
-              </div>
-
-              <div className="flex flex-col gap-1">
-                <dt className="text-xs/4.5 text-text-muted">
-                  {t('shareholders.details.joinedAt')}
-                </dt>
-                <dd className="m-0">
-                  <bdi dir="ltr" className="text-sm/5 font-medium text-heading tabular-nums">
-                    {shareholder.joinedAt}
-                  </bdi>
-                </dd>
-              </div>
-            </dl>
-
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-border pt-3 text-xs/5">
-              <div className="flex flex-col gap-0.5">
-                <span className="text-text-muted">{t('shareholders.details.addedBy')}</span>
-                <span className="font-medium text-heading">{details.addedBy}</span>
-              </div>
-              {shareholder.notes && (
-                <div className="flex flex-col gap-0.5">
-                  <span className="text-text-muted">{t('shareholders.details.notes')}</span>
-                  <span className="text-text">{shareholder.notes}</span>
-                </div>
-              )}
-            </div>
-          </section>
-
-          {/* بطاقات المحافظ لكل عملة على حدة */}
-          {details.wallets.length === 0 ? (
-            <section className="rounded-md border border-border bg-surface shadow-card">
-              <EmptyState
-                title={t('shareholders.details.noWalletsTitle')}
-                description={t('shareholders.details.noWalletsBody')}
-                action={
-                  canDeposit && !isSuspended ? (
-                    <Button variant="accent" onClick={() => setDepositOpen(true)}>
-                      {t('shareholders.details.depositButton')}
-                    </Button>
-                  ) : undefined
-                }
-              />
-            </section>
+          {showStatement ? (
+            <>
+              <Link to={shareholderDetailsPath(shareholderId)} className={`w-fit ${LINK}`}>
+                {t('shareholders.profile.backToProfile')}
+              </Link>
+              <ShareholderStatementPanel details={details} />
+            </>
           ) : (
-            <div className="flex flex-col gap-4">
-              {details.wallets.map((wallet) => (
-                <ShareholderWalletCard key={wallet.currency} wallet={wallet} />
-              ))}
-            </div>
-          )}
-
-          {/* القسم السفلي بالتبويبات: الطلبات · كشف الحساب · البيانات */}
-          <section className="flex flex-col rounded-md border border-border bg-surface shadow-card">
-            <div className="px-2 pt-2 sm:px-4 sm:pt-3">
-              <Tabs
-                id="shareholder-details-tabs"
-                label={t('shareholders.details.tabs.label')}
-                activeKey={activeTab}
-                onChange={(key: string) => setActiveTab(key as ProfileTab)}
-                tabs={[
-                  {
-                    key: 'requests',
-                    label: t('shareholders.details.tabs.requests'),
-                    count: openRequestsCount > 0 ? openRequestsCount : undefined,
-                  },
-                  {
-                    key: 'statement',
-                    label: t('shareholders.details.tabs.statement'),
-                    count: details.transactions.length,
-                  },
-                  {
-                    key: 'info',
-                    label: t('shareholders.details.tabs.info'),
-                  },
-                ]}
-              />
-            </div>
-
-            <div className="flex flex-col gap-4 p-4 sm:p-5">
-              {activeTab === 'requests' && (
-                <>
-                  {details.requests.length === 0 ? (
-                    <EmptyState
-                      title={t('shareholders.details.requestsTab.emptyTitle')}
-                      description={t('shareholders.details.requestsTab.emptyBody')}
-                    />
-                  ) : (
-                    <ResponsiveDataTable
-                      columns={requestColumns}
-                      rows={details.requests}
-                      primaryKey="request"
-                    />
-                  )}
-
-                  {canProcessRequests && (
-                    <div className="pt-1">
-                      <Link
-                        to={`${PATHS.admin.requests}?search=${encodeURIComponent(shareholder.name)}`}
-                        className="inline-flex items-center gap-1.5 text-sm/5 font-medium text-primary-text no-underline hover:underline"
-                      >
-                        <span>{t('shareholders.details.requestsTab.processLink')}</span>
-                        <ArrowLeft size={15} className="ltr:rotate-180" aria-hidden="true" />
-                      </Link>
-                    </div>
-                  )}
-                </>
-              )}
-
-              {activeTab === 'statement' && (
-                <div className="flex flex-col gap-4">
-                  <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-end">
-                      {details.wallets.length > 1 && (
-                        <div className="lg:w-40">
-                          <Select
-                            id="sh-tx-currency"
-                            label={t('shareholders.details.currency')}
-                            value={txCurrency}
-                            onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
-                              setTxCurrency(e.target.value as 'all' | Currency)
-                            }
-                            options={[
-                              { value: 'all', label: t('shareholders.details.statementTab.allCurrencies') },
-                              ...details.wallets.map((w) => ({
-                                value: w.currency,
-                                label: w.currency,
-                              })),
-                            ]}
-                          />
-                        </div>
-                      )}
-
-                      <div className="lg:w-48">
-                        <Select
-                          id="sh-tx-type"
-                          label={t('shareholders.details.statementTab.columns.type')}
-                          value={txType}
-                          onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
-                            setTxType(e.target.value as 'all' | ShareholderStatementTxType)
-                          }
-                          options={[
-                            { value: 'all', label: t('shareholders.details.statementTab.allTypes') },
-                            { value: 'capital_deposit', label: t('shareholders.details.statementTab.types.capital_deposit') },
-                            { value: 'profit_distributed', label: t('shareholders.details.statementTab.types.profit_distributed') },
-                            { value: 'profit_withdrawal', label: t('shareholders.details.statementTab.types.profit_withdrawal') },
-                            { value: 'profit_reinvest', label: t('shareholders.details.statementTab.types.profit_reinvest') },
-                            { value: 'capital_withdrawal', label: t('shareholders.details.statementTab.types.capital_withdrawal') },
-                            { value: 'adjustment', label: t('shareholders.details.statementTab.types.adjustment') },
-                          ]}
-                        />
-                      </div>
-
-                      <div className="lg:w-40">
-                        <DatePicker
-                          id="sh-tx-from"
-                          label={t('shareholders.details.statementTab.fromDate')}
-                          value={txFrom}
-                          max={txTo || undefined}
-                          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTxFrom(e.target.value)}
-                        />
-                      </div>
-
-                      <div className="lg:w-40">
-                        <DatePicker
-                          id="sh-tx-to"
-                          label={t('shareholders.details.statementTab.toDate')}
-                          value={txTo}
-                          min={txFrom || undefined}
-                          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTxTo(e.target.value)}
-                        />
-                      </div>
-                    </div>
-
+            <>
+              <section className={`flex flex-wrap items-center justify-between gap-4 ${CARD}`}>
+                <div className="flex min-w-0 items-center gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex size-12 flex-none items-center justify-center rounded-full bg-primary text-lg font-semibold text-on-primary"
+                  >
+                    {shareholder.name.trim().charAt(0)}
+                  </span>
+                  <div className="flex min-w-0 flex-col gap-0.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setShowA4Preview((v) => !v)}
-                      >
-                        <Eye size={15} aria-hidden="true" />
-                        {showA4Preview
-                          ? t('shareholders.details.statementTab.hideA4')
-                          : t('shareholders.details.statementTab.previewA4')}
-                      </Button>
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => setExportModal('print')}
-                      >
-                        <Printer size={15} aria-hidden="true" />
-                        {t('shareholders.details.statementTab.print')}
-                      </Button>
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => setExportModal('pdf')}
-                      >
-                        <FileDown size={15} aria-hidden="true" />
-                        {t('shareholders.details.statementTab.exportPdf')}
-                      </Button>
+                      <span className="text-base/6 font-semibold text-heading">
+                        {shareholder.name}
+                      </span>
+                      <StatusBadge
+                        status={shareholder.status}
+                        label={t(`status.${shareholder.status}`)}
+                      />
                     </div>
+                    <span className="inline-flex flex-wrap items-center gap-1.5 text-xs/5 text-text-muted tabular-nums">
+                      <bdi dir="ltr">{shareholder.accountNumber}</bdi>
+                      <button
+                        type="button"
+                        aria-label={
+                          copiedAccount
+                            ? t('shareholders.details.copiedAccount')
+                            : t('shareholders.details.copyAccount')
+                        }
+                        onClick={() => void handleCopyAccount(shareholder.accountNumber)}
+                        className="inline-flex size-5 cursor-pointer items-center justify-center border-0 bg-transparent text-text-muted hover:text-text"
+                      >
+                        {copiedAccount ? (
+                          <Check size={12} className="text-success" aria-hidden="true" />
+                        ) : (
+                          <Copy size={12} aria-hidden="true" />
+                        )}
+                      </button>
+                      ·<bdi dir="ltr">{shareholder.phone}</bdi>
+                    </span>
                   </div>
-
-                  {filteredTransactions.length === 0 ? (
-                    <EmptyState
-                      title={t('shareholders.details.statementTab.emptyTitle')}
-                      description={t('shareholders.details.statementTab.emptyBody')}
-                    />
-                  ) : (
-                    <ResponsiveDataTable
-                      columns={transactionColumns}
-                      rows={filteredTransactions}
-                      primaryKey="type"
-                    />
-                  )}
-
-                  {showA4Preview && printableStatement && (
-                    <div className="mt-2 rounded-md border border-border bg-surface-2 p-3 sm:p-6">
-                      <PrintableStatementSheet statement={printableStatement} />
-                    </div>
-                  )}
                 </div>
-              )}
 
-              {activeTab === 'info' && (
-                <dl className="m-0 grid grid-cols-1 gap-4 text-sm/5.5 sm:grid-cols-2">
-                  <div className="flex flex-col gap-1">
-                    <dt className="text-xs/4.5 text-text-muted">{t('shareholders.editDialog.fullNameLabel')}</dt>
-                    <dd className="m-0 font-semibold text-heading">{shareholder.name}</dd>
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <dt className="text-xs/4.5 text-text-muted">{t('shareholders.details.accountNumber')}</dt>
-                    <dd className="m-0">
-                      <bdi dir="ltr" className="font-semibold text-heading tabular-nums">
-                        {shareholder.accountNumber}
-                      </bdi>
+                <dl className="m-0 flex flex-wrap items-start gap-x-8 gap-y-2 text-sm/5.5">
+                  <div>
+                    <dt className="text-xs/4.5 text-text-muted">
+                      {t('shareholders.details.joinedAt')}
+                    </dt>
+                    <dd className="m-0 font-medium text-heading tabular-nums">
+                      <bdi dir="ltr">{shareholder.joinedAt}</bdi>
                     </dd>
                   </div>
-                  <div className="flex flex-col gap-1">
-                    <dt className="text-xs/4.5 text-text-muted">{t('shareholders.details.phone')}</dt>
-                    <dd className="m-0">
-                      <bdi dir="ltr" className="font-medium text-heading tabular-nums">
-                        {shareholder.phone}
-                      </bdi>
-                    </dd>
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <dt className="text-xs/4.5 text-text-muted">{t('shareholders.details.joinedAt')}</dt>
-                    <dd className="m-0">
-                      <bdi dir="ltr" className="font-medium text-heading tabular-nums">
-                        {shareholder.joinedAt}
-                      </bdi>
-                    </dd>
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <dt className="text-xs/4.5 text-text-muted">{t('shareholders.details.addedBy')}</dt>
+                  <div>
+                    <dt className="text-xs/4.5 text-text-muted">
+                      {t('shareholders.details.addedBy')}
+                    </dt>
                     <dd className="m-0 font-medium text-heading">{details.addedBy}</dd>
                   </div>
-                  <div className="flex flex-col gap-1">
-                    <dt className="text-xs/4.5 text-text-muted">{t('shareholders.details.notes')}</dt>
-                    <dd className="m-0 text-text">
-                      {shareholder.notes || t('shareholders.details.noNotes')}
+                  <div>
+                    <dt className="text-xs/4.5 text-text-muted">
+                      {t('shareholders.details.tabs.statement')}
+                    </dt>
+                    <dd className="m-0">
+                      <Link to={statementPath} className={`inline-flex items-center gap-1 ${LINK}`}>
+                        {t('shareholders.profile.openStatement')}
+                        <ArrowLeft size={14} className="ltr:rotate-180" aria-hidden="true" />
+                      </Link>
                     </dd>
                   </div>
                 </dl>
-              )}
-            </div>
-          </section>
 
-          {/* نسخة الطباعة الرسمية A4 (تظهر تلقائيًا عند استدعاء window.print()) */}
-          {printableStatement && (
-            <div className="statement-print hidden print:block" aria-hidden="true">
-              <PrintableStatementSheet statement={printableStatement} />
-            </div>
+                {shareholder.notes && (
+                  <p className="m-0 w-full border-t border-border pt-3 text-xs/5 text-text-muted">
+                    {t('shareholders.details.notes')}: {shareholder.notes}
+                  </p>
+                )}
+              </section>
+
+              <div className="flex flex-col gap-3">
+                <h2 className="m-0 text-base/6 font-semibold text-heading">
+                  {t('shareholders.profile.walletsTitle')}
+                </h2>
+                {details.wallets.length === 0 ? (
+                  <section className={CARD}>
+                    <EmptyState
+                      title={t('shareholders.details.noWalletsTitle')}
+                      description={t('shareholders.details.noWalletsBody')}
+                    />
+                  </section>
+                ) : (
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+                    {details.wallets.map((wallet) => (
+                      <ShareholderWalletCard
+                        key={wallet.currency}
+                        shareholderId={shareholder.id}
+                        wallet={wallet}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[2fr_3fr]">
+                <section className={`flex flex-col gap-3 ${CARD}`}>
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="m-0 text-base/6 font-semibold text-heading">
+                      {t('shareholders.profile.openRequests')}
+                    </h2>
+                    <span className="rounded-full bg-warning-soft px-2.5 py-0.5 text-xs/5 font-medium text-warning">
+                      {t('shareholders.profile.requestsCount', { total: openRequests.length })}
+                    </span>
+                  </div>
+                  {openRequests.length === 0 ? (
+                    <p className="m-0 text-sm/5.5 text-text-muted">
+                      {t('shareholders.profile.noOpenRequests')}
+                    </p>
+                  ) : (
+                    openRequests.map((r) => (
+                      <article
+                        key={r.id}
+                        className="flex flex-col gap-1.5 rounded-sm border border-border bg-surface-2 p-3"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <bdi dir="ltr" className="text-xs/5 font-semibold text-heading">
+                            {r.reference}
+                          </bdi>
+                          <StatusBadge
+                            status={r.status === 'pending' ? 'pending' : 'processing'}
+                            label={t(`adminRequests.statuses.${r.status}`)}
+                          />
+                        </div>
+                        <span className="text-sm/5.5 text-text">
+                          {t(`adminRequests.types.${r.type}`)}
+                        </span>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <Amount
+                            value={r.amount}
+                            currency={currencyLabel(r.currency)}
+                            tone="heading"
+                            className="font-semibold"
+                          />
+                          {canProcessRequests && (
+                            <Link
+                              to={`${PATHS.admin.requests}?search=${encodeURIComponent(shareholder.name)}`}
+                              className={LINK}
+                            >
+                              {t('shareholders.profile.viewRequest')}
+                            </Link>
+                          )}
+                        </div>
+                      </article>
+                    ))
+                  )}
+                </section>
+
+                <section className={`flex min-w-0 flex-col gap-3 ${CARD}`}>
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="m-0 text-base/6 font-semibold text-heading">
+                      {t('shareholders.profile.latestTitle')}
+                    </h2>
+                    <Link to={statementPath} className={LINK}>
+                      {t('shareholders.profile.fullLog')}
+                    </Link>
+                  </div>
+                  {latest.length === 0 ? (
+                    <p className="m-0 text-sm/5.5 text-text-muted">
+                      {t('shareholders.details.statementTab.emptyTitle')}
+                    </p>
+                  ) : (
+                    <div className="overflow-x-auto">
+                      <table className="w-full border-collapse text-sm/5">
+                        <thead>
+                          <tr className="bg-surface-2 text-xs/5 text-text-muted">
+                            <th className="px-3 py-2 text-start font-medium">
+                              {t('shareholders.details.statementTab.columns.date')}
+                            </th>
+                            <th className="px-3 py-2 text-start font-medium">
+                              {t('shareholders.profile.movementType')}
+                            </th>
+                            <th className="px-3 py-2 text-start font-medium">
+                              {t('shareholders.profile.amount')}
+                            </th>
+                            <th className="px-3 py-2 text-start font-medium">
+                              {t('shareholders.details.currency')}
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {latest.map((tx) => (
+                            <tr key={tx.id} className="border-t border-border">
+                              <td className="px-3 py-2.5 text-text-muted tabular-nums">
+                                <bdi dir="ltr">{tx.effectiveDate}</bdi>
+                              </td>
+                              <td className="px-3 py-2.5 text-heading">
+                                {t(`shareholders.details.statementTab.types.${tx.type}`)}
+                              </td>
+                              <td className="px-3 py-2.5">
+                                <Amount
+                                  value={tx.credit ?? `-${tx.debit}`}
+                                  showSign
+                                  tone={
+                                    !tx.credit
+                                      ? 'negative'
+                                      : tx.bucket === 'capital'
+                                        ? 'capital'
+                                        : 'profit'
+                                  }
+                                />
+                              </td>
+                              <td className="px-3 py-2.5 text-text-muted">
+                                <bdi dir="ltr">{tx.currency}</bdi>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </section>
+              </div>
+            </>
           )}
-
-          <DepositCapitalDialog
-            key={depositOpen ? `dep-${shareholder.id}` : 'dep-closed'}
-            shareholder={depositOpen ? shareholder : null}
-            onCancel={() => setDepositOpen(false)}
-            onConfirmDeposit={handleConfirmDeposit}
-          />
-
-          <EditShareholderDialog
-            key={editOpen ? `edit-${shareholder.id}` : 'edit-closed'}
-            shareholder={editOpen ? shareholder : null}
-            onCancel={() => setEditOpen(false)}
-            onSave={handleSaveEdit}
-          />
 
           <ShareholderStatusDialog
             key={statusOpen ? `status-${shareholder.id}` : 'status-closed'}
             shareholder={statusOpen ? shareholder : null}
             onCancel={() => setStatusOpen(false)}
-            onConfirm={handleConfirmStatus}
-          />
-
-          <StatementExportDialog
-            key={exportModal ?? 'export-closed'}
-            open={exportModal != null}
-            mode={exportModal ?? 'pdf'}
-            currencies={details.wallets.map((w) => w.currency)}
-            initialCurrency={statementCurrency}
-            initialFrom={txFrom}
-            initialTo={txTo}
-            onCancel={() => setExportModal(null)}
-            onSubmit={handleExportSubmit}
+            onConfirm={(target) => void handleConfirmStatus(target)}
           />
 
           {toastMessage && (
@@ -903,6 +418,6 @@ export function ShareholderDetailsPage() {
           )}
         </div>
       )}
-    </AsyncState>
+    </ShareholderPageState>
   );
 }

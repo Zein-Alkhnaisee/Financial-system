@@ -52,7 +52,7 @@ describe('شاشة الطلبات للأدمن (/admin/requests — F19)', () =>
 
     // قبل زيارة صفحة الطلبات: تظهر الشارة بعدد الطلبات غير المقروءة (3)
     await waitFor(() => {
-      expect(screen.getAllByRole('link', { name: /الطلبات/ })[0]).toHaveTextContent('3');
+      expect(screen.getAllByRole('link', { name: /الطلبات/ })[0]).toHaveTextContent('4');
     });
 
     // عند فتح صفحة الطلبات: تُعلَّم كمقروءة وتختفي الشارة تمامًا (لا يظهر رقم)
@@ -95,11 +95,11 @@ describe('شاشة الطلبات للأدمن (/admin/requests — F19)', () =>
       expect(screen.queryByText('REQ-411')).toBeNull();
     });
 
-    // بعد الموافقة على أحد الطلبات الثلاثة يبقى 2 فقط في بطاقة بانتظار المراجعة
+    // بعد الموافقة على أحد الطلبات الأربعة يبقى 3 فقط في بطاقة بانتظار المراجعة
     await waitFor(() => {
       const pendingLabel = screen.getAllByText('بانتظار المراجعة')[0];
       const card = pendingLabel.closest('div');
-      expect(card).toHaveTextContent('2');
+      expect(card).toHaveTextContent('3');
     });
   });
 

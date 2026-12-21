@@ -49,10 +49,7 @@ export async function updateWithdrawalSettings(input: WithdrawalSettings): Promi
   await wait();
   mockSettings = {
     ...mockSettings,
-    withdrawal: {
-      capitalGraceDays: input.capitalGraceDays,
-      minimumWithdrawalUsd: input.minimumWithdrawalUsd,
-    },
+    withdrawal: { ...input, capitalIncreaseMinimums: { ...input.capitalIncreaseMinimums } },
   };
   return { ...mockSettings.withdrawal };
 }

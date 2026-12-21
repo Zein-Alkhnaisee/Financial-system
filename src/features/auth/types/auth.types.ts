@@ -31,7 +31,9 @@ export interface AdminSession {
 /** نتيجة كلمة المرور الصحيحة: جلسة مباشرة (التحقق الثنائي معطّل) أو تحدّي كود (مفعّل) */
 export type AdminLoginResult =
   | { status: 'authenticated'; session: AdminSession; showTwoFactorRecommendation: boolean }
-  | { status: 'two-factor-required'; challengeId: string; email: string };
+  | { status: 'two-factor-required'; challengeId: string; email: string }
+  /** كلمة مرور مؤقتة: لا جلسة قبل تغييرها وربط التطبيق */
+  | { status: 'password-change-required'; challengeId: string; email: string };
 
 export interface TwoFactorSetupData {
   secret: string;

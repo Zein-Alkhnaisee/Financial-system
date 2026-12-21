@@ -18,7 +18,7 @@ export interface TwoFactorAccountState {
 }
 
 export const TWO_FACTOR_ACCOUNTS_STORAGE_KEY = 'reemlink-mock-2fa-accounts';
-export const BACKUP_CODES_TOTAL = 10;
+export const BACKUP_CODES_TOTAL = 8;
 
 /** تاريخ الربط الابتدائي لحسابات المعاينة المفعّلة صراحةً (يُستخدم أيضًا للتعرف على السجلات القديمة) */
 const SEED_BOUND_AT = '2026-06-14';
@@ -132,6 +132,11 @@ export function markTwoFactorDisabled(email: string): TwoFactorAccountState {
     boundAt: null,
     backupCodesRemaining: 0,
   });
+}
+
+/** تغيير البريد: حالة التحقق الثنائي تنتقل مع الحساب */
+export function moveTwoFactorAccount(from: string, to: string) {
+  updateTwoFactorAccount(to, getTwoFactorAccount(from));
 }
 
 /** يُستخدم في الاختبارات لإعادة حالة المحاكاة */

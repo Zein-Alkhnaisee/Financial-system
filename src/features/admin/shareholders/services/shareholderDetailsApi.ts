@@ -1,7 +1,12 @@
 import { env } from '@/configs/env';
 import { addAmounts, subtractAmounts } from '@/features/shareholder/requests/utils/moneyMath';
 import type { Currency } from '@/types/money';
-import { getLiveMockShareholders, getMockShareholderMeta } from './shareholdersApi.ts';
+import {
+  getLiveMockShareholders,
+  getMockAdjustments,
+  getMockDeposits,
+  getMockShareholderMeta,
+} from './shareholdersApi.ts';
 import type {
   PrintableStatementData,
   ShareholderDetailedWallet,
@@ -159,10 +164,72 @@ function buildRequestsFor(sh: ShareholderRecord): ShareholderProfileRequest[] {
   return [];
 }
 
+/** الحركات الأساسية، ثم إيداعات الجلسة الحالية فوقها */
 function buildTransactionsFor(sh: ShareholderRecord): ShareholderStatementTx[] {
+  const deposits = getMockDeposits(sh.id);
+  const adjustments = getMockAdjustments(sh.id);
+  // رصيد المحافظ قبل حركات الجلسة، حتى لا تُحتسب مرتين
+  const wallets = sh.wallets.map((w) => {
+    let { capital, profit } = w;
+    for (const d of deposits) {
+      if (d.currency === w.currency) capital = subtractAmounts(capital, d.amount);
+    }
+    for (const a of adjustments) {
+      if (a.currency !== w.currency) continue;
+      const revert = a.direction === 'credit' ? subtractAmounts : addAmounts;
+      if (a.bucket === 'capital') capital = revert(capital, a.amount);
+      else profit = revert(profit, a.amount);
+    }
+    return { ...w, capital, profit };
+  });
+  const list = buildBaseTransactions({ ...sh, wallets });
+  const balances = new Map<Currency, string>(
+    wallets.map((w) => [w.currency, addAmounts(w.capital, w.profit)]),
+  );
+  deposits.forEach((d, i) => {
+    const balance = addAmounts(balances.get(d.currency) ?? '0.00', d.amount);
+    balances.set(d.currency, balance);
+    list.push({
+      id: `tx-dep-${sh.id}-${i}`,
+      serialNo: (list[list.length - 1]?.serialNo ?? 1161) + 1,
+      documentNo: `DEP-${d.date.slice(0, 4)}-${String(401 + i).padStart(6, '0')}`,
+      effectiveDate: d.date,
+      type: 'capital_deposit',
+      bucket: 'capital',
+      narration: d.note,
+      currency: d.currency,
+      debit: null,
+      credit: d.amount,
+      balanceAfter: balance,
+      createdBy: d.createdBy,
+    });
+  });
+  adjustments.forEach((a, i) => {
+    const apply = a.direction === 'credit' ? addAmounts : subtractAmounts;
+    const balance = apply(balances.get(a.currency) ?? '0.00', a.amount);
+    balances.set(a.currency, balance);
+    list.push({
+      id: `tx-adj-${sh.id}-${i}`,
+      serialNo: (list[list.length - 1]?.serialNo ?? 1161) + 1,
+      documentNo: `ADJ-${a.date.slice(0, 4)}-${String(i + 1).padStart(4, '0')}`,
+      effectiveDate: a.date,
+      type: 'adjustment',
+      bucket: a.bucket,
+      narration: a.reason,
+      currency: a.currency,
+      debit: a.direction === 'debit' ? a.amount : null,
+      credit: a.direction === 'credit' ? a.amount : null,
+      balanceAfter: balance,
+      createdBy: a.createdBy,
+    });
+  });
+  return list;
+}
+
+function buildBaseTransactions(sh: ShareholderRecord): ShareholderStatementTx[] {
   if (sh.id === 'sh-2') return RANA_TRANSACTIONS.map((t) => ({ ...t }));
   const primary = sh.wallets[0];
-  if (!primary) return [];
+  if (!primary || primary.capital === '0.00') return [];
   const meta = getMockShareholderMeta(sh.id);
   const depositDate = meta?.initialDepositDate ?? sh.joinedAt;
   const createdBy = meta?.addedBy ?? 'سامر خليل';

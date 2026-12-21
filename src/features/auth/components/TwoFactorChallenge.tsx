@@ -1,16 +1,15 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ShieldCheck } from 'lucide-react';
 import { Alert, Button, TextField } from '@/ui';
-import { AUTH_FIELDS, AUTH_FOOTNOTE, AUTH_HEAD, AUTH_LINK, AUTH_NOTICE, AUTH_SUBMIT, AUTH_SUBTITLE, AUTH_TITLE } from '@/layouts/AuthLayout';
+import { AUTH_BUTTON, AUTH_CENTER_HEAD, AUTH_FIELDS, AUTH_FLOW_TITLE, AUTH_ICON, AUTH_INPUT, AUTH_LINK, AUTH_NOTICE, AUTH_SUBTITLE } from '@/layouts/AuthLayout';
 import { verifyBackupCode, verifyTotpCode } from '../services/adminTwoFactorService.ts';
 import { AuthApiError, type AdminSession } from '../types/auth.types.ts';
-import { LOCKOUT_MINUTES, MAX_FAILED_ATTEMPTS, type AuthNoticeKey } from '../utils/authNotices.ts';
+import type { AuthNoticeKey } from '../utils/authNotices.ts';
 import { isValidBackupCode, isValidTotpCode } from '../utils/twoFactor.ts';
 import { AuthNotice } from './AuthNotice.tsx';
-import { OtpField } from './OtpField.tsx';
 
 interface Props {
-  email: string;
   challengeId: string;
   onAuthenticated: (session: AdminSession) => void;
   /** رجوع لشاشة كلمة المرور (مع رسالة اختيارية، مثل انتهاء التحدّي) */
@@ -20,7 +19,7 @@ interface Props {
 type Mode = 'totp' | 'backup';
 
 /** دخول الأدمن بعد كلمة المرور: كود تطبيق المصادقة، أو كود احتياطي إن ضاع الهاتف */
-export function TwoFactorChallenge({ email, challengeId, onAuthenticated, onBack }: Props) {
+export function TwoFactorChallenge({ challengeId, onAuthenticated, onBack }: Props) {
   const { t } = useTranslation();
   const [mode, setMode] = useState<Mode>('totp');
   const [value, setValue] = useState('');
@@ -72,17 +71,10 @@ export function TwoFactorChallenge({ email, challengeId, onAuthenticated, onBack
 
   return (
     <>
-      <div className={AUTH_HEAD}>
-        <h1 className={AUTH_TITLE}>{t(isBackup ? 'twoFactor.backup.title' : 'twoFactor.challenge.title')}</h1>
-        <p className={AUTH_SUBTITLE}>
-          {isBackup ? (
-            t('twoFactor.backup.subtitle')
-          ) : (
-            <>
-              {t('twoFactor.challenge.subtitlePrefix')} «{t('common.appName')} · <bdi dir="ltr">{email}</bdi>».
-            </>
-          )}
-        </p>
+      <div className={AUTH_CENTER_HEAD}>
+        <span className={`${AUTH_ICON} border-primary/20 bg-primary-soft text-primary-text`} aria-hidden="true"><ShieldCheck size={22} /></span>
+        <h1 className={AUTH_FLOW_TITLE}>{t(isBackup ? 'twoFactor.backup.title' : 'twoFactor.challenge.title')}</h1>
+        <p className={AUTH_SUBTITLE}>{t(isBackup ? 'twoFactor.backup.subtitle' : 'twoFactor.challenge.subtitle')}</p>
       </div>
       {notice && <AuthNotice notice={notice} />}
       <form onSubmit={onSubmit} noValidate className={AUTH_FIELDS}>
@@ -94,16 +86,27 @@ export function TwoFactorChallenge({ email, challengeId, onAuthenticated, onBack
             dir="ltr"
             autoComplete="off"
             placeholder="XXXX-XXXX"
-            inputClassName="uppercase"
+            inputClassName={`${AUTH_INPUT} uppercase text-center!`}
             hint={t('twoFactor.backup.hint')}
             error={error ?? undefined}
             value={value}
             onChange={(e) => setValue(e.target.value)}
           />
         ) : (
-          <OtpField id="totp-code" value={value} onChange={setValue} hint={t('twoFactor.challenge.hint')} error={error ?? undefined} />
+          <TextField
+            id="totp-code"
+            name="totp-code"
+            label={t('twoFactor.challenge.label')}
+            dir="ltr"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            inputClassName={`${AUTH_INPUT} tracking-[0.5em] text-center!`}
+            error={error ?? undefined}
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+          />
         )}
-        <Button type="submit" className={AUTH_SUBMIT} loading={submitting} loadingText={t('twoFactor.challenge.submitting')}>
+        <Button type="submit" className={AUTH_BUTTON} loading={submitting} loadingText={t('twoFactor.challenge.submitting')}>
           {t('twoFactor.challenge.submit')}
         </Button>
       </form>
@@ -112,28 +115,19 @@ export function TwoFactorChallenge({ email, challengeId, onAuthenticated, onBack
           <div className={`${AUTH_NOTICE} mt-4 mb-0`}>
             <Alert tone="info">{t('twoFactor.backup.info')}</Alert>
           </div>
-          <button
-            type="button"
-            className={`${AUTH_LINK} cursor-pointer border-0 bg-transparent p-0`}
-            onClick={() => switchMode('totp')}
-          >
+          <button type="button" className={`${AUTH_LINK} cursor-pointer border-0 bg-transparent p-0`} onClick={() => switchMode('totp')}>
             {t('twoFactor.backup.useApp')}
           </button>
         </>
       ) : (
-        <>
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-            <Button variant="ghost" size="sm" onClick={() => switchMode('backup')}>
-              {t('twoFactor.challenge.useBackup')}
-            </Button>
-            <Button variant="ghost" size="sm" onClick={() => onBack()}>
-              {t('twoFactor.challenge.back')}
-            </Button>
-          </div>
-          <p className={AUTH_FOOTNOTE}>
-            {t('twoFactor.challenge.footnote', { max: MAX_FAILED_ATTEMPTS, minutes: LOCKOUT_MINUTES })}
-          </p>
-        </>
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-2 text-sm/5">
+          <button type="button" className="cursor-pointer border-0 bg-transparent p-0 font-medium text-primary-text hover:underline" onClick={() => switchMode('backup')}>
+            {t('twoFactor.challenge.useBackup')}
+          </button>
+          <button type="button" className="cursor-pointer border-0 bg-transparent p-0 text-text-muted hover:underline" onClick={() => onBack()}>
+            {t('twoFactor.challenge.back')}
+          </button>
+        </div>
       )}
     </>
   );

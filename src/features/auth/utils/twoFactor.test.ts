@@ -32,8 +32,8 @@ describe('أكواد التحقق الثنائي', () => {
     expect(generateMockSecret()).toMatch(/^[A-Z2-7]{16}$/);
     expect(formatSecret('JBSWY3DPEHPK3PXP')).toBe('JBSW Y3DP EHPK 3PXP');
     const codes = generateMockBackupCodes();
-    expect(codes).toHaveLength(10);
-    expect(new Set(codes).size).toBe(10);
+    expect(codes).toHaveLength(8);
+    expect(new Set(codes).size).toBe(8);
     codes.forEach((c) => expect(c).toMatch(/^[A-Z2-9]{4}-[A-Z2-9]{4}$/));
   });
 

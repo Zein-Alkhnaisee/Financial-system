@@ -218,7 +218,7 @@ export function AuditLogsPage() {
 
   return (
     <div className="flex flex-1 flex-col gap-4">
-      <p className="m-0 text-sm/5.5 text-text-muted">{t('auditLogs.subtitle')}</p>
+      <p className="m-0 text-center text-sm/5.5 text-text-muted">{t('auditLogs.subtitle')}</p>
 
       {/* شريط الفلاتر */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
@@ -233,7 +233,7 @@ export function AuditLogsPage() {
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:flex lg:flex-wrap lg:items-end">
-          <div className="lg:w-48">
+          <div className="lg:w-36">
             <Select
               id="audit-action"
               label={t('auditLogs.filters.actionLabel')}

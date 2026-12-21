@@ -1,11 +1,11 @@
 import { z } from 'zod';
 import { normalizeAmountInput, toWesternDigits } from '@/utils';
 
-export function parseGraceDaysInput(raw: string): number | null {
+export function parseGraceDaysInput(raw: string, max = 365): number | null {
   const cleaned = toWesternDigits(raw).trim();
   if (!/^\d+$/.test(cleaned)) return null;
   const parsed = Number.parseInt(cleaned, 10);
-  if (parsed < 1 || parsed > 365) return null;
+  if (parsed < 1 || parsed > max) return null;
   return parsed;
 }
 

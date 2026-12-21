@@ -43,6 +43,14 @@ export function isCapitalInGrace(req: AdminRequestRecord): boolean {
   return req.type === 'capital_withdrawal' && req.status === 'approved';
 }
 
+/** زيادة رأس مال موافق عليها وبانتظار استلام المبلغ */
+export function isAwaitingReceipt(req: AdminRequestRecord): boolean {
+  return req.type === 'capital_increase' && req.status === 'approved';
+}
+
+/** مهلة استلام مبلغ زيادة رأس المال بعد الموافقة (محاكاة؛ القيمة الفعلية من الخادم) */
+const RECEIPT_DAYS = 7;
+
 /** يحسب عدد الأيام بين تاريخين YYYY-MM-DD باستخدام UTC لتجنب انحراف التوقيت الصيفي */
 export function daysBetweenIso(fromIso: string, toIso: string): number {
   const [fy, fm, fd] = fromIso.split('-').map(Number);
@@ -167,6 +175,12 @@ export async function approveAdminRequest(
       dueDate: addDaysIso(MOCK_REQUESTS_TODAY, DEFAULT_GRACE_DAYS),
       daysRemaining: DEFAULT_GRACE_DAYS,
     };
+  } else if (current.type === 'capital_increase') {
+    updated = {
+      ...current,
+      status: 'approved',
+      receiptDeadline: addDaysIso(MOCK_REQUESTS_TODAY, RECEIPT_DAYS),
+    };
   } else {
     updated = {
       ...current,
@@ -219,9 +233,13 @@ export async function confirmRequestDelivery(
   if (idx === -1) throw new Error('REQUEST_NOT_FOUND');
   const current = mockStore[idx];
 
+  const received = payload.receivedAmount?.trim() || current.amount;
+  if (current.type === 'capital_increase' && /^0+(\.0+)?$/.test(received)) throw new Error('AMOUNT_REQUIRED');
+
   const updated: AdminRequestRecord = {
     ...current,
     status: 'completed',
+    receivedAmount: current.type === 'capital_increase' ? received : current.receivedAmount,
     deliveryMethod: payload.method,
     deliveryReference: reference,
     deliveredAt: payload.deliveredAt,
@@ -233,7 +251,9 @@ export async function confirmRequestDelivery(
     shareholderCapital:
       current.type === 'capital_withdrawal'
         ? subtractAmounts(current.shareholderCapital, current.amount)
-        : current.shareholderCapital,
+        : current.type === 'capital_increase'
+          ? addAmounts(current.shareholderCapital, received)
+          : current.shareholderCapital,
   };
   mockStore[idx] = updated;
   usedIdempotencyKeys.set(payload.idempotencyKey, updated);

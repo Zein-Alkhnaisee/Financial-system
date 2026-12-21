@@ -20,8 +20,8 @@ export function generateMockSecret(): string {
   return randomChars(BASE32, 16);
 }
 
-/** عشرة أكواد فريدة بصيغة XXXX-XXXX */
-export function generateMockBackupCodes(count = 10): string[] {
+/** ثمانية أكواد فريدة بصيغة XXXX-XXXX */
+export function generateMockBackupCodes(count = 8): string[] {
   const codes = new Set<string>();
   while (codes.size < count) {
     const raw = randomChars(CODE_CHARS, 8);

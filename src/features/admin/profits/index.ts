@@ -1,4 +1,5 @@
 export { NewProfitDistributionPage } from './pages/NewProfitDistributionPage.tsx';
+export { DistributionHistoryPage } from './pages/DistributionHistoryPage.tsx';
 export type {
   ActiveShareholderCapital,
   CapitalCalcMethod,

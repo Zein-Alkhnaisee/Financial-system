@@ -8,6 +8,7 @@ import { useAuthStore } from '@/store/authStore';
 import { resetAdminsMockState } from '../services/adminsApi.ts';
 import { AdminDetailsPage } from './AdminDetailsPage.tsx';
 import { AdminsInvitationsPage } from './AdminsInvitationsPage.tsx';
+import { InviteAdminPage } from './InviteAdminPage.tsx';
 
 vi.mock('@/configs/env', () => ({ env: { apiUrl: '', useMocks: true } }));
 
@@ -22,6 +23,7 @@ function renderPage(email: string, search = '') {
           <Route path="/admin" element={<AdminLayout />}>
             <Route path="home" element={<p>admin-home</p>} />
             <Route path="security" element={<AdminsInvitationsPage />} />
+            <Route path="security/invite" element={<InviteAdminPage />} />
             <Route path="security/admins/:adminId" element={<AdminDetailsPage />} />
           </Route>
         </Routes>
@@ -65,16 +67,18 @@ describe('AdminsInvitationsPage', () => {
     await screen.findByText('super-a@reemlink.test');
 
     fireEvent.click(screen.getByRole('button', { name: 'دعوة أدمن' }));
-    const dialog = screen.getByRole('dialog', { name: 'دعوة أدمن' });
+    expect(await screen.findByRole('heading', { name: 'دعوة أدمن جديد وتحديد الصلاحيات' })).toBeInTheDocument();
+    const form = screen.getByRole('form', { name: 'دعوة أدمن جديد وتحديد الصلاحيات' });
+    const submit = () => fireEvent.click(within(form).getByRole('button', { name: 'إرسال الدعوة وحفظ الصلاحيات' }));
 
-    fireEvent.click(within(dialog).getByRole('button', { name: 'إرسال الدعوة' }));
-    expect(within(dialog).getByText('أدخل الاسم الكامل (حرفان على الأقل).')).toBeInTheDocument();
-    expect(within(dialog).getByText('اختر صلاحية واحدة على الأقل.')).toBeInTheDocument();
+    submit();
+    expect(within(form).getByText('أدخل الاسم الكامل (حرفان على الأقل).')).toBeInTheDocument();
+    expect(within(form).getByText('اختر صلاحية واحدة على الأقل.')).toBeInTheDocument();
 
-    fireEvent.change(within(dialog).getByLabelText('الاسم الكامل'), { target: { value: 'سارة المنصور' } });
-    fireEvent.change(within(dialog).getByLabelText('البريد الإلكتروني'), { target: { value: 'sara@example.com' } });
-    fireEvent.click(within(dialog).getByLabelText(/عرض المساهمين/));
-    fireEvent.click(within(dialog).getByRole('button', { name: 'إرسال الدعوة' }));
+    fireEvent.change(within(form).getByLabelText('الاسم الكامل'), { target: { value: 'سارة المنصور' } });
+    fireEvent.change(within(form).getByLabelText('البريد الإلكتروني'), { target: { value: 'sara@example.com' } });
+    fireEvent.click(within(form).getByLabelText(/عرض المساهمين/));
+    submit();
 
     const sent = await screen.findByRole('dialog', { name: 'أُرسلت الدعوة' });
     expect((within(sent).getByLabelText('رابط الدعوة') as HTMLInputElement).value).toMatch(/^https:\/\/app\.reemlink\.com\/invite\//);
@@ -116,14 +120,15 @@ describe('AdminsInvitationsPage', () => {
     await screen.findByText('super-a@reemlink.test');
 
     fireEvent.click(screen.getByRole('button', { name: 'دعوة أدمن' }));
-    const dialog = screen.getByRole('dialog', { name: 'دعوة أدمن' });
-    fireEvent.change(within(dialog).getByLabelText('الاسم الكامل'), { target: { value: 'عمر حداد' } });
-    fireEvent.change(within(dialog).getByLabelText('البريد الإلكتروني'), { target: { value: 'omar@example.com' } });
-    fireEvent.click(within(dialog).getAllByRole('button', { name: 'تحديد الكل' })[0]);
-    fireEvent.click(within(dialog).getByRole('button', { name: 'إرسال الدعوة' }));
+    const form = await screen.findByRole('form', { name: 'دعوة أدمن جديد وتحديد الصلاحيات' });
+    await waitFor(() => expect(screen.queryByText('جارٍ التحميل')).toBeNull());
+    fireEvent.change(within(form).getByLabelText('الاسم الكامل'), { target: { value: 'عمر حداد' } });
+    fireEvent.change(within(form).getByLabelText('البريد الإلكتروني'), { target: { value: 'omar@example.com' } });
+    fireEvent.click(within(form).getByLabelText(/عرض المساهمين/));
+    fireEvent.click(within(form).getByRole('button', { name: 'إرسال الدعوة وحفظ الصلاحيات' }));
 
-    expect(within(dialog).getByText(/لهذا البريد دعوة بانتظار القبول/)).toBeInTheDocument();
-    expect(within(dialog).getByLabelText('البريد الإلكتروني')).toHaveAttribute('aria-invalid', 'true');
+    expect(await within(form).findByText(/لهذا البريد دعوة بانتظار القبول/)).toBeInTheDocument();
+    expect(within(form).getByLabelText('البريد الإلكتروني')).toHaveAttribute('aria-invalid', 'true');
   });
 
   it('صفحة التفاصيل: تفتح من القائمة وتعرض الهوية والأرقام والعمليات وسجل الحساب', async () => {
@@ -267,5 +272,18 @@ describe('AdminsInvitationsPage', () => {
     expect(await screen.findByText('تعذّر تحميل قائمة الأدمن')).toBeInTheDocument();
     expect(screen.getByText('تحقّق من اتصال الإنترنت ثم أعد المحاولة.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'إعادة المحاولة' })).toBeInTheDocument();
+  });
+
+  it('صفحة التفاصيل: تعرض الجلسات النشطة ويمكن إنهاء جلسة بعد التأكيد', async () => {
+    renderPage('super-a@reemlink.test');
+    await screen.findByText('rana@example.com');
+    fireEvent.click(screen.getByRole('button', { name: 'إجراءات رنا الحسن' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'عرض التفاصيل' }));
+
+    expect(await screen.findByText('الجلسات النشطة للأدمن')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /إنهاء الجلسة REEMLINK Desktop/ }));
+    const dialog = screen.getByRole('alertdialog', { name: 'إنهاء هذه الجلسة؟' });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'إنهاء الجلسة' }));
+    expect(await screen.findByText('لا توجد جلسات مفتوحة حاليًا.')).toBeInTheDocument();
   });
 });

@@ -1,6 +1,6 @@
 import type { Currency, Money } from '@/types/money';
 
-export type AdminRequestType = 'profit_withdrawal' | 'capital_withdrawal' | 'reinvest';
+export type AdminRequestType = 'profit_withdrawal' | 'capital_withdrawal' | 'reinvest' | 'capital_increase';
 
 export type AdminRequestStatus =
   | 'pending'
@@ -34,6 +34,8 @@ export interface AdminRequestRecord {
   shareholderCapital: string;
   /** تاريخ ووقت إنشاء الطلب بصيغة YYYY-MM-DD HH:mm */
   createdAt: string;
+  /** زيادة رأس المال: آخر موعد لاستلام المبلغ من المساهم YYYY-MM-DD */
+  receiptDeadline?: string;
   /** تاريخ الاستحقاق لطلبات سحب رأس المال بصيغة YYYY-MM-DD */
   dueDate?: string;
   /** الأيام المتبقية في مهلة رأس المال */
@@ -44,6 +46,8 @@ export interface AdminRequestRecord {
   deliveryReference?: string;
   /** تاريخ التسليم الفعلي YYYY-MM-DD */
   deliveredAt?: string;
+  /** زيادة رأس المال: المبلغ المستلم فعليًا إن اختلف عن المطلوب */
+  receivedAmount?: string;
   /** ملاحظة التسليم أو المساهم */
   note?: string;
   /** سبب الرفض عند الحالة rejected */
@@ -79,6 +83,8 @@ export interface ConfirmDeliveryPayload {
   reference: string;
   deliveredAt: string;
   note?: string;
+  /** زيادة رأس المال: المبلغ المستلم فعليًا (نصي). الافتراضي مبلغ الطلب */
+  receivedAmount?: string;
   idempotencyKey: string;
 }
 
