@@ -24,7 +24,7 @@
   --icon-sm: 16px;
   --icon-md: 20px;
   --icon-lg: 24px;
-  --font-sans: "IBM Plex Sans Arabic", Tahoma, "Segoe UI", sans-serif;
+  --font-sans: "Cairo", system-ui, -apple-system, sans-serif;
   --bg: #F5F6FD;
   --surface: #FFFFFF;
   --surface-2: #F5F7FB;
