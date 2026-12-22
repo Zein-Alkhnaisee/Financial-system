@@ -28,6 +28,8 @@
   --bg: #F5F6FD;
   --surface: #FFFFFF;
   --surface-2: #F5F7FB;
+  --row-stripe: #F0F5FF;
+  --row-hover: #E9ECF1;
   --border: #E2E7F1;
   --border-control: #7C7E80;
   --text: #1C2129;
@@ -66,6 +68,8 @@
   --bg: #0D121B;
   --surface: #131A26;
   --surface-2: #1A2333;
+  --row-stripe: #172338;
+  --row-hover: #222C3D;
   --border: #263248;
   --border-control: #6B7A96;
   --text: #E8ECF4;
@@ -105,6 +109,8 @@
     --bg: #0D121B;
     --surface: #131A26;
     --surface-2: #1A2333;
+  --row-stripe: #172338;
+  --row-hover: #222C3D;
     --border: #263248;
     --border-control: #6B7A96;
     --text: #E8ECF4;

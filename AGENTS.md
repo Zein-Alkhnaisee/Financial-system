@@ -34,7 +34,7 @@ npm run build:web     # Production shareholder build -> dist/web
 4. **Semantic color separation:** Capital uses `capital` token; profit uses `success` token — never swap.
 5. **Centralized permissions & paths:** Always reference `PERM` (`src/configs/permissions.ts`) and `PATHS` (`src/configs/paths.ts`); never hardcode permission strings or route paths.
 6. **React Hook lint rule:** Avoid synchronous `setState` inside `useEffect` (`react-hooks/set-state-in-effect`). Reset dialog state by conditional mounting or `key` prop.
-7. **Mock mode (`VITE_USE_MOCKS=true`):** API modules check `env.useMocks` and throw when `false` until real endpoints are wired. Support `?preview=loading` and `?preview=empty` where applicable.
+7. **Mock mode (`VITE_USE_MOCKS=true`):** API modules check `env.useMocks`; when `false` they call the real API (`*Http.ts`) for the wired areas (auth, invitations, admins, audit logs) and still throw for the rest. Support `?preview=loading` and `?preview=empty` where applicable.
 
 ---
 
@@ -43,6 +43,7 @@ npm run build:web     # Production shareholder build -> dist/web
 | Area | Path | Responsibility |
 |---|---|---|
 | Entry & App | `src/main.tsx`, `src/App.tsx` | App bootstrap, providers (`ThemeProvider`, `QueryClientProvider`, router) |
+| API Client | `src/api/` (`client.ts` `apiRequest`, `ApiError.ts`, `format.ts`) | Unified HTTP: Bearer from `useAuthStore` (memory only), unwraps `{data,message,meta}`, maps errors to `ApiError{status,code,errors,retryAfter,requestId}`, 401 on protected call → `logout()` + `#/admin/session-expired`. Base `env.apiUrl` (default `/api/v1`; Vite dev proxy `/api` → staging, override `VITE_PROXY_TARGET`) |
 | Env & Query | `src/configs/env.ts`, `src/configs/queryClient.ts` | `env.apiUrl`, `env.useMocks`, React Query defaults |
 | Paths | `src/configs/paths.ts` | All `/admin/*` and `/app/*` route constants (`PATHS`) + `adminDetailsPath(id)` |
 | Navigation | `src/configs/navigation.ts` | `ADMIN_NAV`, `PLATFORM_NAV`, and `SHAREHOLDER_NAV` sidebar items + permission gates |
@@ -51,7 +52,7 @@ npm run build:web     # Production shareholder build -> dist/web
 | Hooks | `src/hooks/useCan.ts`, `useDebouncedValue.ts`, `useOnline.ts`, `usePagination.ts`, `useCountdown.ts`, `useTilt3D.ts`, `useCountUp.ts`, `useInactivitySession.ts` | Permission helper, debounce, online status, shared table pagination, clock-based countdown (`useCountdown`, `formatClock`), reduced-motion-safe 3D tilt/glare (`useTilt3D`), `BigInt` count-up (`useAnimatedAmount`, `useAnimatedInteger`) |
 | Shared Components | `src/components/AsyncState.tsx`, `ComingSoon.tsx`, `ErrorBoundary.tsx`, `ErrorStates.tsx`, `OfflineBanner.tsx`, `SessionWarningDialog.tsx` | Async wrapper, placeholder screen, React/Router Arabic error boundaries (`ErrorBoundary`, `RouteErrorPage`), 403/404 status screens (`StatusScreen`, `ForbiddenState`, `NotFoundState`, `NotFoundPage`), offline banner with last-updated time & 30s auto-retry |
 | Utils | `src/utils/amount.ts`, `currency.ts`, `date.ts`, `moneyMath.ts` | Money formatting, currency labels, Arabic date & `hoursLabel` helpers, shared `BigInt` money arithmetic (`moneyMath`) |
-| Layouts | `src/layouts/DashboardLayout/` (`DashboardLayout.tsx`, `HeaderActionsContext.tsx`, `UserMenu.tsx`) | Shared sidebar (mobile drawer below `lg`) + sticky header; `useHeaderActions(node)` for header buttons (memoize the node) and `useHeaderMeta({title, breadcrumb})` to override title/breadcrumb |
+| Layouts | `src/layouts/DashboardLayout/` (`DashboardLayout.tsx`, `HeaderActionsContext.tsx`, `UserMenu.tsx`) | Shared sidebar (mobile drawer below `lg`) + sticky header; `useHeaderActions(node)` for page action buttons — now rendered in a `.rl-page-actions` toolbar at the top of `<main>` (animated), NOT in the Header; memoize the node and `useHeaderMeta({title, breadcrumb})` to override title/breadcrumb |
 | Role Layouts | `src/layouts/AdminLayout/`, `ShareholderLayout/`, `AuthLayout/` | Role-specific wrappers around `DashboardLayout` and auth shell. `ShareholderLayout` استثناء: شريط علوي داكن بزخرفة `layouts/brandPattern.ts` (بدون sidebar) + جلسة خمول 15 دقيقة (`features/shareholder/session/`: تنبيه 45 ث ثم خروج تلقائي إلى `/app/login` بـ `state.notice='session-expired'`) |
 | i18n & Locales | `src/i18n/index.ts`, `src/locales/ar/translation.json`, `src/locales/en/translation.json` | Arabic/English i18next setup |
 | Routes | `src/routes/index.tsx`, `admin.routes.tsx`, `shareholder.routes.tsx`, `RoleRoute.tsx`, `RootRedirect.tsx` | Lazy-loaded route trees and role guards |
@@ -129,6 +130,10 @@ Defined in `src/mocks/adminSessions.mock.ts`:
 ---
 
 ## 7. Recent Change Log (Keep Last ~10 Entries)
+
+- **2026-12-22 (API wiring, staging):** Spec: `https://staging-financial-api.reemlink.com/openapi/v1.json` (public; `/swagger/v1/swagger.json` is 401). Real mode (`VITE_USE_MOCKS=false`) wired for: admin login/logout (`revokeAdminSession`)/forgot/reset, public invitation view+accept (accept does NOT log in → login with notice `invite-accepted`), admins list/details/suspend/activate/permissions PATCH, invitations create/list/resend/cancel (`admins/services/adminsHttp.ts`), audit logs list/detail/actions with server-side `action/from/to` (`audit-logs/services/auditLogsHttp.ts`; entries carry `actionLabel`, diffs built from `before/after`). Auth session mapping `sessionFromProfile`: platform admin → `[platformCompaniesView]`, super admin → all `COMPANY_ADMIN_PERMISSIONS`, others → API keys as-is (**unverified vs `PERM` names; catalog `GET /admin/permissions` needs auth → `fetchPermissionCatalog` exists, `PermissionPicker` still static**). Not in API (stay mock / hidden in real mode): 2FA, first-login temp password, admin sessions list/end, admin operations/events, change email/password, shareholders/capital/profits/requests/statements/settings/dashboard/companies. Reset/invite links also accepted as `/admin/reset-password/:token`, `/admin/accept-invite/:token`, `/admin/invite/:token`. Backend CORS sends no `Access-Control-Allow-Origin` (needed for prod/Electron; dev uses proxy). Password rules: UI keeps stricter Figma rules (10+ for reset) which satisfy the API (8+ letter+digit).
+
+- **2026-12-22 (layout/tables):** Page action buttons moved from Header to a top-of-page toolbar (`DashboardLayout`, `.rl-page-actions` in `base.css`); Header keeps only user menu. Tables are zebra-striped (first row white, even rows `--row-stripe` blue tint, hover `--row-hover` grey; tokens in `tokens.css`/`theme.css`) in `DataTable` and the 4 raw `<table>`s. 7 tests (DashboardPage/ProfilePage, `No QueryClient`) fail pre-existing.
 
 - **2026-12-20 (Figma frames 07.02, 08.01, 08.02):** Added planned-payments page, and two mock-only showcase pages for loading/empty/error/validation banners and confirmation/live-alert patterns. Texts hardcoded in Arabic (not i18n) like the auth pages; read from small screenshots, so approximate. No nav link to planned payments yet (Figma shows none).
 

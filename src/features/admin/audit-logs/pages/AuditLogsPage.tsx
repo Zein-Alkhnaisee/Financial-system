@@ -21,10 +21,10 @@ import { usePagination } from '@/hooks/usePagination';
 import { currencyLabel } from '@/utils';
 import { AuditLogDetailDrawer } from '../components/AuditLogDetailDrawer.tsx';
 import { AuditLogsSkeleton } from '../components/AuditLogsSkeleton.tsx';
-import { getAuditLogs } from '../services/auditLogsApi.ts';
+import { getAuditActions, getAuditLogs } from '../services/auditLogsApi.ts';
 import type { AuditActionType, AuditLogEntry } from '../types/auditLogs.types.ts';
 
-type ActionFilter = 'all' | AuditActionType;
+type ActionFilter = string;
 
 const ACTION_OPTIONS: AuditActionType[] = [
   'capital_deposit',
@@ -120,11 +120,21 @@ export function AuditLogsPage() {
   const [toDate, setToDate] = useState('');
   const [selectedEntry, setSelectedEntry] = useState<AuditLogEntry | null>(null);
 
+  // الفعل والفترة يُرسلان للخادم، والبحث النصي يبقى على المحمّل
+  const serverFilters = useMemo(
+    () => ({ action: actionFilter === 'all' ? undefined : actionFilter, from: fromDate || undefined, to: toDate || undefined }),
+    [actionFilter, fromDate, toDate],
+  );
   const query = useQuery({
-    queryKey: ['admin', 'audit-logs', preview],
-    queryFn: () => getAuditLogs(preview),
+    queryKey: ['admin', 'audit-logs', preview, serverFilters],
+    queryFn: () => getAuditLogs(preview, serverFilters),
     enabled: canView && preview !== 'loading',
+    placeholderData: (prev) => prev,
   });
+  const actionsQuery = useQuery({ queryKey: ['admin', 'audit-actions'], queryFn: getAuditActions, enabled: canView, staleTime: 5 * 60_000 });
+  const actionOptions = actionsQuery.data
+    ? actionsQuery.data.map((a) => ({ value: a.action, label: a.label }))
+    : ACTION_OPTIONS.map((a) => ({ value: a, label: t(`auditLogs.actions.${a}`) }));
 
   const allItems = useMemo(() => query.data?.items ?? [], [query.data]);
 
@@ -178,7 +188,7 @@ export function AuditLogsPage() {
         label: t('auditLogs.columns.action'),
         render: (row) => (
           <span className="font-medium text-primary-text">
-            {t(`auditLogs.actions.${row.action}`)}
+            {row.actionLabel ?? t(`auditLogs.actions.${row.action}`)}
           </span>
         ),
       },
@@ -243,10 +253,7 @@ export function AuditLogsPage() {
               }
               options={[
                 { value: 'all', label: t('auditLogs.filters.allActions') },
-                ...ACTION_OPTIONS.map((a) => ({
-                  value: a,
-                  label: t(`auditLogs.actions.${a}`),
-                })),
+                ...actionOptions,
               ]}
             />
           </div>

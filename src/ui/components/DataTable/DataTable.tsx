@@ -23,7 +23,7 @@ export function DataTable(props) {
           var key = r.id != null ? r.id : i;
           return h('tr', {
             key: key,
-            className: cx('transition-colors duration-(--duration-fast) hover:bg-surface-2', props.onRowClick && 'cursor-pointer', props.selectedId != null && props.selectedId === r.id && 'bg-primary-soft'),
+            className: cx('transition-colors duration-(--duration-fast) hover:bg-row-hover', i % 2 === 1 && 'bg-row-stripe', props.onRowClick && 'cursor-pointer', props.selectedId != null && props.selectedId === r.id && 'bg-primary-soft'),
             onClick: props.onRowClick ? function (e) { if (!isInteractiveClick(e)) props.onRowClick(r); } : undefined
           },
             cols.map(function (c) {

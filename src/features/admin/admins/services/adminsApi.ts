@@ -1,5 +1,15 @@
 import { env } from '@/configs/env';
 import { resetTwoFactorForAccount } from '@/features/auth/services/adminTwoFactorService';
+import {
+  cancelInvitationRequest,
+  fetchAdminDetails,
+  fetchAdminsAndInvitations,
+  NOT_SUPPORTED_BY_API,
+  patchAdminPermissions,
+  resendInvitationRequest,
+  sendInvitation,
+  setAdminActive,
+} from './adminsHttp.ts';
 import { MOCK_ADMIN_EXTRAS } from '../mocks/adminDetails.mock.ts';
 import { INITIAL_MOCK_ADMINS, INITIAL_MOCK_INVITATIONS } from '../mocks/admins.mock.ts';
 import type {
@@ -47,9 +57,9 @@ function nowTimestamp(offsetHours = 0): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
-// TODO: ربط الدوال بالـ API الفعلي. بدونه (VITE_USE_MOCKS=false) تفشل بخطأ.
+// الوضع الفعلي (VITE_USE_MOCKS=false) يمر عبر adminsHttp.ts. المحاكاة أدناه للمعاينة والاختبارات فقط.
 export async function getAdminsAndInvitations(scenario?: AdminsScenario): Promise<AdminsInvitationsData> {
-  if (!env.useMocks) throw new Error('admins-api-not-connected');
+  if (!env.useMocks) return fetchAdminsAndInvitations();
   await wait();
   if (scenario === 'error') {
     throw new Error('admins-load-failed');
@@ -67,7 +77,14 @@ export async function getAdminsAndInvitations(scenario?: AdminsScenario): Promis
 }
 
 export async function inviteAdmin(input: InviteAdminInput): Promise<InviteAdminResult> {
-  if (!env.useMocks) throw new Error('admins-api-not-connected');
+  if (!env.useMocks) {
+    try {
+      return await sendInvitation(input);
+    } catch (error) {
+      if ((error as { field?: 'email' }).field === 'email') throw new AdminsApiError((error as Error).message, 'email');
+      throw error;
+    }
+  }
   await wait(250);
   const normalizedEmail = input.email.trim().toLowerCase();
   const existsInAdmins = mockAdmins.some((a) => a.email.toLowerCase() === normalizedEmail);
@@ -96,7 +113,7 @@ export async function inviteAdmin(input: InviteAdminInput): Promise<InviteAdminR
 }
 
 export async function updateAdminPermissions({ adminId, permissions }: UpdateAdminPermissionsInput): Promise<AdminMember> {
-  if (!env.useMocks) throw new Error('admins-api-not-connected');
+  if (!env.useMocks) return patchAdminPermissions(adminId, permissions);
   await wait(250);
   const target = mockAdmins.find((a) => a.id === adminId);
   if (!target) throw new Error('تعذّر العثور على حساب الأدمن.');
@@ -107,7 +124,7 @@ export async function updateAdminPermissions({ adminId, permissions }: UpdateAdm
 }
 
 export async function toggleAdminStatus({ adminId, status }: ToggleAdminStatusInput): Promise<AdminMember> {
-  if (!env.useMocks) throw new Error('admins-api-not-connected');
+  if (!env.useMocks) return setAdminActive(adminId, status === 'active');
   await wait(250);
   const target = mockAdmins.find((a) => a.id === adminId);
   if (!target) throw new Error('تعذّر العثور على حساب الأدمن.');
@@ -125,7 +142,7 @@ function newInviteUrl(): string {
 
 /** يُبطل الرابط السابق ويرسل رابطًا جديدًا صالحًا 48 ساعة بالصلاحيات نفسها */
 export async function resendInvitation(invitationId: string): Promise<InviteAdminResult> {
-  if (!env.useMocks) throw new Error('admins-api-not-connected');
+  if (!env.useMocks) return resendInvitationRequest(invitationId);
   await wait(250);
   const target = mockInvitations.find((i) => i.id === invitationId);
   if (!target) throw new Error('تعذّر العثور على الدعوة.');
@@ -141,7 +158,7 @@ export async function resendInvitation(invitationId: string): Promise<InviteAdmi
 
 /** يُلغي الدعوة: يتوقف رابطها فورًا وتبقى في القائمة بحالة «ملغاة» */
 export async function cancelInvitation(invitationId: string): Promise<AdminInvitation> {
-  if (!env.useMocks) throw new Error('admins-api-not-connected');
+  if (!env.useMocks) return cancelInvitationRequest(invitationId);
   await wait(250);
   const target = mockInvitations.find((i) => i.id === invitationId);
   if (!target) throw new Error('تعذّر العثور على الدعوة.');
@@ -152,7 +169,7 @@ export async function cancelInvitation(invitationId: string): Promise<AdminInvit
 
 /** يلغي ربط تطبيق المصادقة؛ يعود الأدمن لدخول بكلمة المرور فقط ولا يُفرض عليه ربط جديد (التحقق الثنائي اختياري) */
 export async function resetAdminTwoFactor(adminId: string): Promise<AdminMember> {
-  if (!env.useMocks) throw new Error('admins-api-not-connected');
+  if (!env.useMocks) throw new Error(NOT_SUPPORTED_BY_API);
   await wait(250);
   const target = mockAdmins.find((a) => a.id === adminId);
   if (!target) throw new Error('تعذّر العثور على حساب الأدمن.');
@@ -166,7 +183,7 @@ export async function resetAdminTwoFactor(adminId: string): Promise<AdminMember>
 
 /** تفاصيل أدمن واحد لصفحة التفاصيل. يُرجع null إن لم يوجد */
 export async function getAdminDetails(adminId: string): Promise<AdminDetails | null> {
-  if (!env.useMocks) throw new Error('admins-api-not-connected');
+  if (!env.useMocks) return fetchAdminDetails(adminId);
   await wait();
   const admin = mockAdmins.find((a) => a.id === adminId);
   if (!admin) return null;
@@ -195,7 +212,7 @@ export async function getAdminDetails(adminId: string): Promise<AdminDetails | n
 
 /** إنهاء جلسة واحدة مفتوحة لأدمن (يخرج من ذلك الجهاز فقط) */
 export async function endAdminSession(adminId: string, sessionId: string): Promise<void> {
-  if (!env.useMocks) throw new Error('admins-api-not-connected');
+  if (!env.useMocks) throw new Error(NOT_SUPPORTED_BY_API);
   await wait(250);
   const list = mockSessions[adminId] ?? [];
   if (!list.some((x) => x.id === sessionId)) throw new Error('تعذّر العثور على هذه الجلسة، ربما انتهت.');

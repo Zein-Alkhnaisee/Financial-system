@@ -13,6 +13,10 @@ export const adminRoutes = [
   { path: login, lazy: async () => ({ Component: (await import('@/features/auth')).AdminLoginPage }) },
   { path: forgotPassword, lazy: async () => ({ Component: (await import('@/features/auth')).AdminForgotPasswordPage }) },
   { path: resetPassword, lazy: async () => ({ Component: (await import('@/features/auth')).AdminResetPasswordPage }) },
+  // الخادم يصدر الروابط بصيغة /reset-password/{token} و/invite/{token}، وتبقى صيغة ?token= مدعومة
+  { path: `${resetPassword}/:token`, lazy: async () => ({ Component: (await import('@/features/auth')).AdminResetPasswordPage }) },
+  { path: `${acceptInvite}/:token`, lazy: async () => ({ Component: (await import('@/features/auth')).AdminAcceptInvitePage }) },
+  { path: `${base}/invite/:token`, lazy: async () => ({ Component: (await import('@/features/auth')).AdminAcceptInvitePage }) },
   { path: acceptInvite, lazy: async () => ({ Component: (await import('@/features/auth')).AdminAcceptInvitePage }) },
   { path: sessionExpired, lazy: async () => ({ Component: (await import('@/features/auth')).AdminSessionExpiredPage }) },
   {

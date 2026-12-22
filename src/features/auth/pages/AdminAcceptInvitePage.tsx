@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery } from '@tanstack/react-query';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Unlink } from 'lucide-react';
 import type { z } from 'zod';
 import { Button, TextField } from '@/ui';
@@ -20,7 +20,8 @@ export function AdminAcceptInvitePage() {
   const navigate = useNavigate();
   const login = useAuthStore((s) => s.login);
   const [params] = useSearchParams();
-  const token = params.get('token') ?? '';
+  const { token: routeToken } = useParams();
+  const token = routeToken ?? params.get('token') ?? '';
   const [notice, setNotice] = useState<AuthNoticeKey | null>(null);
 
   const invite = useQuery({
@@ -39,6 +40,11 @@ export function AdminAcceptInvitePage() {
     setNotice(null);
     try {
       const session = await acceptAdminInvite(token, { name: values.name, password: values.password });
+      if (!session) {
+        // الخادم ينشئ الحساب ولا يسجّل الدخول: يدخل ببريده من شاشة الدخول
+        navigate(PATHS.admin.login, { replace: true, state: { notice: 'invite-accepted' } });
+        return;
+      }
       login({ token: session.token, role: 'admin', user: session.user, permissions: session.permissions });
       navigate(PATHS.admin.home, { replace: true });
     } catch (error) {
@@ -81,7 +87,9 @@ export function AdminAcceptInvitePage() {
           {notice && <AuthNotice notice={notice} />}
           <dl className="m-0 mb-5 flex items-center justify-between gap-3 rounded-md border border-border bg-primary-soft px-4 py-3 text-sm/5">
             <dt className="text-text-muted">الدور الممنوح</dt>
-            <dd className="m-0 font-medium text-primary-text">{invite.data.roleLabel} (صلاحيات محددة)</dd>
+            <dd className="m-0 font-medium text-primary-text">
+              {invite.data.permissionNames?.length ? `${invite.data.permissionsCount} صلاحيات محددة` : `${invite.data.roleLabel} (صلاحيات محددة)`}
+            </dd>
           </dl>
           <form onSubmit={handleSubmit(onSubmit)} noValidate className={AUTH_FIELDS}>
             <Controller name="name" control={control} render={({ field, fieldState }) => (

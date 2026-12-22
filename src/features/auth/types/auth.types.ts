@@ -4,6 +4,7 @@ export type AuthErrorCode =
   | 'invalid-credentials'
   | 'rate-limited'
   | 'suspended'
+  | 'company-suspended'
   | 'invalid-token'
   | 'invalid-code'
   | 'invalid-backup-code'

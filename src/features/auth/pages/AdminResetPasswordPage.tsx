@@ -2,7 +2,7 @@ import { Fragment, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery } from '@tanstack/react-query';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { CircleCheck, Clock, Eye, EyeOff, LogIn, RotateCw, ShieldCheck, Unlink } from 'lucide-react';
 import type { z } from 'zod';
 import { Button, TextField } from '@/ui';
@@ -26,7 +26,9 @@ export function AdminResetPasswordPage() {
   const navigate = useNavigate();
   const logout = useAuthStore((s) => s.logout);
   const [params] = useSearchParams();
-  const token = params.get('token') ?? '';
+  const { token: routeToken } = useParams();
+  const token = routeToken ?? params.get('token') ?? '';
+  const email = params.get('email') ?? '';
   const [notice, setNotice] = useState<AuthNoticeKey | null>(null);
 
   // وقت نجاح التغيير: وجوده يبدّل النموذج بشاشة النجاح (01.05)
@@ -35,7 +37,7 @@ export function AdminResetPasswordPage() {
 
   const account = useQuery({
     queryKey: ['admin', 'reset-token', token],
-    queryFn: () => validateResetToken(token, params.get('email') ?? undefined),
+    queryFn: () => validateResetToken(token, email || undefined),
     enabled: token.length > 0 && !doneAt,
     retry: false,
   });
@@ -49,7 +51,7 @@ export function AdminResetPasswordPage() {
   async function onSubmit(values: z.infer<typeof resetPasswordSchema>) {
     setNotice(null);
     try {
-      await resetPassword(token, values.password);
+      await resetPassword(token, values.password, email);
       logout(); // الخادم أغلق كل الجلسات، فنمسح الجلسة المحلية أيضًا
       setDoneAt(`${new Date().toISOString().slice(0, 16).replace('T', ' · ')} UTC`);
     } catch (error) {

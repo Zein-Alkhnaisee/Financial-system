@@ -81,7 +81,7 @@ export function StatementSummaryDetails({ summary }: { summary: AccountStatement
             </thead>
             <tbody>
               {summary.rows.map((row) => (
-                <tr key={row.id} className="border-t border-border">
+                <tr key={row.id} className="border-t border-border transition-colors even:bg-row-stripe hover:bg-row-hover">
                   <td className="px-4 py-3 whitespace-nowrap text-text-muted tabular-nums">
                     <bdi dir="ltr">{row.date}</bdi>
                   </td>

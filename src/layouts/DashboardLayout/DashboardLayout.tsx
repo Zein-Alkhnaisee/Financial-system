@@ -130,7 +130,6 @@ export function DashboardLayout({ nav, brand, subtitle, user, onLogout = undefin
               <Menu size={20} strokeWidth={2} aria-hidden="true" />
             </button>
           }
-          actions={pageActions ? <div className="flex items-center gap-2">{pageActions}</div> : null}
           userName={user?.name}
           userRole={user?.roleLabel}
           userMenu={
@@ -150,6 +149,11 @@ export function DashboardLayout({ nav, brand, subtitle, user, onLogout = undefin
         />
         <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col p-4 sm:p-6">
           {banner}
+          {pageActions && (
+            <div key={pathname} className="rl-page-actions mb-4 flex flex-wrap items-center justify-end gap-2 sm:mb-5 sm:gap-3">
+              {pageActions}
+            </div>
+          )}
           <HeaderActionsContext.Provider value={setPageActions}>
             <HeaderMetaContext.Provider value={setPageMeta}>
               <div key={pathname} className="flex flex-1 flex-col animate-page-in">

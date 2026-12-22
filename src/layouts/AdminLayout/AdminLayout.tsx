@@ -9,6 +9,7 @@ import { PERM, can } from '@/configs/permissions';
 import { PATHS } from '@/configs/paths';
 import { useAuthStore } from '@/store/authStore';
 import { useSeenStore } from '@/store/seenStore';
+import { revokeAdminSession } from '@/features/auth/services/adminAuthService.ts';
 import { formatLongDate } from '@/utils';
 
 export function AdminLayout() {
@@ -86,6 +87,7 @@ export function AdminLayout() {
         onChangePassword: () => navigate(`${PATHS.admin.profile}?action=change-password`),
         onLogout: () => {
           resetSeen();
+          void revokeAdminSession(); // يقرأ التوكن فورًا قبل مسحه محليًا
           logout();
           navigate(PATHS.admin.login, { state: { notice: 'logged-out' } });
         },

@@ -38,6 +38,11 @@ export const AUTH_NOTICES = {
     title: 'تم تغيير كلمة المرور',
     body: 'أُغلقت كل جلساتك. ادخل بكلمة المرور الجديدة.',
   },
+  'invite-accepted': {
+    tone: 'success',
+    title: 'تم إنشاء حسابك',
+    body: 'ادخل ببريدك وكلمة المرور التي اخترتها.',
+  },
   'logged-out': {
     tone: 'info',
     title: 'سُجّل الخروج',
@@ -74,6 +79,7 @@ export function noticeForError(error: unknown): AuthNoticeKey {
     case 'invalid-credentials': return 'invalid';
     case 'rate-limited': return 'rate-limited';
     case 'suspended': return 'suspended';
+    case 'company-suspended': return 'company-suspended';
     case 'invalid-token': return 'reset-link-invalid';
     default: return 'unknown';
   }

@@ -160,7 +160,7 @@ export function Step2IncludedShareholders({
               <tbody>
                 {filtered.map((sh) => {
                   return (
-                    <tr key={sh.id} className="border-t border-border">
+                    <tr key={sh.id} className="border-t border-border transition-colors even:bg-row-stripe hover:bg-row-hover">
                       <td className="px-4 py-3 text-center">
                         <input
                           type="checkbox"

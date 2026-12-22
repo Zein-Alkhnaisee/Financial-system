@@ -3,6 +3,8 @@
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
+  --color-row-stripe: var(--row-stripe);
+  --color-row-hover: var(--row-hover);
   --color-border: var(--border);
   --color-border-control: var(--border-control);
   --color-text: var(--text);

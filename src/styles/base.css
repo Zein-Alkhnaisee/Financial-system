@@ -120,7 +120,20 @@
 .rl-stagger-rows > *:nth-child(9) { animation-delay: 192ms; }
 .rl-stagger-rows > *:nth-child(10) { animation-delay: 216ms; }
 
+/* شريط أزرار الصفحة (تصدير، إضافة...) أعلى المحتوى: دخول متتابع من الأعلى */
+@keyframes rl-action-in {
+  from { opacity: 0; transform: translateY(-8px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.rl-page-actions > * {
+  animation: rl-action-in 340ms var(--ease-out-expo) backwards;
+}
+.rl-page-actions > *:nth-child(2) { animation-delay: 60ms; }
+.rl-page-actions > *:nth-child(3) { animation-delay: 120ms; }
+.rl-page-actions > *:nth-child(4) { animation-delay: 180ms; }
+
 @media (prefers-reduced-motion: reduce) {
+  .rl-page-actions > * { animation: none !important; }
   .rl-tilt-3d,
   .rl-scene-3d { transform: none !important; }
   .rl-tilt-3d::after { display: none; }

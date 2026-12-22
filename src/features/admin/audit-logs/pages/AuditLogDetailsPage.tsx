@@ -10,7 +10,7 @@ import { PERM } from '@/configs/permissions';
 import { useCan } from '@/hooks/useCan';
 import { useHeaderActions, useHeaderMeta } from '@/layouts/DashboardLayout';
 import { currencyLabel } from '@/utils';
-import { getAuditLogs } from '../services/auditLogsApi.ts';
+import { getAuditLogEntry } from '../services/auditLogsApi.ts';
 import type { AuditDiffField } from '../types/auditLogs.types.ts';
 
 const CARD = 'rounded-md border border-border bg-surface p-4 shadow-card sm:p-5';
@@ -31,7 +31,7 @@ function ValueLine({ field, side }: { field: AuditDiffField; side: 'before' | 'a
   const text = side === 'before' ? field.before : field.after;
   return (
     <li className="flex flex-wrap items-baseline gap-x-2 text-[13px]/6">
-      <span className="text-text-muted">{t(field.labelKey)}:</span>
+      <span className="text-text-muted">{t(field.labelKey, { defaultValue: field.key })}:</span>
       {field.money && amount ? (
         <Amount value={amount} currency={currencyLabel(field.money.currency)} tone="neutral" size="sm" animate={false} />
       ) : text ? (
@@ -51,8 +51,8 @@ export function AuditLogDetailsPage() {
   const { entryId } = useParams();
   const canView = can(PERM.auditView);
 
-  const query = useQuery({ queryKey: ['admin', 'audit-logs', null], queryFn: () => getAuditLogs(null), enabled: canView });
-  const entry = query.data?.items.find((e) => e.id === entryId);
+  const query = useQuery({ queryKey: ['admin', 'audit-log', entryId], queryFn: () => getAuditLogEntry(entryId ?? ''), enabled: canView && Boolean(entryId) });
+  const entry = query.data ?? undefined;
 
   useHeaderMeta({
     title: entry
@@ -112,7 +112,7 @@ export function AuditLogDetailsPage() {
         <div className="flex flex-col gap-5">
           <section className={CARD}>
             <dl className="m-0 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-              <Meta label={t('auditLogs.columns.action')}>{t(`auditLogs.actions.${entry.action}`)}</Meta>
+              <Meta label={t('auditLogs.columns.action')}>{entry.actionLabel ?? t(`auditLogs.actions.${entry.action}`)}</Meta>
               <Meta label={t('auditLogs.columns.actor')}>{entry.actorName}</Meta>
               <Meta label={t('auditLogs.columns.target')}>
                 {targetHref ? (

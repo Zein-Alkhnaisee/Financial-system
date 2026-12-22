@@ -370,7 +370,7 @@ export function ShareholderDetailsPage() {
                         </thead>
                         <tbody>
                           {latest.map((tx) => (
-                            <tr key={tx.id} className="border-t border-border">
+                            <tr key={tx.id} className="border-t border-border transition-colors even:bg-row-stripe hover:bg-row-hover">
                               <td className="px-3 py-2.5 text-text-muted tabular-nums">
                                 <bdi dir="ltr">{tx.effectiveDate}</bdi>
                               </td>

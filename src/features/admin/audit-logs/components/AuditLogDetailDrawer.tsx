@@ -91,7 +91,7 @@ export function AuditLogDetailDrawer({ entry, onClose }: AuditLogDetailDrawerPro
         <header className="flex items-start justify-between gap-3 border-b border-border px-5 py-4">
           <div className="flex min-w-0 flex-col gap-0.5">
             <h2 id="audit-detail-title" className="m-0 text-base/6 font-semibold text-heading">
-              {t(`auditLogs.actions.${entry.action}`)}
+              {entry.actionLabel ?? t(`auditLogs.actions.${entry.action}`)}
             </h2>
             <bdi dir="ltr" className="w-fit text-xs/5 text-text-muted tabular-nums">
               {entry.reference} · {entry.occurredAt}
@@ -170,9 +170,9 @@ export function AuditLogDetailDrawer({ entry, onClose }: AuditLogDetailDrawerPro
                 </thead>
                 <tbody>
                   {entry.changes.map((field) => (
-                    <tr key={field.key} className="border-t border-border">
+                    <tr key={field.key} className="border-t border-border transition-colors even:bg-row-stripe hover:bg-row-hover">
                       <td className="px-3 py-2.5 font-medium whitespace-nowrap text-heading">
-                        {t(field.labelKey)}
+                        {t(field.labelKey, { defaultValue: field.key })}
                       </td>
                       <td className="px-3 py-2.5">{renderDiffCell(field, 'before')}</td>
                       <td className="px-3 py-2.5">{renderDiffCell(field, 'after')}</td>

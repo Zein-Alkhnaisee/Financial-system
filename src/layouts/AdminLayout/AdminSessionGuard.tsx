@@ -3,6 +3,7 @@ import { SessionWarningDialog } from '@/components/SessionWarningDialog.tsx';
 import { PATHS } from '@/configs/paths';
 import { ADMIN_SESSION_SECONDS, ADMIN_SESSION_WARNING_SECONDS } from '@/features/auth/utils/adminSession.ts';
 import { useInactivitySession } from '@/hooks/useInactivitySession.ts';
+import { revokeAdminSession } from '@/features/auth/services/adminAuthService.ts';
 import { useAuthStore } from '@/store/authStore';
 import { useSeenStore } from '@/store/seenStore';
 
@@ -33,6 +34,7 @@ export function AdminSessionGuard() {
           onContinue={extend}
           onLogout={() => {
             resetSeen();
+            void revokeAdminSession();
             logout();
             navigate(PATHS.admin.login, { replace: true, state: { notice: 'logged-out' } });
           }}
