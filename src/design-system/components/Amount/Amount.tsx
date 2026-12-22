@@ -1,0 +1,43 @@
+import { createElement as h } from 'react';
+import { cx } from '../../utils.ts';
+
+
+// Amounts arrive from the API as strings with 2 decimals. Format the string itself: never parse to a float, never round.
+export function formatAmount(value) {
+  var s = String(value == null ? '0' : value).trim();
+  var neg = s.charAt(0) === '-';
+  if (neg || s.charAt(0) === '+') s = s.slice(1);
+  var parts = s.split('.');
+  var intPart = (parts[0] || '0').replace(/^0+(?=\d)/, '');
+  var dec = parts[1] || '';
+  while (dec.length < 2) dec += '0';
+  var grouped = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  var isZero = /^0*$/.test(intPart + dec);
+  return { negative: neg && !isZero, zero: isZero, text: grouped + '.' + dec };
+}
+
+
+var SIZE = {
+  sm: 'text-[13px]',
+  md: 'text-[14px] font-medium',
+  lg: 'text-[18px] font-semibold',
+  xl: 'text-3xl/9.5 font-semibold'
+};
+var TONE = {
+  positive: 'text-success',
+  negative: 'text-danger',
+  capital: 'text-capital',
+  profit: 'text-success',
+  neutral: 'text-text'
+};
+export function Amount(props) {
+  var f = formatAmount(props.value);
+  var tone = props.tone || 'auto';
+  var cls;
+  if (tone === 'auto') cls = f.zero ? 'neutral' : f.negative ? 'negative' : (props.showSign ? 'positive' : 'neutral');
+  else cls = tone;
+  var sign = f.negative ? '−' : (props.showSign && !f.zero ? '+' : '');
+  return h('bdi', { dir: 'ltr', className: cx('whitespace-nowrap tabular-nums [unicode-bidi:isolate]', SIZE[props.size || 'md'], TONE[cls], props.className) },
+    sign + f.text,
+    props.currency ? h('span', { className: 'ms-1 text-[0.8em] font-normal text-text-muted' }, props.currency) : null);
+}
