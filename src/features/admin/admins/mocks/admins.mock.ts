@@ -10,24 +10,39 @@ export interface AssignablePermissionOption {
   description: string;
 }
 
-/** الصلاحيات القابلة للتفويض لأدمن عادي (دون صلاحيات السوبر أدمن الحصرية)، مرتّبة حسب المجموعة */
+/**
+ * الصلاحيات القابلة للتفويض لأدمن عادي، مطابقة لكتالوج الخادم (GET /admin/permissions) بمفاتيحه وتبعياته.
+ * مرتّبة حسب المجموعة.
+ */
 export const ASSIGNABLE_PERMISSIONS: readonly AssignablePermissionOption[] = [
   { key: PERM.shareholdersView, group: 'shareholders', label: 'عرض المساهمين', description: 'استعراض قائمة المساهمين وملفاتهم.' },
   { key: PERM.shareholdersCreate, group: 'shareholders', label: 'إضافة مساهم', description: 'إنشاء حسابات مساهمين جدد.' },
   { key: PERM.shareholdersEdit, group: 'shareholders', label: 'تعديل بيانات مساهم', description: 'تعديل البيانات الشخصية وبيانات التواصل للمساهم.' },
   { key: PERM.shareholdersSuspend, group: 'shareholders', label: 'إيقاف وتفعيل مساهم', description: 'إيقاف حساب مساهم أو إعادة تفعيله.' },
   { key: PERM.capitalDeposit, group: 'finance', label: 'تسجيل إيداع رأس مال', description: 'تسجيل إيداعات رأس المال في محافظ المساهمين.' },
-  { key: PERM.profitsDistribute, group: 'finance', label: 'توزيع الأرباح', description: 'إنشاء ومراجعة دورات توزيع الأرباح.' },
-  { key: PERM.requestsProcess, group: 'finance', label: 'معالجة الطلبات', description: 'مراجعة طلبات المساهمين وقبولها أو رفضها.' },
+  { key: PERM.distributionsView, group: 'finance', label: 'عرض التوزيعات', description: 'الاطلاع على دورات توزيع الأرباح وسجلها.' },
+  { key: PERM.profitsDistribute, group: 'finance', label: 'توزيع الأرباح', description: 'إنشاء واعتماد دورات توزيع الأرباح.' },
+  { key: PERM.requestsView, group: 'finance', label: 'عرض الطلبات', description: 'الاطلاع على طلبات المساهمين.' },
+  { key: PERM.requestsProcess, group: 'finance', label: 'معالجة الطلبات', description: 'الموافقة على الطلبات أو رفضها وتأكيد التسليم.' },
+  { key: PERM.reportsView, group: 'finance', label: 'التقارير وكشف الحساب', description: 'عرض التقارير والمؤشرات وإصدار كشوفات الحساب.' },
   { key: PERM.auditView, group: 'finance', label: 'عرض سجل التدقيق', description: 'الاطلاع على سجل العمليات والتعديلات.' },
 ];
 
 /**
- * صلاحيات تتطلب غيرها: لا معنى لإضافة مساهم أو تسجيل إيداع دون رؤية المساهمين.
- * المفتاح هو الصلاحية المطلوبة، والقيمة الصلاحيات التي تعتمد عليها.
+ * صلاحيات تتطلب غيرها (كما في `requires` من الخادم). المفتاح هو الصلاحية المطلوبة،
+ * والقيمة الصلاحيات التي تعتمد عليها: منح أي منها يمنح المطلوبة معها.
  */
 export const PERMISSION_DEPENDENCIES: Partial<Record<Permission, readonly Permission[]>> = {
-  [PERM.shareholdersView]: [PERM.shareholdersCreate, PERM.shareholdersEdit, PERM.shareholdersSuspend, PERM.capitalDeposit],
+  [PERM.shareholdersView]: [
+    PERM.shareholdersCreate,
+    PERM.shareholdersEdit,
+    PERM.shareholdersSuspend,
+    PERM.capitalDeposit,
+    PERM.requestsView,
+    PERM.profitsDistribute,
+  ],
+  [PERM.distributionsView]: [PERM.profitsDistribute],
+  [PERM.requestsView]: [PERM.requestsProcess],
 };
 
 export const PERMISSION_GROUPS: readonly PermissionGroupKey[] = ['shareholders', 'finance'];

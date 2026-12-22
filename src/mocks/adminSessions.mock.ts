@@ -7,7 +7,7 @@ export interface MockAdminSession {
   permissions: string[];
 }
 
-const BASE = [PERM.shareholdersView, PERM.statementsView, PERM.auditView];
+const BASE = [PERM.shareholdersView, PERM.reportsView, PERM.auditView];
 
 /**
  * جلسات المعاينة (VITE_USE_MOCKS=true):

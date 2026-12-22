@@ -228,7 +228,7 @@ export function DashboardPage() {
               <Plus size={16} aria-hidden="true" /> إضافة مساهم
             </Button>
           )}
-          {can(PERM.statementsView) && (
+          {can(PERM.reportsView) && (
             <Button variant="secondary" onClick={() => navigate(PATHS.admin.statements)}>
               <FileText size={16} aria-hidden="true" /> كشف حساب
             </Button>

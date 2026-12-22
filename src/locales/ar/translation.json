@@ -240,15 +240,15 @@
         "label": "إضافة مساهم",
         "description": "إنشاء حسابات مساهمين جدد وتعديل بياناتهم."
       },
-      "capital.deposit": {
+      "deposits.create": {
         "label": "تسجيل إيداع رأس مال",
         "description": "تسجيل إيداعات رأس المال في محافظ المساهمين."
       },
-      "statements.view": {
-        "label": "إصدار كشف حساب",
-        "description": "عرض وإصدار كشوفات الحساب للمساهمين."
+      "reports.view": {
+        "label": "التقارير وكشف الحساب",
+        "description": "عرض التقارير والمؤشرات وإصدار كشوفات الحساب."
       },
-      "profits.distribute": {
+      "distributions.create": {
         "label": "توزيع الأرباح",
         "description": "إنشاء ومراجعة دورات توزيع الأرباح."
       },
@@ -256,7 +256,7 @@
         "label": "عرض سجل التدقيق",
         "description": "الاطلاع على سجل العمليات والتعديلات."
       },
-      "shareholders.edit": {
+      "shareholders.update": {
         "label": "تعديل بيانات مساهم",
         "description": "تعديل البيانات الشخصية وبيانات التواصل للمساهم."
       },
@@ -264,9 +264,17 @@
         "label": "إيقاف وتفعيل مساهم",
         "description": "إيقاف حساب مساهم أو إعادة تفعيله."
       },
+      "distributions.view": {
+        "label": "عرض التوزيعات",
+        "description": "الاطلاع على دورات توزيع الأرباح وسجلها."
+      },
+      "requests.view": {
+        "label": "عرض الطلبات",
+        "description": "الاطلاع على طلبات المساهمين."
+      },
       "requests.process": {
         "label": "معالجة الطلبات",
-        "description": "مراجعة طلبات المساهمين وقبولها أو رفضها."
+        "description": "الموافقة على الطلبات أو رفضها وتأكيد التسليم."
       }
     },
     "sentDialog": {

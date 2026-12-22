@@ -32,7 +32,7 @@ export function StatementsPage() {
   const can = useCan();
   const [params] = useSearchParams();
 
-  const canView = can(PERM.statementsView);
+  const canView = can(PERM.reportsView);
   const preview = env.useMocks ? params.get('preview') : null;
   const scenario: StatementsScenario | undefined = preview === 'error' ? 'error' : undefined;
 

@@ -7,7 +7,7 @@ import { useCan } from '@/hooks/useCan';
 const STEPS = [
   { key: 'shareholder', title: 'أضف أول مساهم', desc: 'باسمه ورقم هاتفه ورأس ماله الأول.', cta: 'إضافة مساهم', variant: 'accent', to: PATHS.admin.newShareholder, permission: PERM.shareholdersCreate },
   { key: 'team', title: 'ادعُ فريقك', desc: 'أرسل دعوات للأدمن، واختر صلاحيات كل واحد.', cta: 'دعوة أدمن', variant: 'secondary', to: PATHS.admin.security, permission: PERM.invitesManage },
-  { key: 'statement', title: 'أصدر أول كشف حساب', desc: 'بعد أول إيداع، اطبع الكشف أو احفظه PDF.', cta: 'كشف حساب', variant: 'secondary', to: PATHS.admin.statements, permission: PERM.statementsView },
+  { key: 'statement', title: 'أصدر أول كشف حساب', desc: 'بعد أول إيداع، اطبع الكشف أو احفظه PDF.', cta: 'كشف حساب', variant: 'secondary', to: PATHS.admin.statements, permission: PERM.reportsView },
 ];
 
 /** شركة جديدة بلا مساهمين: ثلاث خطوات للبدء. لا تظهر إلا الخطوات التي يملك الأدمن صلاحيتها */

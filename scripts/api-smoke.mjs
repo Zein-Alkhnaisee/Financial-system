@@ -83,7 +83,9 @@ if (!EMAIL || !PASSWORD) {
       r = await call('GET', '/admin/permissions');
       check('GET /admin/permissions', r.status === 200 && Array.isArray(r.json?.data), short(r));
       const catalog = (r.json?.data ?? []).map((p) => p.key);
-      const mine = permKeysInProject().filter((k) => !k.startsWith('platform.'));
+      // مفاتيح للواجهة فقط (سوبر أدمن / مدير المنصة): لا يعرفها الكتالوج
+      const UI_ONLY = ['platform.companies.view', 'invites.manage', 'security.view'];
+      const mine = permKeysInProject().filter((k) => !UI_ONLY.includes(k));
       const missing = mine.filter((k) => !catalog.includes(k));
       const extra = catalog.filter((k) => !mine.includes(k));
       console.log(`    كتالوج الخادم: ${catalog.join(', ')}`);

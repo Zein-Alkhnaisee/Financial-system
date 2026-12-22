@@ -15,9 +15,16 @@ function requiredBy(selected: readonly Permission[]): Set<Permission> {
 /** يضيف الصلاحيات المطلوبة تلقائيًا لأي اختيار */
 function withRequiredPermissions(selected: readonly Permission[]): Permission[] {
   const out = [...selected];
-  requiredBy(selected).forEach((req) => {
-    if (!out.includes(req)) out.push(req);
-  });
+  // التبعيات متسلسلة (معالجة الطلبات ← عرض الطلبات ← عرض المساهمين): نكرر حتى لا يضاف جديد
+  for (let changed = true; changed; ) {
+    changed = false;
+    requiredBy(out).forEach((req) => {
+      if (!out.includes(req)) {
+        out.push(req);
+        changed = true;
+      }
+    });
+  }
   return out;
 }
 

@@ -1,15 +1,20 @@
 /**
  * مفاتيح الصلاحيات في مكان واحد. الشاشات والقوائم تسأل عنها من هنا ولا تكتب نصوصًا متفرقة.
- * (أسماء مؤقتة حتى يثبّتها الـ Backend.)
+ * القيم مطابقة لكتالوج الخادم (GET /admin/permissions)، ما عدا:
+ * - invitesManage / securityView: داخل الواجهة فقط، للسوبر أدمن (الخادم يحصر الأدمن والدعوات به بلا مفتاح).
+ * - platformCompaniesView: لمدير المنصة المعزول (الخادم يعيد له is_platform_admin بدل صلاحيات).
  */
 export const PERM = {
   shareholdersView: 'shareholders.view',
   shareholdersCreate: 'shareholders.create',
-  shareholdersEdit: 'shareholders.edit',
+  shareholdersEdit: 'shareholders.update',
   shareholdersSuspend: 'shareholders.suspend',
-  capitalDeposit: 'capital.deposit',
-  statementsView: 'statements.view',
-  profitsDistribute: 'profits.distribute',
+  capitalDeposit: 'deposits.create',
+  /** كشف الحساب والتقارير المالية */
+  reportsView: 'reports.view',
+  distributionsView: 'distributions.view',
+  profitsDistribute: 'distributions.create',
+  requestsView: 'requests.view',
   requestsProcess: 'requests.process',
   invitesManage: 'invites.manage',
   securityView: 'security.view',

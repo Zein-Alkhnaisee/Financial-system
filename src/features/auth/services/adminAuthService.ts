@@ -226,7 +226,7 @@ export async function acceptAdminInvite(token: string, input: { name: string; pa
   return {
     token: 'mock-invited-admin-token',
     user: { name: input.name.trim(), email: info.email, roleLabel: info.roleLabel },
-    permissions: ['shareholders.view', 'statements.view'],
+    permissions: [PERM.shareholdersView, PERM.reportsView],
   };
 }
 

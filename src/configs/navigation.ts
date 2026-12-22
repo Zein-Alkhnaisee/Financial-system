@@ -5,7 +5,7 @@ export const ADMIN_NAV = [
   { key: 'home', label: 'الرئيسية', title: 'الرئيسية', path: PATHS.admin.home, greeting: true },
   { key: 'shareholders', label: 'المساهمون', title: 'المساهمون', path: PATHS.admin.shareholders, permission: PERM.shareholdersView },
   { key: 'capital-analysis', label: 'تحليل رؤوس الأموال', title: 'تحليل رؤوس الأموال', path: PATHS.admin.capitalAnalysis, permission: PERM.shareholdersView },
-  { key: 'statements', label: 'كشف حساب', title: 'كشف حساب', path: PATHS.admin.statements, permission: PERM.statementsView },
+  { key: 'statements', label: 'كشف حساب', title: 'كشف حساب', path: PATHS.admin.statements, permission: PERM.reportsView },
   { key: 'profits', label: 'توزيع الأرباح', title: 'توزيع الأرباح', path: PATHS.admin.profits, permission: PERM.profitsDistribute },
   { key: 'admin-requests', label: 'الطلبات', title: 'الطلبات', path: PATHS.admin.requests, permission: PERM.requestsProcess },
   { key: 'security', label: 'الأدمن والدعوات', title: 'الأدمن والدعوات', path: PATHS.admin.security, permission: PERM.securityView },

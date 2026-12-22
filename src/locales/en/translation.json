@@ -240,15 +240,15 @@
         "label": "Add Shareholder",
         "description": "Create new shareholder accounts and edit their details."
       },
-      "capital.deposit": {
+      "deposits.create": {
         "label": "Record Capital Deposit",
         "description": "Record capital deposits into shareholder wallets."
       },
-      "statements.view": {
-        "label": "Issue Statements",
-        "description": "View and issue account statements for shareholders."
+      "reports.view": {
+        "label": "Reports & Statements",
+        "description": "View reports and indicators, and issue account statements."
       },
-      "profits.distribute": {
+      "distributions.create": {
         "label": "Profit Distribution",
         "description": "Create and review profit distribution cycles."
       },
@@ -256,13 +256,21 @@
         "label": "View Audit Logs",
         "description": "Inspect activity and change audit logs."
       },
-      "shareholders.edit": {
+      "shareholders.update": {
         "label": "Edit Shareholder Details",
         "description": "Edit a shareholder's personal and contact details."
       },
       "shareholders.suspend": {
         "label": "Suspend & Reactivate Shareholder",
         "description": "Suspend a shareholder account or reactivate it."
+      },
+      "distributions.view": {
+        "label": "View Distributions",
+        "description": "Browse profit distribution cycles and history."
+      },
+      "requests.view": {
+        "label": "View Requests",
+        "description": "Browse shareholder requests."
       },
       "requests.process": {
         "label": "Process Requests",

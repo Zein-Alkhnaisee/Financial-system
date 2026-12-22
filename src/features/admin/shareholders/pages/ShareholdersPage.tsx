@@ -106,7 +106,7 @@ export function ShareholdersPage() {
   const canEdit = can(PERM.shareholdersEdit) || isSuper;
   const canSuspend = can(PERM.shareholdersSuspend) || isSuper;
   const canDeposit = can(PERM.capitalDeposit) || isSuper;
-  const canStatements = can(PERM.statementsView) || isSuper;
+  const canStatements = can(PERM.reportsView) || isSuper;
 
   const preview = env.useMocks ? params.get('preview') : null;
   const scenario: ShareholdersScenario = preview === 'empty' ? 'empty' : 'default';
