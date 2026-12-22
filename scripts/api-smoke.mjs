@@ -1,0 +1,153 @@
+#!/usr/bin/env node
+// فحص دخاني لكل مسارات الـ API المربوطة بالواجهة. بلا اعتماديات.
+//   node scripts/api-smoke.mjs                      ← المسارات العامة فقط
+//   SMOKE_EMAIL=... SMOKE_PASSWORD=... node scripts/api-smoke.mjs        ← + المحمية (قراءة فقط)
+//   ... SMOKE_MUTATE=1 node scripts/api-smoke.mjs   ← + دورة دعوة كاملة (إنشاء، إعادة إرسال، إلغاء)
+// متغيرات: API_URL (الافتراضي staging)، SMOKE_ADMIN_ID (يجرّب إيقاف/تفعيل هذا الأدمن، مع SMOKE_MUTATE)
+import { readFileSync } from 'node:fs';
+
+const API = (process.env.API_URL ?? 'https://staging-financial-api.reemlink.com/api/v1').replace(/\/+$/, '');
+const { SMOKE_EMAIL: EMAIL, SMOKE_PASSWORD: PASSWORD, SMOKE_MUTATE: MUTATE, SMOKE_ADMIN_ID: ADMIN_ID } = process.env;
+
+let pass = 0;
+let fail = 0;
+let skipped = 0;
+let token = null;
+
+async function call(method, path, { body, auth = true, query } = {}) {
+  const qs = query ? `?${new URLSearchParams(query)}` : '';
+  const res = await fetch(`${API}${path}${qs}`, {
+    method,
+    headers: {
+      Accept: 'application/json',
+      ...(body ? { 'Content-Type': 'application/json' } : {}),
+      ...(auth && token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const text = await res.text();
+  let json = null;
+  try { json = text ? JSON.parse(text) : null; } catch { /* ليس JSON */ }
+  return { status: res.status, json };
+}
+
+function check(name, ok, detail = '') {
+  if (ok) { pass += 1; console.log(`  ✔ ${name}`); } else { fail += 1; console.log(`  ✘ ${name} ${detail}`); }
+}
+const skip = (name, why) => { skipped += 1; console.log(`  - ${name} (تخطّي: ${why})`); };
+const short = (r) => `[${r.status} ${r.json?.code ?? ''}]`;
+
+function permKeysInProject() {
+  try {
+    const src = readFileSync(new URL('../src/configs/permissions.ts', import.meta.url), 'utf8');
+    return [...src.matchAll(/:\s*'([a-z]+\.[a-z.]+)'/g)].map((m) => m[1]);
+  } catch { return []; }
+}
+
+console.log(`API: ${API}\n\n== عامة ==`);
+let r = await call('GET', '/health', { auth: false });
+check('GET /health', r.status === 200 && r.json?.data?.status === 'ok', short(r));
+
+r = await call('POST', '/admin/auth/login', { auth: false, body: { email: 'nobody-smoke@example.com', password: 'x' } });
+check('POST /admin/auth/login (خاطئ) ← 422 INVALID_CREDENTIALS', r.status === 422 && r.json?.code === 'INVALID_CREDENTIALS', short(r));
+
+r = await call('POST', '/admin/auth/forgot-password', { auth: false, body: { email: 'nobody-smoke@example.com' } });
+check('POST /admin/auth/forgot-password ← 200 لأي بريد', r.status === 200, short(r));
+
+r = await call('POST', '/admin/auth/reset-password', { auth: false, body: { email: 'a@b.com', token: 'bogus', password: 'Secret123', password_confirmation: 'Secret123' } });
+check('POST /admin/auth/reset-password (رابط خاطئ) ← 422 INVALID_RESET_TOKEN', r.status === 422 && r.json?.code === 'INVALID_RESET_TOKEN', short(r));
+
+r = await call('GET', '/invitations/bogus-token', { auth: false });
+check('GET /invitations/{token} (خاطئ) ← 404', r.status === 404, short(r));
+
+r = await call('POST', '/invitations/bogus-token/accept', { auth: false, body: { name: 'x', password: 'Secret123', password_confirmation: 'Secret123' } });
+check('POST /invitations/{token}/accept (خاطئ) ← 404', r.status === 404, short(r));
+
+r = await call('GET', '/admin/auth/me', { auth: false });
+check('GET /admin/auth/me بلا توكن ← 401', r.status === 401 && r.json?.code === 'UNAUTHENTICATED', short(r));
+
+console.log('\n== محمية (قراءة) ==');
+if (!EMAIL || !PASSWORD) {
+  skip('كل المسارات المحمية', 'ضع SMOKE_EMAIL و SMOKE_PASSWORD');
+} else {
+  r = await call('POST', '/admin/auth/login', { auth: false, body: { email: EMAIL, password: PASSWORD } });
+  check('POST /admin/auth/login', r.status === 200 && r.json?.data?.token, short(r));
+  token = r.json?.data?.token ?? null;
+  const me = r.json?.data?.admin;
+  if (token) {
+    console.log(`    الحساب: ${me.name} · super=${me.is_super_admin} · platform=${me.is_platform_admin} · صلاحيات=${me.permissions.length}`);
+    r = await call('GET', '/admin/auth/me');
+    check('GET /admin/auth/me', r.status === 200 && r.json?.data?.email === me.email, short(r));
+
+    if (me.is_super_admin) {
+      r = await call('GET', '/admin/permissions');
+      check('GET /admin/permissions', r.status === 200 && Array.isArray(r.json?.data), short(r));
+      const catalog = (r.json?.data ?? []).map((p) => p.key);
+      const mine = permKeysInProject().filter((k) => !k.startsWith('platform.'));
+      const missing = mine.filter((k) => !catalog.includes(k));
+      const extra = catalog.filter((k) => !mine.includes(k));
+      console.log(`    كتالوج الخادم: ${catalog.join(', ')}`);
+      check('مفاتيح PERM كلها موجودة في الكتالوج', missing.length === 0, `ناقصة عند الخادم: ${missing.join(', ')}`);
+      if (extra.length) console.log(`    ⚠ عند الخادم ولا يعرفها المشروع: ${extra.join(', ')}`);
+    }
+
+    r = await call('GET', '/admin/admins', { query: { per_page: 100 } });
+    check('GET /admin/admins', r.status === 200 && Array.isArray(r.json?.data), short(r));
+    const admins = r.json?.data ?? [];
+    console.log(`    عدد الأدمن: ${admins.length}`);
+
+    const target = admins.find((a) => !a.is_super_admin);
+    if (target) {
+      r = await call('GET', `/admin/admins/${target.id}`);
+      check('GET /admin/admins/{id}', r.status === 200 && r.json?.data?.stats, short(r));
+    } else skip('GET /admin/admins/{id}', 'لا يوجد أدمن غير سوبر');
+
+    r = await call('GET', '/admin/invitations', { query: { per_page: 100 } });
+    check('GET /admin/invitations', r.status === 200 || r.status === 403, short(r));
+
+    r = await call('GET', '/admin/audit-logs/actions');
+    check('GET /admin/audit-logs/actions', r.status === 200 || r.status === 403, short(r));
+
+    r = await call('GET', '/admin/audit-logs', { query: { per_page: 20 } });
+    check('GET /admin/audit-logs', r.status === 200 || r.status === 403, short(r));
+    const first = r.json?.data?.[0];
+    if (first) {
+      r = await call('GET', `/admin/audit-logs/${first.id}`);
+      check('GET /admin/audit-logs/{id}', r.status === 200 && r.json?.data?.id === first.id, short(r));
+    } else skip('GET /admin/audit-logs/{id}', 'السجل فارغ أو بلا صلاحية');
+
+    console.log('\n== تعديلية ==');
+    if (!MUTATE) {
+      skip('دورة الدعوة وإيقاف/تفعيل الأدمن', 'ضع SMOKE_MUTATE=1 (تُنشئ بيانات حقيقية على الـ staging)');
+    } else if (!me.is_super_admin) {
+      skip('كل التعديلية', 'تحتاج سوبر أدمن');
+    } else {
+      const cat = (await call('GET', '/admin/permissions')).json?.data ?? [];
+      const minimal = cat.find((p) => p.requires.length === 0)?.key;
+      const email = `smoke+${Date.now()}@example.com`;
+      r = await call('POST', '/admin/invitations', { body: { name: 'فحص آلي', email, permissions: minimal ? [minimal] : [] } });
+      check('POST /admin/invitations', r.status === 201 && r.json?.data?.invite_url, short(r));
+      const id = r.json?.data?.id;
+      if (id) {
+        r = await call('POST', `/admin/invitations/${id}/resend`);
+        check('POST /admin/invitations/{id}/resend', r.status === 200, short(r));
+        r = await call('POST', `/admin/invitations/${id}/cancel`);
+        check('POST /admin/invitations/{id}/cancel', r.status === 200 && r.json?.data?.status === 'cancelled', short(r));
+      }
+      if (ADMIN_ID) {
+        r = await call('POST', `/admin/admins/${ADMIN_ID}/suspend`);
+        check('POST /admin/admins/{id}/suspend', r.status === 200 && r.json?.data?.is_active === false, short(r));
+        r = await call('POST', `/admin/admins/${ADMIN_ID}/activate`);
+        check('POST /admin/admins/{id}/activate', r.status === 200 && r.json?.data?.is_active === true, short(r));
+      } else skip('suspend/activate', 'ضع SMOKE_ADMIN_ID');
+    }
+
+    r = await call('POST', '/admin/auth/logout');
+    check('POST /admin/auth/logout', r.status === 200, short(r));
+    r = await call('GET', '/admin/auth/me');
+    check('التوكن بعد الخروج ← 401', r.status === 401, short(r));
+  }
+}
+
+console.log(`\nالنتيجة: ${pass} نجح · ${fail} فشل · ${skipped} تخطّي`);
+process.exit(fail ? 1 : 0);

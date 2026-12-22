@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "test": "vitest run",
+    "api:smoke": "node scripts/api-smoke.mjs",
     "typecheck": "tsc --noEmit",
     "dev:admin": "vite --mode admin",
     "dev:web": "vite --mode shareholder",
