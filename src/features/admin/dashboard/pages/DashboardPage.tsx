@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ArrowDownToLine, ArrowLeft, FileText, Landmark, Mail, Plus, TrendingUp, UserRound, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Amount, AnimatedNumber, Button, StatCard, StatusBadge } from '@/ui';
+import { Amount, AnimatedNumber, Button, EmptyState, StatCard, StatusBadge } from '@/ui';
 import { AsyncState } from '@/components';
 import { env } from '@/configs/env';
 import { PATHS } from '@/configs/paths';
@@ -213,9 +213,11 @@ export function DashboardPage() {
   const query = useQuery({
     queryKey: ['admin', 'dashboard', scenario ?? 'default'],
     queryFn: () => getDashboard(scenario),
-    enabled: preview !== 'loading',
+    // لا يوجد endpoint للوحة الرئيسية بعد: في الوضع الفعلي لا نطلب شيئًا ونعرض رسالة بدل خطأ
+    enabled: preview !== 'loading' && env.useMocks,
   });
-  const isLoading = preview === 'loading' || query.isLoading;
+  const notConnected = !env.useMocks;
+  const isLoading = preview === 'loading' || (env.useMocks && query.isLoading);
   const data = query.data;
   const showOnboarding = !!data && isNewCompany(data);
 
@@ -245,7 +247,11 @@ export function DashboardPage() {
           )}
         </div>
       )}
-      {isLoading ? (
+      {notConnected ? (
+        <section className="rounded-md border border-border bg-surface p-6 shadow-card">
+          <EmptyState title="مؤشرات الرئيسية غير متاحة بعد" description="ستظهر هنا الأرقام والملخصات عند ربط هذه الشاشة بالخادم. بقية الأقسام متاحة من القائمة." />
+        </section>
+      ) : isLoading ? (
         <DashboardSkeleton />
       ) : (
         <AsyncState isLoading={false} isError={query.isError} isEmpty={false} empty={undefined} onRetry={() => query.refetch()}>
