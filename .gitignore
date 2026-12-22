@@ -9,3 +9,6 @@ coverage
 
 out
 release
+
+# إعدادات محلية لكل وضع (.env.admin.local ...)
+.env.*.local
