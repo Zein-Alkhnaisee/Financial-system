@@ -1,201 +1,137 @@
-import { useMemo, useState, type ChangeEvent } from 'react';
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router-dom';
-import {
-  AnimatedNumber,
-  EmptyState,
-  ResponsiveDataTable,
-  SearchInput,
-  StatCard,
-  StatusBadge,
-  type ResponsiveColumn,
-} from '@/ui';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { ChevronDown } from 'lucide-react';
+import { EmptyState } from '@/ui';
 import { AsyncState } from '@/components';
 import { env } from '@/configs/env';
-import { PERM } from '@/configs/permissions';
-import { useCan } from '@/hooks/useCan';
+import { PATHS, platformCompanyPath } from '@/configs/paths';
+import { usePagination } from '@/hooks/usePagination';
+import { PlatformButton, PlatformTenantRow } from '@/features/platform';
 import { getPlatformCompanies } from '../services/companiesApi.ts';
+import { CARD, Metric, PageHeading } from '../components/CompanyUi.tsx';
+import { clock, shortDate } from '../components/companyFormat.ts';
+import { CompanyPager } from '../components/CompanyPager.tsx';
 import type { PlatformCompany } from '../types/companies.types.ts';
 
-/**
- * شاشة الشركات لمدير المنصة (/admin/companies):
- * يرى مدير المنصة قائمة الشركات وإحصائياتها العامة فقط، دون الوصول إلى مساهمي أي شركة أو أرقامها المالية.
- */
+const COLUMNS = env.useMocks
+  ? ['اسم الشركة', 'معرف الشركة', 'المساهمون', 'الأدمن', 'آخر تحديث', 'الحالة', 'الإجراء']
+  : ['اسم الشركة', 'رقم الشركة', 'المساهمون', 'الأدمن', 'آخر تحديث', 'الحالة', 'الإجراء'];
+/** مع الـ API الفعلي لا إنشاء شركات، و«التفاصيل» تفتح أدمن الشركة */
+const detailsPath = env.useMocks ? platformCompanyPath : () => PATHS.platform.admins;
+const CONTROL = 'box-border h-12.5 rounded-[14px] border border-border-control bg-surface px-3.5 text-sm text-text focus:border-primary focus:outline-none';
+const NO_COMPANIES: PlatformCompany[] = [];
+const STATUS_OPTIONS = { '': 'كل الحالات', active: 'نشطة', suspended: 'موقوفة' } as const;
+
+const countLabel = (n: number) => (n === 1 ? 'شركة واحدة' : n === 2 ? 'شركتان' : n >= 3 && n <= 10 ? `${n} شركات` : `${n} شركة`);
+
+/** PA02 قائمة الشركات، و PA02-A البحث والتصفية */
 export function CompaniesPage() {
-  const { t } = useTranslation();
-  const can = useCan();
+  const navigate = useNavigate();
   const [params] = useSearchParams();
-
-  const canView = can(PERM.platformCompaniesView);
   const preview = env.useMocks ? params.get('preview') : null;
-
   const [search, setSearch] = useState('');
+  const [status, setStatus] = useState<keyof typeof STATUS_OPTIONS>('');
 
   const query = useQuery({
-    queryKey: ['platform', 'companies', preview],
+    // تحت مفتاح الأدمن كي يُحدَّث بعد الإيقاف أو قبول دعوة
+    queryKey: ['admin', 'admins-invitations', 'companies', preview],
     queryFn: () => getPlatformCompanies(preview),
-    enabled: canView && preview !== 'loading',
+    enabled: preview !== 'loading',
   });
-
   const data = query.data;
-  const allCompanies = useMemo(() => data?.companies ?? [], [data]);
-
-  const filteredCompanies = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return allCompanies;
-    return allCompanies.filter(
-      (c) =>
-        c.name.toLowerCase().includes(q) ||
-        c.superAdminName.toLowerCase().includes(q) ||
-        c.superAdminEmail.toLowerCase().includes(q),
-    );
-  }, [allCompanies, search]);
-
-  const columns = useMemo<ResponsiveColumn<PlatformCompany>[]>(
-    () => [
-      {
-        key: 'name',
-        label: t('platformCompanies.columns.company'),
-        render: (row) => <span className="font-semibold text-heading">{row.name}</span>,
-      },
-      {
-        key: 'superAdmin',
-        label: t('platformCompanies.columns.superAdmin'),
-        render: (row) => (
-          <div className="flex flex-col gap-0.5">
-            <span className="font-medium text-heading">{row.superAdminName}</span>
-            <bdi dir="ltr" className="w-fit text-xs/4.5 text-text-muted">
-              {row.superAdminEmail}
-            </bdi>
-          </div>
-        ),
-      },
-      {
-        key: 'shareholdersCount',
-        label: t('platformCompanies.columns.shareholders'),
-        render: (row) => (
-          <bdi dir="ltr" className="tabular-nums text-text">
-            {row.shareholdersCount}
-          </bdi>
-        ),
-      },
-      {
-        key: 'adminsCount',
-        label: t('platformCompanies.columns.admins'),
-        render: (row) => (
-          <bdi dir="ltr" className="tabular-nums text-text">
-            {row.adminsCount}
-          </bdi>
-        ),
-      },
-      {
-        key: 'createdAt',
-        label: t('platformCompanies.columns.createdAt'),
-        render: (row) => (
-          <bdi dir="ltr" className="whitespace-nowrap tabular-nums text-text-muted">
-            {row.createdAt}
-          </bdi>
-        ),
-      },
-      {
-        key: 'status',
-        label: t('platformCompanies.columns.status'),
-        render: (row) => (
-          <StatusBadge
-            status={row.status}
-            label={t(`platformCompanies.statuses.${row.status}`)}
-          />
-        ),
-      },
-    ],
-    [t],
+  const all = data?.companies ?? NO_COMPANIES;
+  const q = search.trim().toLowerCase();
+  const filtered = all.filter(
+    (c) => (!status || c.status === status) && (!q || c.name.toLowerCase().includes(q) || c.slug.toLowerCase().includes(q)),
   );
-
-  if (!canView) {
-    return (
-      <section className="rounded-md border border-border bg-surface p-6 shadow-card">
-        <EmptyState
-          title={t('platformCompanies.guardTitle')}
-          description={t('platformCompanies.guardBody')}
-        />
-      </section>
-    );
-  }
-
+  const { page, lastPage, total, pageItems, setPage } = usePagination(filtered, { initialPerPage: 16 });
   const isLoading = preview === 'loading' || query.isLoading;
+  const today = data?.generatedAt.slice(0, 10);
+  const when = (iso: string) => `${iso.startsWith(today ?? '-') ? 'اليوم' : shortDate(iso)} ${clock(iso)}`;
 
   return (
-    <div className="flex flex-1 flex-col gap-5">
+    <>
+      <PageHeading
+        title="إدارة الشركات"
+        subtitle="عرض الشركات وحالتها ومتابعة بياناتها الإدارية."
+        action={env.useMocks ? <PlatformButton variant="primary" className="w-41.5" onClick={() => navigate(PATHS.platform.newCompany)}>+ إضافة شركة</PlatformButton> : undefined}
+      />
       <AsyncState
         isLoading={isLoading}
         isError={query.isError}
-        isEmpty={!isLoading && !query.isError && allCompanies.length === 0}
-        empty={{
-          title: t('platformCompanies.emptyTitle'),
-          description: t('platformCompanies.emptyBody'),
-        }}
+        isEmpty={!isLoading && !query.isError && all.length === 0}
+        empty={{ title: 'لا توجد شركات بعد', description: 'أضف أول شركة لتظهر هنا.' }}
         onRetry={() => query.refetch()}
       >
         {data && (
           <>
-            {/* بطاقات الإحصاء الثلاث */}
-            <div className="rl-stagger grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <StatCard
-                label={t('platformCompanies.kpis.companies')}
-                value={<AnimatedNumber value={data.totalCompanies} />}
-                hint={t('platformCompanies.kpis.companiesHint', {
-                  active: data.activeCompanies,
-                  suspended: data.suspendedCompanies,
-                })}
-              />
-              <StatCard
-                label={t('platformCompanies.kpis.shareholders')}
-                value={<AnimatedNumber value={data.totalShareholders} />}
-              />
-              <StatCard
-                label={t('platformCompanies.kpis.admins')}
-                value={<AnimatedNumber value={data.totalAdmins} />}
-              />
+            <div className="grid gap-5 sm:grid-cols-3">
+              <Metric label="إجمالي الشركات" value={data.totalCompanies} hint={`آخر تحديث اليوم، ${clock(data.generatedAt)}`} />
+              <Metric label="الشركات النشطة" value={data.activeCompanies} hint="متاحة للاستخدام" tone="success" />
+              <Metric label="الشركات الموقوفة" value={data.suspendedCompanies} hint="تحتاج إلى مراجعة الحالة" tone="danger" />
             </div>
 
-            {/* البحث والعداد */}
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-              <div className="w-full sm:max-w-sm">
-                <SearchInput
-                  id="platform-companies-search"
-                  label={t('platformCompanies.searchLabel')}
-                  placeholder={t('platformCompanies.searchPlaceholder')}
-                  value={search}
-                  onChange={(e: ChangeEvent<HTMLInputElement>) => setSearch(e.target.value)}
-                />
-              </div>
-              <span className="text-xs/5 whitespace-nowrap text-text-muted tabular-nums sm:pb-2">
-                {t('platformCompanies.count', { count: filteredCompanies.length })}
+            <div className="flex flex-wrap items-center gap-3">
+              <input
+                type="search"
+                aria-label="البحث في الشركات"
+                placeholder="بحث باسم الشركة أو معرفها"
+                value={search}
+                onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+                className={`${CONTROL} min-w-0 flex-[1_1_260px]`}
+              />
+              <span className="relative w-50">
+                <select aria-label="حالة الشركة" value={status} onChange={(e) => { setStatus(e.target.value as keyof typeof STATUS_OPTIONS); setPage(1); }} className={`${CONTROL} w-full cursor-pointer appearance-none`}>
+                  {Object.entries(STATUS_OPTIONS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                </select>
+                {/* السهم ملاصق للنص كما في التصميم: نسخة مخفية من الخيار تحدد موضعه */}
+                <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 start-3.5 flex items-center gap-2 text-sm">
+                  <span className="invisible">{STATUS_OPTIONS[status]}</span>
+                  <ChevronDown size={14} />
+                </span>
               </span>
+              <span className="w-25 text-end text-sm text-text-muted" role="status">{countLabel(total)}</span>
             </div>
 
-            {filteredCompanies.length === 0 ? (
-              <section className="rounded-md border border-border bg-surface p-6 shadow-card">
-                <EmptyState
-                  title={t('platformCompanies.noMatchTitle')}
-                  description={t('platformCompanies.noMatchBody')}
-                />
-              </section>
+            {total === 0 ? (
+              <div className={`${CARD} p-6`}>
+                <EmptyState title="لا توجد نتائج" description="غيّر كلمة البحث أو حالة التصفية." />
+              </div>
             ) : (
-              <ResponsiveDataTable
-                columns={columns}
-                rows={filteredCompanies}
-                primaryKey="name"
-              />
+              <div className={`${CARD} overflow-x-auto`}>
+                <div role="table" aria-label="الشركات">
+                  <div role="row" className="grid h-12 min-w-[820px] grid-cols-[2fr_1.66fr_0.94fr_0.94fr_1fr_1.16fr_1fr] items-center gap-2.5 bg-surface-2 px-4 text-[13px] font-semibold text-text-muted">
+                    {COLUMNS.map((label, i) => (
+                      <span key={label} role="columnheader" className={i < 2 ? 'text-start' : 'text-center'}>{label}</span>
+                    ))}
+                  </div>
+                  <div role="rowgroup" className="divide-y divide-border">
+                    {pageItems.map((c) => (
+                      <PlatformTenantRow
+                        key={c.id}
+                        name={c.name}
+                        slug={c.slug}
+                        shareholders={String(c.shareholdersCount ?? '—')}
+                        admins={String(c.adminsCount ?? '—')}
+                        updated={c.updatedAt ? when(c.updatedAt) : '—'}
+                        active={c.status === 'active'}
+                        onDetails={() => navigate(detailsPath(c.id))}
+                      />
+                    ))}
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border p-3">
+                  <span className="text-sm text-text-muted">
+                    {lastPage > 1 ? `الصفحة ${page} من ${lastPage} • ${countLabel(total)}` : `عرض ${countLabel(total)}`}
+                  </span>
+                  <CompanyPager page={page} lastPage={lastPage} onChange={setPage} />
+                </div>
+              </div>
             )}
-
-            <p className="m-0 text-xs/5 text-text-muted">
-              {t('platformCompanies.scopeNote')}
-            </p>
           </>
         )}
       </AsyncState>
-    </div>
+    </>
   );
 }

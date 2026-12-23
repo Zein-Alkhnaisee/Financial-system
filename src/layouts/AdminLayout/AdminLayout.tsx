@@ -4,7 +4,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAdminRequestsSummary } from '@/features/admin/requests';
 import { TwoFactorRecommendation } from '@/features/auth/components/TwoFactorRecommendation.tsx';
 import { DashboardLayout } from '@/layouts/DashboardLayout';
-import { ADMIN_NAV, PLATFORM_NAV } from '@/configs/navigation';
+import { ADMIN_NAV } from '@/configs/navigation';
 import { env } from '@/configs/env';
 import { PERM, can } from '@/configs/permissions';
 import { PATHS } from '@/configs/paths';
@@ -44,21 +44,14 @@ export function AdminLayout() {
     ? 0
     : pendingIds.filter((id) => !seenAdminRequests.includes(id)).length;
 
-  // مدير المنصة محصور بصفحة الشركات فقط (ولا يصل لبيانات الشركات المالية أو مساهميها)
-  if (
-    isPlatformAdmin &&
-    location.pathname !== PATHS.admin.companies &&
-    location.pathname !== PATHS.admin.profile
-  ) {
-    return <Navigate to={PATHS.admin.companies} replace />;
+  // مدير المنصة له إطاره الخاص (PlatformLayout) ولا يصل لبيانات الشركات المالية أو مساهميها
+  if (isPlatformAdmin) {
+    return <Navigate to={location.pathname === PATHS.admin.profile ? PATHS.platform.account : PATHS.admin.companies} replace />;
   }
 
-  const homeCrumb = isPlatformAdmin
-    ? { label: t('nav.platform'), href: `#${PATHS.admin.companies}` }
-    : { label: t('nav.home'), href: `#${PATHS.admin.home}` };
+  const homeCrumb = { label: t('nav.home'), href: `#${PATHS.admin.home}` };
 
-  const sourceNav = isPlatformAdmin ? PLATFORM_NAV : ADMIN_NAV;
-  const nav = sourceNav.filter((i) => can(permissions, i.permission)).map((i) => {
+  const nav = ADMIN_NAV.filter((i) => can(permissions, i.permission)).map((i) => {
     const label = t(`nav.${i.key}`, { defaultValue: i.label });
     const count = i.key === 'admin-requests' && unreadRequests > 0 ? unreadRequests : undefined;
     return 'greeting' in i && i.greeting
@@ -68,7 +61,7 @@ export function AdminLayout() {
   });
 
   // توصية أول دخول: تأتي من حالة التنقل بعد تسجيل الدخول، اختيارية وغير حاجبة، وتختفي نهائيًا بعد «لاحقًا» أو «فعّل الآن»
-  const wantsRecommendation = !isPlatformAdmin && (location.state as { twoFactorRecommendation?: boolean } | null)?.twoFactorRecommendation === true;
+  const wantsRecommendation = (location.state as { twoFactorRecommendation?: boolean } | null)?.twoFactorRecommendation === true;
   const banner = wantsRecommendation && user?.email ? (
     <TwoFactorRecommendation
       email={user.email}
@@ -82,7 +75,7 @@ export function AdminLayout() {
       banner={banner}
       nav={nav}
       brand={t('common.appName')}
-      subtitle={isPlatformAdmin ? t('common.platformPanel') : t('common.adminPanel')}
+      subtitle={t('common.adminPanel')}
       user={user}
       accountMenu={{
         onProfile: () => navigate(PATHS.admin.profile),

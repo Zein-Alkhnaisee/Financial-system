@@ -40,6 +40,8 @@ const ENABLED_SEED: Partial<TwoFactorAccountState> = {
 export const MOCK_2FA_ACCOUNT_SEEDS: Readonly<Record<string, Partial<TwoFactorAccountState>>> = {
   /** حساب معاينة مفعّل مسبقًا لتجربة مسار التحدّي دون تغيير بقية الحسابات */
   'bound-admin@reemlink.test': ENABLED_SEED,
+  /** مدير منصة مفعّل عنده التحقق الثنائي (معاينة PA01-I و PA01-J) */
+  'platform-2fa@reemlink.test': ENABLED_SEED,
   /** أدمن قائمة الأدمن الذي حالته «مفعّل» في admins.mock (تُزامَن مع إعادة التعيين من الأدمن) */
   'rana@example.com': ENABLED_SEED,
   'dima@example.com': ENABLED_SEED,

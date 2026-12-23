@@ -11,7 +11,7 @@ import { AdminRequestsPage } from './AdminRequestsPage.tsx';
 
 vi.mock('@/configs/env', () => ({ env: { apiUrl: '', useMocks: true } }));
 
-function renderRequests(email = 'super-a@reemlink.test', path = '/admin/requests') {
+function renderRequests(email = 'admin-a@reemlink.test', path = '/admin/requests') {
   const session = mockAdminSession(email);
   useAuthStore.setState({
     token: session.token,
@@ -48,7 +48,7 @@ describe('شاشة الطلبات للأدمن (/admin/requests — F19)', () =>
   });
 
   it('تعرض الشارة الجانبية عدد الطلبات غير المقروءة قبل الزيارة وتخفيها فور فتح صفحة الطلبات', async () => {
-    renderRequests('super-a@reemlink.test', '/admin/home');
+    renderRequests('admin-a@reemlink.test', '/admin/home');
 
     // قبل زيارة صفحة الطلبات: تظهر الشارة بعدد الطلبات غير المقروءة (3)
     await waitFor(() => {
@@ -196,7 +196,7 @@ describe('شاشة الطلبات للأدمن (/admin/requests — F19)', () =>
   });
 
   it('معاينة الحالة الفارغة (?preview=empty) تعرض بطاقة «لا طلبات بانتظارك» فقط', async () => {
-    renderRequests('super-a@reemlink.test', '/admin/requests?preview=empty');
+    renderRequests('admin-a@reemlink.test', '/admin/requests?preview=empty');
     expect(await screen.findByText('لا طلبات بانتظارك')).toBeInTheDocument();
     expect(
       screen.getByText(/تصل هنا طلبات المساهمين من التطبيق: سحب ربح، وإعادة استثمار، وسحب رأس مال/),

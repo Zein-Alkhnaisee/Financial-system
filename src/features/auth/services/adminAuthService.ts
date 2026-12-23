@@ -1,6 +1,6 @@
 import { ApiError, apiRequest } from '@/api';
 import { env } from '@/configs/env';
-import { COMPANY_ADMIN_PERMISSIONS, PERM } from '@/configs/permissions';
+import { PLATFORM_ADMIN_PERMISSIONS, PERM } from '@/configs/permissions';
 import { useAuthStore } from '@/store/authStore';
 import { mockAdminSession } from '@/mocks/adminSessions.mock';
 import { getTwoFactorAccount } from '../mocks/twoFactorAccount.mock.ts';
@@ -20,15 +20,13 @@ interface ApiAdminProfile {
 
 /**
  * يحوّل ملف الـ API إلى جلسة الواجهة. الواجهة تبني التنقل على الصلاحيات، لذلك:
- * مدير المنصة (permissions فارغة من الخادم) ← صلاحية المنصة المعزولة، والسوبر أدمن ← كل صلاحيات الشركة.
+ * «السوبر أدمن» في تسمية الخادم هو «مدير المنصة» في المنتج (قرار صاحب المشروع)، فيأخذ لوحة المنصة
+ * مثل is_platform_admin. غيرهما أدمن شركة بمفاتيح الـ API كما هي.
  */
 export function sessionFromProfile(token: string, profile: ApiAdminProfile): AdminSession {
-  const permissions = profile.is_platform_admin
-    ? [PERM.platformCompaniesView]
-    : profile.is_super_admin
-      ? [...COMPANY_ADMIN_PERMISSIONS]
-      : [...profile.permissions];
-  const roleLabel = profile.is_platform_admin ? 'مدير المنصة' : profile.is_super_admin ? 'سوبر أدمن' : 'أدمن';
+  const isPlatform = profile.is_platform_admin || profile.is_super_admin;
+  const permissions = isPlatform ? [...PLATFORM_ADMIN_PERMISSIONS] : [...profile.permissions];
+  const roleLabel = isPlatform ? 'مدير المنصة' : 'أدمن';
   return {
     token,
     permissions,
@@ -38,7 +36,7 @@ export function sessionFromProfile(token: string, profile: ApiAdminProfile): Adm
       email: profile.email,
       roleLabel,
       isSuperAdmin: profile.is_super_admin,
-      isPlatformAdmin: profile.is_platform_admin,
+      isPlatformAdmin: isPlatform,
       tenantName: profile.tenant?.name ?? null,
     },
   };
@@ -232,10 +230,10 @@ export async function acceptAdminInvite(token: string, input: { name: string; pa
 
 
 /** ينهي جلسة الخادم الحالية (POST /admin/auth/logout). أفضل جهد: الخروج المحلي يتم دائمًا حتى لو فشل */
-export async function revokeAdminSession(): Promise<void> {
-  if (env.useMocks || !useAuthStore.getState().token) return;
+export async function revokeAdminSession(token = useAuthStore.getState().token): Promise<void> {
+  if (env.useMocks || !token) return;
   try {
-    await apiRequest('/admin/auth/logout', { method: 'POST' });
+    await apiRequest('/admin/auth/logout', { method: 'POST', token });
   } catch {
     // جلسة منتهية أو انقطاع شبكة: لا يمنع الخروج
   }

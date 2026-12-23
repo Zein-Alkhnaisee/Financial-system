@@ -9,7 +9,7 @@ import { StatementsPage } from './StatementsPage.tsx';
 vi.mock('@/configs/env', () => ({ env: { apiUrl: '', useMocks: true } }));
 
 function renderPage(search = '', permissions?: string[]) {
-  const s = mockAdminSession('super-a@reemlink.test');
+  const s = mockAdminSession('admin-a@reemlink.test');
   useAuthStore.setState({ token: s.token, role: 'admin', user: s.user, permissions: permissions ?? s.permissions });
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(

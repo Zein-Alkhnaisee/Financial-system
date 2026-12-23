@@ -8,7 +8,10 @@ import { useAuthStore } from '@/store/authStore';
 import { useSeenStore } from '@/store/seenStore';
 
 /** يلف كل شاشات الأدمن المحمية: تنبيه قرب انتهاء الجلسة، ثم شاشة «انتهت صلاحية الجلسة» */
-export function AdminSessionGuard() {
+export function AdminSessionGuard({
+  loginPath = PATHS.admin.login,
+  expiredPath = PATHS.admin.sessionExpired,
+}: { loginPath?: string; expiredPath?: string }) {
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
@@ -20,7 +23,7 @@ export function AdminSessionGuard() {
     warningSeconds: ADMIN_SESSION_WARNING_SECONDS,
     onExpire: () => {
       resetSeen();
-      navigate(PATHS.admin.sessionExpired, { replace: true, state: { name: user?.name, email: user?.email } });
+      navigate(expiredPath, { replace: true, state: { name: user?.name, email: user?.email } });
     },
   });
 
@@ -36,7 +39,7 @@ export function AdminSessionGuard() {
             resetSeen();
             void revokeAdminSession();
             logout();
-            navigate(PATHS.admin.login, { replace: true, state: { notice: 'logged-out' } });
+            navigate(loginPath, { replace: true, state: { notice: 'logged-out' } });
           }}
         />
       )}

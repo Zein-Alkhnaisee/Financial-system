@@ -18,6 +18,8 @@ interface Props {
   length?: number;
   label: string;
   describedBy?: string;
+  placeholder?: string;
+  boxClassName?: string;
 }
 
 const digitsOnly = (raw: string) => toWesternDigits(raw).replace(/\D/g, '');
@@ -34,6 +36,8 @@ export function OtpBoxes({
   length = SHAREHOLDER_OTP_LENGTH,
   label,
   describedBy,
+  placeholder,
+  boxClassName,
 }: Props) {
   const { t } = useTranslation();
   const refs = useRef<Array<HTMLInputElement | null>>([]);
@@ -107,6 +111,7 @@ export function OtpBoxes({
             autoFocus={autoFocus && i === 0}
             readOnly={readOnly}
             value={digit}
+            placeholder={placeholder}
             aria-label={t('shareholderAuth.otp.digitLabel', { index: i + 1, total: length })}
             aria-invalid={invalid ? true : undefined}
             onChange={(e) => handleChange(i, e)}
@@ -121,6 +126,7 @@ export function OtpBoxes({
                     'text-heading focus:border-primary focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--primary)_18%,transparent)]',
                     digit ? 'border-primary animate-otp-pop' : 'border-border-control',
                   ),
+              boxClassName,
             )}
           />
         );

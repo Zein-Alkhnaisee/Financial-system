@@ -1,4 +1,4 @@
-import { ApiError, apiRequest } from '@/api';
+import { ApiError, apiRequest, toE164 } from '@/api';
 import type { CreatedShareholderResult, CreateShareholderInput } from './shareholdersApi.ts';
 import type { ShareholderRecord } from '../types/shareholders.types.ts';
 
@@ -36,23 +36,33 @@ function toRecord(s: ApiShareholder): ShareholderRecord {
   };
 }
 
+/**
+ * مفتاح منع التكرار: يبقى نفسه عند إعادة المحاولة بالجسم نفسه بعد انقطاع أو خطأ خادم
+ * (قد تكون العملية نُفّذت ولم يصل الرد)، ويتجدد بعد أي رد حاسم.
+ */
+let unconfirmed: { body: string; key: string } | null = null;
+
 export async function postShareholder(input: CreateShareholderInput): Promise<CreatedShareholderResult> {
   const deposits = input.initialDeposits ?? [];
+  const body = {
+    full_name: input.name.trim(),
+    phone: toE164(input.phone),
+    joined_at: input.joinedAt,
+    notes: input.notes?.trim() || null,
+    capital: deposits.map((d) => ({ currency: d.currency, amount: d.amount })),
+  };
+  const fingerprint = JSON.stringify(body);
+  if (unconfirmed?.body !== fingerprint) unconfirmed = { body: fingerprint, key: crypto.randomUUID() };
   try {
     const { data } = await apiRequest<ApiShareholder>('/admin/shareholders', {
       method: 'POST',
-      // مفتاح جديد لكل محاولة إرسال من المستخدم؛ إعادة الإرسال بعد 24 ساعة بنفس المفتاح مرفوضة بالخادم
-      idempotencyKey: crypto.randomUUID(),
-      body: {
-        full_name: input.name.trim(),
-        phone: input.phone.trim(),
-        joined_at: input.joinedAt,
-        notes: input.notes?.trim() || null,
-        capital: deposits.map((d) => ({ currency: d.currency, amount: d.amount })),
-      },
+      idempotencyKey: unconfirmed.key,
+      body,
     });
+    unconfirmed = null;
     return { shareholder: toRecord(data), initialDeposits: deposits };
   } catch (error) {
+    if (error instanceof ApiError && error.status > 0 && error.status < 500) unconfirmed = null;
     if (error instanceof ApiError && error.code === 'PHONE_TAKEN') {
       const existing = error.body?.existing_shareholder as { id: number; full_name: string } | undefined;
       throw new PhoneTakenError(String(existing?.id ?? ''), existing?.full_name ?? '');

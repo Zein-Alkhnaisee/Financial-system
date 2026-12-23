@@ -11,7 +11,7 @@ import { changePasswordSchema } from '../schemas/schemas.ts';
 
 vi.mock('@/configs/env', () => ({ env: { apiUrl: '', useMocks: true } }));
 
-function renderProfile(search = '', email = 'super-a@reemlink.test') {
+function renderProfile(search = '', email = 'admin-a@reemlink.test') {
     const s = mockAdminSession(email);
     useAuthStore.setState({ token: s.token, role: 'admin', user: s.user, permissions: s.permissions });
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -48,7 +48,7 @@ describe('ProfilePage', () => {
     it('يعرض بيانات المستخدم من الـ store', () => {
         renderProfile();
         expect(screen.getByRole('heading', { name: 'سامر خليل' })).toBeInTheDocument();
-        expect(screen.getByText('super-a@reemlink.test')).toBeInTheDocument();
+        expect(screen.getByText('admin-a@reemlink.test')).toBeInTheDocument();
         expect(screen.queryByRole('dialog')).toBeNull();
     });
 

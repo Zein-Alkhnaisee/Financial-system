@@ -165,7 +165,7 @@ export function AddShareholderPage() {
     if (!trimmedName) {
       setNameError(t('shareholders.addWizard.step1.nameRequired'));
       ok = false;
-    } else if (trimmedName.length < 2) {
+    } else if (trimmedName.length < 3 || trimmedName.length > 150) {
       setNameError(t('shareholders.addWizard.step1.nameTooShort'));
       ok = false;
     } else {

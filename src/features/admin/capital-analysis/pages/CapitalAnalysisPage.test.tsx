@@ -12,7 +12,7 @@ import { CapitalAnalysisPage } from './CapitalAnalysisPage.tsx';
 vi.mock('@/configs/env', () => ({ env: { apiUrl: '', useMocks: true } }));
 
 function renderCapitalAnalysis(options?: { email?: string; search?: string; permissions?: string[] }) {
-  const email = options?.email ?? 'super-a@reemlink.test';
+  const email = options?.email ?? 'admin-a@reemlink.test';
   const session = mockAdminSession(email);
   useAuthStore.setState({
     token: session.token,

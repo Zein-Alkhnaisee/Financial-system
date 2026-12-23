@@ -1,35 +1,35 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { describe, expect, it, vi } from 'vitest';
-import { COMPANY_ADMIN_PERMISSIONS, PERM } from '@/configs/permissions';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { PlatformLayout } from '@/layouts/PlatformLayout';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { mockAdminSession } from '@/mocks/adminSessions.mock';
 import { useAuthStore } from '@/store/authStore';
+import { createPlatformCompany, resetCompaniesMock } from '../services/companiesApi.ts';
+import { AccessRecoveryPage } from './AccessRecoveryPage.tsx';
 import { CompaniesPage } from './CompaniesPage.tsx';
+import { CompanyDetailsPage } from './CompanyDetailsPage.tsx';
+import { CreateCompanyPage } from './CreateCompanyPage.tsx';
 
 vi.mock('@/configs/env', () => ({ env: { apiUrl: '', useMocks: true } }));
 
-function renderPlatformApp(email = 'platform@reemlink.test', startPath = '/admin/companies') {
+function renderApp(path: string, email = 'platform@reemlink.test') {
   const session = mockAdminSession(email);
-  useAuthStore.setState({
-    token: session.token,
-    role: 'admin',
-    user: session.user,
-    permissions: session.permissions,
-  });
-
-  const qc = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  });
-
-  return render(
+  useAuthStore.setState({ token: session.token, role: 'admin', user: session.user, permissions: session.permissions });
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(
     <QueryClientProvider client={qc}>
-      <MemoryRouter initialEntries={[startPath]}>
+      <MemoryRouter initialEntries={[path]}>
         <Routes>
+          <Route element={<PlatformLayout />}>
+            <Route path="/admin/companies" element={<CompaniesPage />} />
+            <Route path="/admin/companies/new" element={<CreateCompanyPage />} />
+            <Route path="/admin/companies/:companyId" element={<CompanyDetailsPage />} />
+            <Route path="/admin/companies/:companyId/recovery" element={<AccessRecoveryPage />} />
+          </Route>
           <Route path="/admin" element={<AdminLayout />}>
             <Route path="home" element={<div>company-home</div>} />
-            <Route path="companies" element={<CompaniesPage />} />
           </Route>
         </Routes>
       </MemoryRouter>
@@ -37,46 +37,66 @@ function renderPlatformApp(email = 'platform@reemlink.test', startPath = '/admin
   );
 }
 
-describe('شاشة مدير المنصة: الشركات (/admin/companies)', () => {
-  it('تعرض بطاقات الإحصاء والجدول وعزل قائمة مدير المنصة في الشريط الجانبي', async () => {
-    renderPlatformApp('platform@reemlink.test', '/admin/home');
+const fill = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
 
-    // يُعاد توجيه مدير المنصة تلقائيًا إلى /admin/companies ولا يرى المساهمين أو لوحة الشركة
-    expect(await screen.findByText('[شركة 1]')).toBeTruthy();
-    expect(screen.getAllByText('إدارة المنصة').length).toBeGreaterThan(0);
-    expect(screen.getByText('412')).toBeTruthy();
-    expect(screen.getByText('23')).toBeTruthy();
-    expect(screen.getByText('4 نشطة · 1 موقوفة')).toBeTruthy();
-    expect(
-      screen.getByText('مدير المنصة يرى الشركات فقط، ولا يرى مساهميها أو أرقامهم المالية.'),
-    ).toBeTruthy();
-    expect(screen.queryByText('توزيع الأرباح')).toBeNull();
+describe('شركات مدير المنصة', () => {
+  beforeEach(() => resetCompaniesMock());
 
-    // البحث باسم الشركة
-    fireEvent.change(screen.getByPlaceholderText('بحث باسم الشركة'), {
-      target: { value: 'سلمى' },
-    });
-    expect(screen.getByText('[شركة 4]')).toBeTruthy();
-    expect(screen.queryByText('[شركة 1]')).toBeNull();
+  it('تعرض الأعداد وتصفّي بالبحث والحالة، ويُعاد مدير المنصة إليها من لوحة الشركة', async () => {
+    renderApp('/admin/home');
+    expect(await screen.findByText('الصفحة 1 من 4 • 64 شركة')).toBeTruthy();
+    expect(screen.getByText('60')).toBeTruthy();
+    fill('البحث في الشركات', 'الأفق');
+    fireEvent.change(screen.getByLabelText('حالة الشركة'), { target: { value: 'suspended' } });
+    expect(screen.getByText('عرض شركة واحدة')).toBeTruthy();
+    expect(screen.queryByText('شركة الأمان')).toBeNull();
   });
 
-  it('تمنع أدمن الشركة العادي من فتح شاشة شركات المنصة', () => {
-    useAuthStore.setState({
-      token: 'mock-admin-token',
-      role: 'admin',
-      user: { name: 'سامر خليل', email: 'super-a@reemlink.test' },
-      permissions: COMPANY_ADMIN_PERMISSIONS.filter((p) => p !== PERM.platformCompaniesView),
-    });
+  it('لا تفتح لأدمن الشركة', () => {
+    renderApp('/admin/companies', 'admin-a@reemlink.test');
+    expect(screen.getByText('company-home')).toBeTruthy();
+  });
 
-    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    render(
-      <QueryClientProvider client={qc}>
-        <MemoryRouter>
-          <CompaniesPage />
-        </MemoryRouter>
-      </QueryClientProvider>,
-    );
+  it('تنشئ شركة، وترفض المعرف المكرر', async () => {
+    const input = { name: 'شركة الروضة', slug: 'al-rawda', superAdminName: 'أحمد حسن', superAdminEmail: 'admin@al-rawda.example' };
+    await createPlatformCompany(input, 0);
+    await expect(createPlatformCompany(input, 0)).rejects.toMatchObject({ code: 'slug-taken' });
+  });
 
-    expect(screen.getByText('هذه الصفحة مخصصة لمدير المنصة فقط')).toBeTruthy();
+  it('تعرض مرحلة التنفيذ ثم النجاح', async () => {
+    renderApp('/admin/companies/new');
+    fill('اسم الشركة *', 'شركة الروضة');
+    fill('المعرف الفريد للشركة *', 'al-rawda');
+    fill('الاسم الكامل *', 'أحمد حسن');
+    fill('البريد الإلكتروني *', 'admin@al-rawda.example');
+    fireEvent.click(screen.getByRole('button', { name: 'إنشاء الشركة' }));
+    expect(await screen.findByText('جارٍ إنشاء الشركة')).toBeTruthy();
+    expect(await screen.findByText('تم إنشاء الشركة بنجاح', {}, { timeout: 4000 })).toBeTruthy();
+  });
+
+  it('لا توقف الشركة دون سبب، ثم توقفها وتعيد تفعيلها', async () => {
+    renderApp('/admin/companies/cmp-1');
+    fireEvent.click(await screen.findByRole('button', { name: 'إيقاف الشركة' }));
+    const confirm = screen.getByRole('button', { name: 'تأكيد إيقاف الشركة' }) as HTMLButtonElement;
+    expect(confirm.disabled).toBe(true);
+    fireEvent.blur(screen.getByLabelText('سبب الإيقاف *'));
+    expect(screen.getByText('يرجى إدخال سبب واضح قبل المتابعة.')).toBeTruthy();
+    fill('سبب الإيقاف *', 'طلب رسمي');
+    fireEvent.click(confirm);
+    expect(await screen.findByText('تم إيقاف الشركة بنجاح')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'إعادة تفعيل الشركة' }));
+    fill('سبب إعادة التفعيل *', 'تم التحقق');
+    fireEvent.click(screen.getByRole('button', { name: 'تأكيد إعادة التفعيل' }));
+    expect(await screen.findByText('تمت إعادة تفعيل الشركة بنجاح')).toBeTruthy();
+  });
+
+  it('لا تتابع استعادة الوصول دون إقرار التحقق، ثم توثّقها بعد التأكيد', async () => {
+    renderApp('/admin/companies/cmp-1/recovery');
+    const next = (await screen.findByRole('button', { name: 'متابعة الاستعادة' })) as HTMLButtonElement;
+    expect(next.disabled).toBe(true);
+    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(next);
+    fireEvent.click(screen.getByRole('button', { name: 'تأكيد المتابعة' }));
+    expect(await screen.findByText('تم توثيق إجراء المساعدة')).toBeTruthy();
   });
 });

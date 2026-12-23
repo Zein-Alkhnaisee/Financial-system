@@ -104,7 +104,7 @@
     "title": "Admins & Invitations",
     "notice": "Invite new members to the admin team, choose what each one can do, and track sent invitations in one place.",
     "inviteButton": "Invite Admin",
-    "superAdminBadge": "Super Admin",
+    "superAdminBadge": "Platform Admin",
     "allPermissions": "All permissions",
     "noPermissions": "No permissions",
     "loadingLabel": "Loading admins list",
@@ -144,8 +144,8 @@
       "invitationsDesc": "Invitations you send appear here with their status: awaiting acceptance, expired, or canceled."
     },
     "guard": {
-      "title": "Super Admin access only",
-      "body": "You don't have permission to manage admins and invitations. Contact your company's Super Admin if needed."
+      "title": "Platform Admin access only",
+      "body": "You don't have permission to manage admins and invitations. Contact the Platform Admin if needed."
     },
     "invitePage": {
       "title": "Invite a new admin and set permissions",
@@ -239,6 +239,14 @@
       "shareholders.create": {
         "label": "Add Shareholder",
         "description": "Create new shareholder accounts and edit their details."
+      },
+      "shareholders.invitations.view": {
+        "label": "View shareholder invitations",
+        "description": "See shareholder account activation invitations."
+      },
+      "shareholders.invitations.manage": {
+        "label": "Manage shareholder invitations",
+        "description": "Send, reissue or cancel a shareholder activation invitation."
       },
       "deposits.create": {
         "label": "Record Capital Deposit",
@@ -981,7 +989,7 @@
           "submit": "Add Currency",
           "duplicateError": "This currency already exists in your company.",
           "validation": {
-            "code": "Enter a valid code of 2 to 8 letters or digits.",
+            "code": "Enter a valid code of 3 to 10 English letters.",
             "name": "Enter the currency name.",
             "unit": "Enter the unit name."
           }
@@ -1627,7 +1635,7 @@
         "nameLabel": "Full name",
         "namePlaceholder": "Nour Qasem",
         "nameRequired": "Full name is required.",
-        "nameTooShort": "Enter a valid name of at least 2 characters.",
+        "nameTooShort": "Enter a name of 3 to 150 characters.",
         "phoneLabel": "Phone number",
         "phonePlaceholder": "944 123 456",
         "phoneHint": "Used by the shareholder to sign in to the app with an OTP code.",
@@ -2104,36 +2112,6 @@
       "beforeCol": "Before",
       "afterCol": "After",
       "readOnlyNote": "This log is read-only and cannot be edited or deleted."
-    }
-  },
-  "platformCompanies": {
-    "guardTitle": "Platform Admin access only",
-    "guardBody": "You do not have permission to view platform-level companies.",
-    "emptyTitle": "No companies registered yet",
-    "emptyBody": "Companies will appear here once provisioned on the platform.",
-    "noMatchTitle": "No matching companies",
-    "noMatchBody": "Try searching by another company name or Super Admin email.",
-    "searchLabel": "Search",
-    "searchPlaceholder": "Search by company name",
-    "count": "{{count}} companies",
-    "scopeNote": "Platform admins can view companies only, never their shareholders or financial figures.",
-    "kpis": {
-      "companies": "Companies",
-      "companiesHint": "{{active}} active · {{suspended}} suspended",
-      "shareholders": "Shareholders across companies",
-      "admins": "Admins"
-    },
-    "columns": {
-      "company": "Company",
-      "superAdmin": "Super Admin",
-      "shareholders": "Shareholders",
-      "admins": "Admins",
-      "createdAt": "Created at",
-      "status": "Status"
-    },
-    "statuses": {
-      "active": "Active",
-      "suspended": "Suspended"
     }
   }
 }

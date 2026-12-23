@@ -1,5 +1,7 @@
 import { env } from '@/configs/env';
+import { getCurrentLanguage } from '@/i18n';
 import { PATHS } from '@/configs/paths';
+import { PERM } from '@/configs/permissions';
 import { useAuthStore } from '@/store/authStore';
 import { ApiError } from './ApiError.ts';
 
@@ -22,6 +24,8 @@ interface RequestOptions {
   query?: Record<string, string | number | boolean | null | undefined>;
   /** false للمسارات العامة (دخول، استعادة، دعوات). الافتراضي true: يُرسل Bearer ويُعالج 401 مركزيًا */
   auth?: boolean;
+  /** توكن صريح لجلسة لم تُحفظ في المتجر (مثل إلغاء دخول مرفوض) */
+  token?: string;
   /** للعمليات المالية */
   idempotencyKey?: string;
   signal?: AbortSignal;
@@ -45,10 +49,11 @@ function buildUrl(path: string, query: RequestOptions['query']): string {
 
 /** 401 على طلب محمي: الجلسة انتهت أو أُلغيت. نمسحها محليًا ونحوّل لشاشة انتهاء الجلسة مرة واحدة */
 function handleUnauthorized() {
-  const { token, logout } = useAuthStore.getState();
+  const { token, permissions, logout } = useAuthStore.getState();
   if (!token) return;
   logout();
-  window.location.hash = `#${PATHS.admin.sessionExpired}`;
+  const platform = permissions?.includes(PERM.platformCompaniesView);
+  window.location.hash = `#${platform ? PATHS.platform.sessionExpired : PATHS.admin.sessionExpired}`;
 }
 
 /**
@@ -57,11 +62,12 @@ function handleUnauthorized() {
  */
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<ApiResponse<T>> {
   const { method = 'GET', body, query, auth = true, idempotencyKey, signal } = options;
-  const headers: Record<string, string> = { Accept: 'application/json' };
+  // بدونها يرسل المتصفح لغته هو، فتأتي رسائل الخادم بلغة غير لغة الواجهة
+  const headers: Record<string, string> = { Accept: 'application/json', 'Accept-Language': getCurrentLanguage() };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (idempotencyKey) headers['Idempotency-Key'] = idempotencyKey;
   if (auth) {
-    const token = useAuthStore.getState().token;
+    const token = options.token ?? useAuthStore.getState().token;
     if (token) headers.Authorization = `Bearer ${token}`;
   }
 
@@ -96,7 +102,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
       requestId,
       body: payload && typeof payload === 'object' ? (payload as Record<string, unknown>) : undefined,
     });
-    if (auth && response.status === 401) handleUnauthorized();
+    if (auth && !options.token && response.status === 401) handleUnauthorized();
     throw error;
   }
 

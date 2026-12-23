@@ -11,3 +11,10 @@ export function toStamp(iso: string | null | undefined): string {
 export function toDateOnly(iso: string | null | undefined): string {
   return toStamp(iso).slice(0, 10);
 }
+
+/** «+963 0944 123 456» ← «+963944123456» (E.164 كما يطلب الـ API). الصيغة الداخلة: المقدمة ثم مسافة ثم الرقم المحلي */
+export function toE164(phone: string): string {
+  const [dial, ...rest] = phone.trim().split(/\s+/);
+  if (!rest.length) return dial.replace(/(?!^\+)\D/g, '');
+  return `+${dial.replace(/\D/g, '')}${rest.join('').replace(/\D/g, '').replace(/^0+/, '')}`;
+}

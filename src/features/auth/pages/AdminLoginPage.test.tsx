@@ -126,7 +126,7 @@ describe('دخول الأدمن مع التحقق الثنائي', () => {
     expect(useAuthStore.getState().token).not.toBeNull();
   });
 
-  it.each(['limited@reemlink.test', 'super-a@reemlink.test'])('%s بلا تحقق ثنائي محفوظ: دخول مباشر بلا كود', async (email) => {
+  it.each(['limited@reemlink.test', 'admin-a@reemlink.test'])('%s بلا تحقق ثنائي محفوظ: دخول مباشر بلا كود', async (email) => {
     renderLogin();
     await submitPassword(email);
     await waitFor(() => expect(screen.getByText('admin-home')).toBeInTheDocument());

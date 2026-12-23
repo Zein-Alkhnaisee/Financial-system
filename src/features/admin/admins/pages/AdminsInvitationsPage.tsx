@@ -28,7 +28,7 @@ export function AdminsInvitationsPage() {
   const [params] = useSearchParams();
   const location = useLocation();
 
-  const canManage = can(PERM.securityView) && can(PERM.invitesManage);
+  const canManage = can(PERM.invitesManage);
   const preview = env.useMocks ? params.get('preview') : null;
   const scenario: AdminsScenario | undefined =
     preview === 'empty' ? 'empty' : preview === 'error' ? 'error' : undefined;
@@ -37,7 +37,7 @@ export function AdminsInvitationsPage() {
   const arrivedInvite = (location.state as { invited?: InviteAdminResult } | null)?.invited ?? null;
   const [activeTab, setActiveTab] = useState<ActiveTab>(arrivedInvite ? 'invitations' : 'admins');
   const [sentInvite, setSentInvite] = useState<InviteAdminResult | null>(arrivedInvite);
-  const openInvite = () => navigate(PATHS.admin.inviteAdmin);
+  const openInvite = () => navigate(PATHS.platform.inviteAdmin);
   const [editingAdmin, setEditingAdmin] = useState<AdminMember | null>(null);
   const [statusTarget, setStatusTarget] = useState<AdminMember | null>(null);
   const [twoFactorTarget, setTwoFactorTarget] = useState<AdminMember | null>(null);
@@ -84,7 +84,7 @@ export function AdminsInvitationsPage() {
   const inviteHeaderAction = useMemo(
     () =>
       canManage ? (
-        <Button variant="accent" size="sm" onClick={() => navigate(PATHS.admin.inviteAdmin)}>
+        <Button variant="accent" size="sm" onClick={() => navigate(PATHS.platform.inviteAdmin)}>
           <Plus size={15} aria-hidden="true" />
           {t('admins.inviteButton')}
         </Button>
@@ -99,7 +99,7 @@ export function AdminsInvitationsPage() {
         tone="warning"
         title={t('admins.guard.title')}
         action={
-          <Button variant="secondary" size="sm" onClick={() => navigate(PATHS.admin.home)}>
+          <Button variant="secondary" size="sm" onClick={() => navigate(PATHS.admin.companies)}>
             {t('common.backToHome')}
           </Button>
         }

@@ -14,7 +14,7 @@ import { WalletDetailsPage } from './WalletDetailsPage.tsx';
 
 vi.mock('@/configs/env', () => ({ env: { apiUrl: '', useMocks: true } }));
 
-function renderDetails(shareholderId: string, email = 'super-a@reemlink.test', search = '') {
+function renderDetails(shareholderId: string, email = 'admin-a@reemlink.test', search = '') {
   const session = mockAdminSession(email);
   useAuthStore.setState({
     token: session.token,
@@ -97,7 +97,7 @@ describe('صفحة تفاصيل المساهم (/admin/shareholders/:shareholder
   });
 
   it('الفتح عبر ?tab=statement يفتح مباشرةً على تبويب كشف الحساب الخاص بالمساهم', async () => {
-    renderDetails('sh-2', 'super-a@reemlink.test', '?tab=statement');
+    renderDetails('sh-2', 'admin-a@reemlink.test', '?tab=statement');
     expect((await screen.findAllByText('DEP-2026-000318')).length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: 'تصدير PDF' })).toBeInTheDocument();
   });

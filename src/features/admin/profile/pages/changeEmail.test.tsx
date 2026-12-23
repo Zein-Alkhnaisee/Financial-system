@@ -12,7 +12,7 @@ const fill = (label: string, value: string) => fireEvent.change(screen.getByLabe
 const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
 
 function signIn() {
-    const s = mockAdminSession('super-a@reemlink.test');
+    const s = mockAdminSession('admin-a@reemlink.test');
     useAuthStore.setState({ token: s.token, role: 'admin', user: s.user, permissions: s.permissions });
 }
 
@@ -31,7 +31,7 @@ describe('ChangeEmailPage', () => {
         fill('رمز التحقق', '000000');
         click('تأكيد البريد الإلكتروني الجديد');
         await screen.findByText('رمز التحقق غير صحيح.');
-        expect(useAuthStore.getState().user?.email).toBe('super-a@reemlink.test');
+        expect(useAuthStore.getState().user?.email).toBe('admin-a@reemlink.test');
         fill('رمز التحقق', '724915');
         click('تأكيد البريد الإلكتروني الجديد');
         await screen.findByRole('heading', { name: 'تم تغيير البريد الإلكتروني بنجاح' });
@@ -39,7 +39,7 @@ describe('ChangeEmailPage', () => {
     });
 
     it('يرفض البريد المطابق للحالي وكلمة المرور الفارغة', () => {
-        fill('البريد الإلكتروني الجديد', 'super-a@reemlink.test');
+        fill('البريد الإلكتروني الجديد', 'admin-a@reemlink.test');
         click('إرسال رمز التحقق');
         expect(screen.getByText('البريد الجديد مطابق للبريد الحالي.')).toBeInTheDocument();
         expect(screen.getByText('أدخل كلمة المرور الحالية.')).toBeInTheDocument();
@@ -50,7 +50,7 @@ describe('AdminSessionExpiredPage', () => {
     it('يعرض الحساب وينهي الجلسة', () => {
         signIn();
         render(
-            <MemoryRouter initialEntries={[{ pathname: '/x', state: { name: 'سامر خليل', email: 'super-a@reemlink.test' } }]}>
+            <MemoryRouter initialEntries={[{ pathname: '/x', state: { name: 'سامر خليل', email: 'admin-a@reemlink.test' } }]}>
                 <Routes><Route path="/x" element={<AdminSessionExpiredPage />} /></Routes>
             </MemoryRouter>,
         );

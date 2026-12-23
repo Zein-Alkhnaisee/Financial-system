@@ -1,0 +1,5 @@
+# روابط الإيميل من الخادم (/reset-password/{token}?email= و /invite/{token}) إلى مسارات HashRouter
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^(reset-password|invite)/([A-Za-z0-9._~-]+)/?$ /#/admin/$1/$2?%{QUERY_STRING} [NE,QSD,R=302,L]
+</IfModule>

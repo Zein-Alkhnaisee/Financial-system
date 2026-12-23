@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { AdminLayout } from '@/layouts/AdminLayout';
+import { PlatformLayout } from '@/layouts/PlatformLayout';
 import { mockAdminSession } from '@/mocks/adminSessions.mock';
 import { useAuthStore } from '@/store/authStore';
 import { resetAdminsMockState } from '../services/adminsApi.ts';
@@ -18,14 +18,14 @@ function renderPage(email: string, search = '') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={[`/admin/security${search}`]}>
+      <MemoryRouter initialEntries={[`/admin/platform/admins${search}`]}>
         <Routes>
-          <Route path="/admin" element={<AdminLayout />}>
-            <Route path="home" element={<p>admin-home</p>} />
-            <Route path="security" element={<AdminsInvitationsPage />} />
-            <Route path="security/invite" element={<InviteAdminPage />} />
-            <Route path="security/admins/:adminId" element={<AdminDetailsPage />} />
+          <Route element={<PlatformLayout />}>
+            <Route path="/admin/platform/admins" element={<AdminsInvitationsPage />} />
+            <Route path="/admin/platform/admins/invite" element={<InviteAdminPage />} />
+            <Route path="/admin/platform/admins/:adminId" element={<AdminDetailsPage />} />
           </Route>
+          <Route path="/admin/home" element={<p>admin-home</p>} />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
@@ -38,8 +38,8 @@ describe('AdminsInvitationsPage', () => {
     resetAdminsMockState();
   });
 
-  it('سوبر أدمن: يعرض قائمة الأدمن والدعوات مع شارة السوبر أدمن دون قائمة إجراءات له', async () => {
-    renderPage('super-a@reemlink.test');
+  it('مدير المنصة: يعرض قائمة الأدمن والدعوات مع شارة السوبر أدمن دون قائمة إجراءات له', async () => {
+    renderPage('platform@reemlink.test');
 
     expect(screen.getByRole('heading', { name: 'الأدمن والدعوات' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'دعوة أدمن' })).toBeInTheDocument();
@@ -56,14 +56,14 @@ describe('AdminsInvitationsPage', () => {
     expect(screen.getByRole('button', { name: 'إجراءات رنا الحسن' })).toBeInTheDocument();
   });
 
-  it('أدمن عادي: يرى تنبيه أن الصفحة للسوبر أدمن فقط', () => {
-    renderPage('limited@reemlink.test');
-    expect(screen.getByText('هذه الصفحة للسوبر أدمن فقط')).toBeInTheDocument();
+  it('أدمن الشركة لا يصل للصفحة: يُعاد إلى لوحة شركته', () => {
+    renderPage('admin-a@reemlink.test');
+    expect(screen.getByText('admin-home')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'دعوة أدمن' })).toBeNull();
   });
 
   it('دعوة أدمن جديد: يتحقق من الحقول ثم يضيف الدعوة ويعرضها في تبويب الدعوات', async () => {
-    renderPage('super-a@reemlink.test');
+    renderPage('platform@reemlink.test');
     await screen.findByText('super-a@reemlink.test');
 
     fireEvent.click(screen.getByRole('button', { name: 'دعوة أدمن' }));
@@ -91,7 +91,7 @@ describe('AdminsInvitationsPage', () => {
   });
 
   it('تعديل صلاحيات وإيقاف حساب أدمن عادي', async () => {
-    renderPage('super-a@reemlink.test');
+    renderPage('platform@reemlink.test');
     await screen.findByText('رامي عيسى');
 
     fireEvent.click(screen.getByRole('button', { name: 'إجراءات رامي عيسى' }));
@@ -116,7 +116,7 @@ describe('AdminsInvitationsPage', () => {
   });
 
   it('دعوة أدمن: يرفض بريدًا له دعوة بانتظار القبول ويعرض الخطأ تحت الحقل', async () => {
-    renderPage('super-a@reemlink.test');
+    renderPage('platform@reemlink.test');
     await screen.findByText('super-a@reemlink.test');
 
     fireEvent.click(screen.getByRole('button', { name: 'دعوة أدمن' }));
@@ -132,7 +132,7 @@ describe('AdminsInvitationsPage', () => {
   });
 
   it('صفحة التفاصيل: تفتح من القائمة وتعرض الهوية والأرقام والعمليات وسجل الحساب', async () => {
-    renderPage('super-a@reemlink.test');
+    renderPage('platform@reemlink.test');
     await screen.findByText('rana@example.com');
 
     fireEvent.click(screen.getByRole('button', { name: 'إجراءات رنا الحسن' }));
@@ -155,12 +155,12 @@ describe('AdminsInvitationsPage', () => {
     expect(await screen.findByText('تم إيقاف حساب رنا الحسن.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'إعادة تفعيل الحساب' })).toBeInTheDocument();
     expect(screen.getByText('هذا الحساب موقوف')).toBeInTheDocument();
-    expect(screen.getByText(/أوقفه سامر خليل في/)).toBeInTheDocument();
+    expect(screen.getByText(/أوقفه وسيم حداد في/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'إعادة تعيين التحقق الثنائي' })).toBeNull();
   });
 
   it('النقر على سطر الأدمن يفتح صفحة تفاصيله، والنقر على ⋯ لا يفعل', async () => {
-    renderPage('super-a@reemlink.test');
+    renderPage('platform@reemlink.test');
     await screen.findByText('rami@example.com');
 
     fireEvent.click(screen.getByRole('button', { name: 'إجراءات رامي عيسى' }));
@@ -172,7 +172,7 @@ describe('AdminsInvitationsPage', () => {
   });
 
   it('قائمة الأدمن: قفل «عرض المساهمين» عند اختيار ما يعتمد عليه، وإعادة تعيين التحقق الثنائي', async () => {
-    renderPage('super-a@reemlink.test');
+    renderPage('platform@reemlink.test');
     await screen.findByText('rana@example.com');
 
     fireEvent.click(screen.getByRole('button', { name: 'إجراءات رنا الحسن' }));
@@ -198,7 +198,7 @@ describe('AdminsInvitationsPage', () => {
   });
 
   it('تبويب الدعوات: الحالات، وإلغاء دعوة بانتظار القبول يجعلها «ملغاة»', async () => {
-    renderPage('super-a@reemlink.test');
+    renderPage('platform@reemlink.test');
     await screen.findByText('super-a@reemlink.test');
 
     fireEvent.click(screen.getByRole('tab', { name: /الدعوات/ }));
@@ -224,7 +224,7 @@ describe('AdminsInvitationsPage', () => {
   });
 
   it('تبويب الدعوات: إعادة الإرسال برابط جديد تعيد الدعوة المنتهية إلى «بانتظار القبول» وتعرض الرابط', async () => {
-    renderPage('super-a@reemlink.test');
+    renderPage('platform@reemlink.test');
     await screen.findByText('super-a@reemlink.test');
     fireEvent.click(screen.getByRole('tab', { name: /الدعوات/ }));
 
@@ -241,7 +241,7 @@ describe('AdminsInvitationsPage', () => {
   });
 
   it('إعادة تعيين التحقق الثنائي لأدمن: حوار يشرح الآثار ثم تأكيد، ولا يظهر الإجراء للسوبر أدمن', async () => {
-    renderPage('super-a@reemlink.test');
+    renderPage('platform@reemlink.test');
     await screen.findByText('رنا الحسن');
 
     fireEvent.click(screen.getByRole('button', { name: 'إجراءات رنا الحسن' }));
@@ -262,20 +262,20 @@ describe('AdminsInvitationsPage', () => {
   });
 
   it('حالة التحميل (?preview=loading): يعرض هيكل تحميل الأدمن داخل البطاقة مع بقاء التبويبات', () => {
-    renderPage('super-a@reemlink.test', '?preview=loading');
+    renderPage('platform@reemlink.test', '?preview=loading');
     expect(screen.getByRole('status', { name: 'جارٍ تحميل قائمة الأدمن' })).toHaveAttribute('aria-busy', 'true');
     expect(screen.getByRole('tab', { name: /الأدمن/ })).toBeInTheDocument();
   });
 
   it('حالة الخطأ (?preview=error): يعرض رسالة تعذّر تحميل قائمة الأدمن وزر إعادة المحاولة', async () => {
-    renderPage('super-a@reemlink.test', '?preview=error');
+    renderPage('platform@reemlink.test', '?preview=error');
     expect(await screen.findByText('تعذّر تحميل قائمة الأدمن')).toBeInTheDocument();
     expect(screen.getByText('تحقّق من اتصال الإنترنت ثم أعد المحاولة.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'إعادة المحاولة' })).toBeInTheDocument();
   });
 
   it('صفحة التفاصيل: تعرض الجلسات النشطة ويمكن إنهاء جلسة بعد التأكيد', async () => {
-    renderPage('super-a@reemlink.test');
+    renderPage('platform@reemlink.test');
     await screen.findByText('rana@example.com');
     fireEvent.click(screen.getByRole('button', { name: 'إجراءات رنا الحسن' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'عرض التفاصيل' }));

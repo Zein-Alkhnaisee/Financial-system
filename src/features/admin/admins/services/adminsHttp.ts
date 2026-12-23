@@ -1,4 +1,4 @@
-import { ApiError, apiRequest, toDateOnly, toStamp } from '@/api';
+import { ApiError, apiRequest, toDateOnly, toE164, toStamp } from '@/api';
 import type { Permission } from '@/configs/permissions';
 import type {
   AdminDetails,
@@ -121,7 +121,7 @@ export async function sendInvitation(input: InviteAdminInput): Promise<InviteAdm
   try {
     const { data } = await apiRequest<ApiInvitation>('/admin/invitations', {
       method: 'POST',
-      body: { name: input.name.trim(), email: input.email.trim(), phone: input.phone || undefined, permissions: input.permissions },
+      body: { name: input.name.trim(), email: input.email.trim(), phone: input.phone ? toE164(input.phone) : undefined, permissions: input.permissions },
     });
     return { invitation: toInvitation(data), inviteUrl: data.invite_url ?? '' };
   } catch (error) {

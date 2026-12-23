@@ -13,7 +13,7 @@ import { SettingsPage } from './SettingsPage.tsx';
 vi.mock('@/configs/env', () => ({ env: { apiUrl: '', useMocks: true } }));
 
 function renderSettings(options?: { email?: string; search?: string }) {
-  const email = options?.email ?? 'super-a@reemlink.test';
+  const email = options?.email ?? 'admin-a@reemlink.test';
   const session = mockAdminSession(email);
   useAuthStore.setState({
     token: session.token,
@@ -59,7 +59,7 @@ describe('SettingsPage', () => {
     expect(screen.getByLabelText('الحد الأدنى للسحب (USD)')).toHaveValue('100.00');
     expect(screen.getByText('دولار أمريكي')).toBeInTheDocument();
     expect(screen.getByText('لا تُوقَف')).toBeInTheDocument();
-    expect(screen.getByText('4 أدمن نشطون · دعوتان بانتظار القبول')).toBeInTheDocument();
+    expect(screen.queryByText(/أدمن نشطون/)).toBeNull();
   });
 
   it('تغيير مهلة السحب يطلب تأكيدًا ثم يحفظ ويعرض إشعار نجاح', async () => {

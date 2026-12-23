@@ -1,0 +1,51 @@
+/* هوية لوحة مدير المنصة (Figma: 00 — Components · Platform). تعيد تعريف التوكنات داخل نطاقها فقط. التصميم فاتح فقط */
+.rl-platform {
+  --bg: #F5F6FD;
+  --surface: #FFFFFF;
+  --surface-2: #F2F6FB;
+  --border: #DFE4F0;
+  --border-control: #C6D3E5;
+  --text: #15213C;
+  --heading: #15213C;
+  --text-muted: #596479;
+  --primary: #1551AC;
+  --primary-hover: #124690;
+  --primary-text: #1551AC;
+  --primary-soft: #EBF2FC;
+  --focus-ring: #1551AC;
+  --accent: #F7BC46;
+  --success: #216C51;
+  --success-soft: #E8F3ED;
+  --warning: #805E16;
+  --warning-soft: #FFF5D9;
+  --danger: #B93D50;
+  --danger-soft: #FBEFF1;
+  --info: #1551AC;
+  --info-soft: #EBF2FC;
+  --radius-sm: 14px;
+  --radius-md: 20px;
+  color-scheme: light;
+  color: var(--text);
+}
+.rl-platform [data-rl-field] { gap: 6px; }
+.rl-platform [data-rl-field] > label { font-weight: 600; }
+.rl-platform input:disabled { background: var(--surface-2); border-color: var(--border); color: var(--text-muted); }
+.rl-platform [role="alertdialog"] { --primary-hover: var(--primary); max-width: 520px; gap: 20px; border: 0; padding: 28px; }
+.rl-platform [role="alertdialog"] h2 { font-size: 24px; line-height: 35px; font-weight: 700; }
+.rl-platform [role="alertdialog"] button { height: 44px; min-width: 120px; justify-content: center; border-radius: 16px; font-weight: 600; }
+/* نافذتا إيقاف الشركة وإعادة تفعيلها (PA04 / PA05) */
+.rl-platform [role="alertdialog"].rl-status-dialog { max-width: 590px; }
+.rl-platform [role="alertdialog"] [data-dialog-close] { height: 32px; min-width: 32px; width: 32px; }
+.rl-platform [role="alertdialog"] [data-rl-field] { gap: 12px; }
+.rl-platform [role="alertdialog"] textarea { min-height: 104px; resize: none; padding: 14px; font-size: 14px; }
+.rl-platform [role="alertdialog"] button:disabled:not([data-dialog-close]) { opacity: 1; border-color: transparent; background: #e3e7ef; color: #8791a2; }
+.rl-platform [role="alertdialog"] .rl-confirm-danger:enabled { border-color: var(--danger); background: var(--danger); color: #fff; }
+.rl-platform [role="alertdialog"] .rl-confirm-wide { min-width: 208px; }
+.rl-platform [role="alertdialog"] .rl-confirm-wide + button { min-width: 130px; }
+.rl-platform div:has(> [role="alertdialog"]) { background: rgb(15 33 68 / 0.48); backdrop-filter: none; }
+.rl-platform [role="alertdialog"] [data-rl-field] > label { font-weight: 700; }
+.rl-platform [role="alertdialog"] button:disabled { box-shadow: none; }
+@media (max-width: 480px) {
+  .rl-platform [role="alertdialog"] .rl-confirm-wide,
+  .rl-platform [role="alertdialog"] .rl-confirm-wide + button { flex: 1 1 0; min-width: 0; }
+}

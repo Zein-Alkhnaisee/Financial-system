@@ -18,11 +18,6 @@ export const PATHS = {
     requests: '/admin/requests',
     /** إدارة المدفوعات المخطط لها (مؤقت، بانتظار اعتماد مورد الدفع) */
     plannedPayments: '/admin/planned-payments',
-    security: '/admin/security',
-    /** صفحة دعوة أدمن جديد وتحديد صلاحياته */
-    inviteAdmin: '/admin/security/invite',
-    /** تفاصيل أدمن: `${adminDetails}/:adminId` — استخدم adminDetailsPath(id) */
-    adminDetails: '/admin/security/admins',
     auditLogs: '/admin/audit-logs',
     companies: '/admin/companies',
     settings: '/admin/settings',
@@ -33,6 +28,18 @@ export const PATHS = {
     /** معارض حالات الواجهة (وضع المحاكاة فقط) */
     uiStates: '/admin/ui-states',
     uiConfirmations: '/admin/ui-confirmations',
+  },
+  /** لوحة مدير المنصة (الشركات نفسها على PATHS.admin.companies) */
+  platform: {
+    login: '/admin/platform/login',
+    forgotPassword: '/admin/platform/forgot-password',
+    resetPassword: '/admin/platform/reset-password',
+    sessionExpired: '/admin/platform/session-expired',
+    account: '/admin/platform/account',
+    newCompany: '/admin/companies/new',
+    /** الأدمن والدعوات؛ تفاصيل أدمن: adminDetailsPath(id) */
+    admins: '/admin/platform/admins',
+    inviteAdmin: '/admin/platform/admins/invite',
   },
   shareholder: {
     base: '/app',
@@ -52,7 +59,7 @@ export const adminRequestPath = (requestId: string) =>
   `${PATHS.admin.requests}/${encodeURIComponent(requestId)}`;
 
 /** مسار صفحة تفاصيل أدمن */
-export const adminDetailsPath = (adminId: string) => `${PATHS.admin.adminDetails}/${encodeURIComponent(adminId)}`;
+export const adminDetailsPath = (adminId: string) => `${PATHS.platform.admins}/${encodeURIComponent(adminId)}`;
 
 export const shareholderEditPath = (shareholderId: string) =>
   `${shareholderDetailsPath(shareholderId)}/edit`;
@@ -69,3 +76,7 @@ export const shareholderDetailsPath = (shareholderId: string) =>
 
 /** مسار صفحة تفاصيل حدث تدقيق */
 export const auditLogPath = (entryId: string) => `${PATHS.admin.auditLogs}/${encodeURIComponent(entryId)}`;
+
+export const platformCompanyPath = (companyId: string) => `${PATHS.admin.companies}/${encodeURIComponent(companyId)}`;
+export const platformCompanyHistoryPath = (companyId: string) => `${platformCompanyPath(companyId)}/history`;
+export const platformCompanyRecoveryPath = (companyId: string) => `${platformCompanyPath(companyId)}/recovery`;

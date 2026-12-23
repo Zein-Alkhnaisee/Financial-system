@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Alert, Amount, Button } from '@/ui';
 import { AsyncState } from '@/components';
-import { PATHS, adminDetailsPath, shareholderDetailsPath } from '@/configs/paths';
+import { PATHS, shareholderDetailsPath } from '@/configs/paths';
 import { PERM } from '@/configs/permissions';
 import { useCan } from '@/hooks/useCan';
 import { useHeaderActions, useHeaderMeta } from '@/layouts/DashboardLayout';
@@ -93,9 +93,7 @@ export function AuditLogDetailsPage() {
   const targetHref = entry
     ? entry.targetKind === 'shareholder' && entry.targetId
       ? shareholderDetailsPath(entry.targetId)
-      : entry.targetKind === 'admin' && entry.targetId
-        ? adminDetailsPath(entry.targetId)
-        : null
+      : null
     : null;
 
   return (

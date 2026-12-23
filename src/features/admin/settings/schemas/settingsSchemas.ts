@@ -20,7 +20,7 @@ export const addCurrencySchema = z.object({
     .string()
     .trim()
     .transform((v) => toWesternDigits(v).toUpperCase())
-    .refine((v) => /^[A-Z0-9]{2,8}$/.test(v), { message: 'code' }),
-  name: z.string().trim().min(2, { message: 'name' }),
-  unit: z.string().trim().min(2, { message: 'unit' }),
+    .refine((v) => /^[A-Z]{3,10}$/.test(v), { message: 'code' }),
+  name: z.string().trim().min(2, { message: 'name' }).max(50, { message: 'name' }),
+  unit: z.string().trim().min(1, { message: 'unit' }).max(20, { message: 'unit' }),
 });

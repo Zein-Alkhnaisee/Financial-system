@@ -23,5 +23,5 @@ var STATUS = {
 export function StatusBadge(props) {
   var s = STATUS[props.status] || ['neutral', props.status];
   var live = props.status === 'pending' || props.status === 'processing';
-  return h('span', { className: 'inline-flex items-center gap-1.5 rounded-full px-2.5 text-xs/5 font-medium whitespace-nowrap before:size-1.5 before:rounded-full before:bg-current ' + (live ? 'before:animate-status-pulse ' : '') + TONE[s[0]] }, props.label || s[1]);
+  return h('span', { className: 'inline-flex items-center gap-1.5 rounded-full px-2.5 text-xs/5 font-medium whitespace-nowrap before:size-1.5 before:rounded-full before:bg-current ' + (live ? 'before:animate-status-pulse ' : '') + TONE[s[0]] + (props.className ? ' ' + props.className : '') }, props.label || s[1]);
 }

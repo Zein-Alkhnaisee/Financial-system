@@ -1,6 +1,5 @@
 import { useState, type ReactNode } from 'react';
 import {
-  ArrowLeft,
   CalendarPlus,
   Check,
   ChevronDown,
@@ -416,19 +415,6 @@ export function AccountTimeline({ rows }: { rows: AdminAccountEvent[] }) {
         );
       })}
     </ol>
-  );
-}
-
-export function AuditLink({ href }: { href: string }) {
-  const { t } = useTranslation();
-  return (
-    <a
-      href={href}
-      className="inline-flex w-fit items-center gap-1.5 rounded-md px-1 py-0.5 text-sm font-medium text-primary-text no-underline transition-colors hover:bg-primary-soft"
-    >
-      {t('admins.detailsPage.viewAllAudit')}
-      <ArrowLeft size={15} strokeWidth={2} className="ltr:rotate-180" aria-hidden="true" />
-    </a>
   );
 }
 

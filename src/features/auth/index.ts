@@ -4,6 +4,8 @@ export { AdminResetPasswordPage } from './pages/AdminResetPasswordPage.tsx';
 export { AdminAcceptInvitePage } from './pages/AdminAcceptInvitePage.tsx';
 export { ShareholderLoginPage } from './pages/ShareholderLoginPage.tsx';
 export { AdminSessionExpiredPage } from './pages/AdminSessionExpiredPage.tsx';
+export { loginAdmin, requestPasswordReset, resetPassword, revokeAdminSession, validateResetToken } from './services/adminAuthService.ts';
+export { verifyBackupCode, verifyTotpCode } from './services/adminTwoFactorService.ts';
 export { AdminAuthSplit } from './components/AdminAuthShell.tsx';
 export { moveTwoFactorAccount } from './mocks/twoFactorAccount.mock.ts';
 export { AuthNotice } from './components/AuthNotice.tsx';

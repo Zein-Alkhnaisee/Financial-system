@@ -16,7 +16,6 @@ import {
   AdminNotice,
   AdminSessionsCard,
   AdminPermissionsCard,
-  AuditLink,
   DETAILS_CARD,
   OperationsTable,
 } from '../components/AdminDetailsSections.tsx';
@@ -33,7 +32,7 @@ export function AdminDetailsPage() {
   const navigate = useNavigate();
   const can = useCan();
   const { adminId = '' } = useParams();
-  const canManage = can(PERM.securityView) && can(PERM.invitesManage);
+  const canManage = can(PERM.invitesManage);
 
   const [tab, setTab] = useState<DetailsTab>('operations');
   const [editOpen, setEditOpen] = useState(false);
@@ -64,8 +63,7 @@ export function AdminDetailsPage() {
       ? {
           title: admin.name,
           breadcrumb: [
-            { label: t('nav.home'), href: `#${PATHS.admin.home}` },
-            { label: t('nav.security'), href: `#${PATHS.admin.security}` },
+            { label: t('nav.security'), href: `#${PATHS.platform.admins}` },
             { label: admin.name },
           ],
         }
@@ -79,8 +77,8 @@ export function AdminDetailsPage() {
   const headerActions = useMemo(
     () =>
       editable ? (
-        <div className="flex items-center gap-2">
-          <Button variant="secondary" size="sm" onClick={() => navigate(PATHS.admin.security)}>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="secondary" size="sm" onClick={() => navigate(PATHS.platform.admins)}>
             {t('admins.invitePage.back')}
           </Button>
           {!suspended && (
@@ -122,7 +120,7 @@ export function AdminDetailsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [editable, suspended, twoFactorEnabled, t, navigate],
   );
-  useHeaderActions(headerActions);
+  const hasHeaderSlot = useHeaderActions(headerActions);
 
   if (!canManage) {
     return (
@@ -155,7 +153,7 @@ export function AdminDetailsPage() {
         title: t('admins.detailsPage.notFoundTitle'),
         description: t('admins.detailsPage.notFoundBody'),
         action: (
-          <Button variant="secondary" onClick={() => navigate(PATHS.admin.security)}>
+          <Button variant="secondary" onClick={() => navigate(PATHS.platform.admins)}>
             {t('admins.detailsPage.backToList')}
           </Button>
         ),
@@ -163,6 +161,7 @@ export function AdminDetailsPage() {
     >
       {details && admin && (
         <div className="flex flex-col gap-4 sm:gap-5">
+          {!hasHeaderSlot && headerActions && <div className="flex justify-end">{headerActions}</div>}
           {admin.status === 'suspended' && (
             <Alert tone="warning" title={t('admins.detailsPage.suspendedTitle')}>
               {details.suspension
@@ -198,7 +197,6 @@ export function AdminDetailsPage() {
                 {tab === 'operations' ? t('admins.detailsPage.operationsHint') : t('admins.detailsPage.accountHint')}
               </p>
               {tab === 'operations' ? <OperationsTable rows={details.operations} /> : <AccountTimeline rows={details.accountEvents} />}
-              <AuditLink href={`#${PATHS.admin.auditLogs}?admin=${encodeURIComponent(admin.id)}`} />
             </div>
           </section>
         </div>

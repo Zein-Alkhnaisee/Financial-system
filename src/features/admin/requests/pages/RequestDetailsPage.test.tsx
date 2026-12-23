@@ -10,7 +10,7 @@ import { RequestDetailsPage } from './RequestDetailsPage.tsx';
 vi.mock('@/configs/env', () => ({ env: { apiUrl: '', useMocks: true } }));
 
 function renderDetails(id: string) {
-  const session = mockAdminSession('super-a@reemlink.test');
+  const session = mockAdminSession('admin-a@reemlink.test');
   useAuthStore.setState({
     token: session.token,
     role: 'admin',

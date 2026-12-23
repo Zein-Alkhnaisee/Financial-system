@@ -11,7 +11,7 @@ export function Textarea(props) {
     h('label', { className: FIELD_LABEL, htmlFor: props.id }, props.label),
     h('textarea', Object.assign({
       id: props.id, className: fieldInput(props.error, 'w-full min-h-24 resize-y py-2'), rows: props.rows || 4, maxLength: props.maxLength,
-      value: props.value, defaultValue: props.defaultValue, placeholder: props.placeholder, required: props.required,
+      value: props.value, defaultValue: props.defaultValue, placeholder: props.placeholder, required: props.required, onBlur: props.onBlur,
       onChange: function (e) { if (props.value == null) st[1](e.target.value); if (props.onChange) props.onChange(e); }
     }, describe(props))),
     (message || props.maxLength) ? h('div', { className: 'flex justify-between gap-2' },
