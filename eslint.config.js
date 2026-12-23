@@ -28,6 +28,11 @@ export default [
     },
   },
   {
+    // سكربتات Node (مثل scripts/api-smoke.mjs)
+    files: ['scripts/**/*.mjs'],
+    languageOptions: { ecmaVersion: 2022, sourceType: 'module', globals: { ...globals.node } },
+  },
+  {
     files: ['src/ui/**'],
     rules: {
       'no-var': 'off',
