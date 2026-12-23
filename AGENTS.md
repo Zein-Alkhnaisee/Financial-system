@@ -24,7 +24,7 @@ npm run build:admin   # Production admin build -> dist/admin
 npm run build:web     # Production shareholder build -> dist/web
 ```
 
-- **Staging deploy:** `.github/workflows/deploy-staging.yml` — push to `staging` → lint/typecheck/test → FTP upload `dist/admin` → `staging-dashboard-finance.reemlink.com`, `dist/web` → `staging-finance.reemlink.com`. Secrets: `{ADMIN,WEB}_FTP_{SERVER,USERNAME,PASSWORD,DIR}`.
+- **Staging deploy:** `.github/workflows/deploy-staging.yml` — push to `staging` → lint/typecheck/test → FTP upload `dist/admin` → `staging-dashboard-finance.reemlink.com`, `dist/web` → `staging-finance.reemlink.com`. Secrets: `{ADMIN,WEB}_FTP_{SERVER,USERNAME,PASSWORD,DIR}`. Admin build runs with `VITE_USE_MOCKS=false` + `VITE_API_URL=https://staging-financial-api.reemlink.com/api/v1` (backend CORS verified 2026-12-23 for both staging domains); shareholder build stays mock. Real mode: routes without an API (`mockOnly()` in `admin.routes.tsx`) render `NotConnectedPage`; dashboard shows its own not-connected state.
 
 ---
 
@@ -132,6 +132,8 @@ Defined in `src/mocks/adminSessions.mock.ts`:
 ---
 
 ## 7. Recent Change Log (Keep Last ~10 Entries)
+
+- **2026-12-23 (real API on staging):** CORS enabled by backend. `deploy-staging.yml` builds admin with real API. Unwired admin routes → `NotConnectedPage` (`src/components`) via `mockOnly()`; `AdminLayout` stops polling requests in real mode. Repos: `origin` = personal, `company` = org (push to `company staging` triggers deploy). Merge of colleague's cleanup removed legacy duplicates (old `dashboard/DashboardPage.tsx` etc.) and the 7 old failing tests.
 
 - **2026-12-22 (API wiring, staging):** Spec: `https://staging-financial-api.reemlink.com/openapi/v1.json` (public; `/swagger/v1/swagger.json` is 401). Real mode (`VITE_USE_MOCKS=false`) wired for: admin login/logout (`revokeAdminSession`)/forgot/reset, public invitation view+accept (accept does NOT log in → login with notice `invite-accepted`), admins list/details/suspend/activate/permissions PATCH, invitations create/list/resend/cancel (`admins/services/adminsHttp.ts`), audit logs list/detail/actions with server-side `action/from/to` (`audit-logs/services/auditLogsHttp.ts`; entries carry `actionLabel`, diffs built from `before/after`). Auth session mapping `sessionFromProfile`: platform admin → `[platformCompaniesView]`, super admin → all `COMPANY_ADMIN_PERMISSIONS`, others → API keys as-is (`PERM` values now match the server catalog verified on staging 2026-12-22: `shareholders.update`, `deposits.create`, `reports.view` (= statements/reports), `distributions.view/create`, `requests.view/process`; `invites.manage`/`security.view`/`platform.companies.view` are UI-only. `ASSIGNABLE_PERMISSIONS`/`PERMISSION_DEPENDENCIES` mirror the catalog `requires`; `PermissionPicker` is still static but in sync, `fetchPermissionCatalog` exists). `npm run api:smoke` (scripts/api-smoke.mjs; env `SMOKE_EMAIL`/`SMOKE_PASSWORD`/`SMOKE_MUTATE`) exercises every wired endpoint. Not in API (stay mock / hidden in real mode): 2FA, first-login temp password, admin sessions list/end, admin operations/events, change email/password, shareholders/capital/profits/requests/statements/settings/dashboard/companies. Reset/invite links also accepted as `/admin/reset-password/:token`, `/admin/accept-invite/:token`, `/admin/invite/:token`. Backend CORS sends no `Access-Control-Allow-Origin` (needed for prod/Electron; dev uses proxy). Password rules: UI keeps stricter Figma rules (10+ for reset) which satisfy the API (8+ letter+digit).
 

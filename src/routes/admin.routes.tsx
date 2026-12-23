@@ -1,5 +1,6 @@
+import type { ComponentType } from 'react';
 import { Navigate } from 'react-router-dom';
-import { NotFoundPage } from '@/components';
+import { NotConnectedPage, NotFoundPage } from '@/components';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { AdminSessionGuard } from '@/layouts/AdminLayout/AdminSessionGuard.tsx';
 import { env } from '@/configs/env';
@@ -7,6 +8,11 @@ import { PATHS } from '@/configs/paths';
 import { RoleRoute } from './RoleRoute.tsx';
 
 const { base, login, forgotPassword, resetPassword, acceptInvite, sessionExpired, home } = PATHS.admin;
+
+/** شاشات بلا endpoint بعد: مع الـ API الفعلي تُستبدل بصفحة «غير متاح بعد» (المحاكاة تعرضها كما هي) */
+const mockOnly = (load: () => Promise<ComponentType>) => async () => ({
+  Component: env.useMocks ? await load() : NotConnectedPage,
+});
 
 // الشاشات تُحمَّل عند الحاجة، فتصير ملف JS منفصل لكل شاشة
 export const adminRoutes = [
@@ -31,20 +37,20 @@ export const adminRoutes = [
             children: [
               { index: true, element: <Navigate to={home} replace /> },
               { path: 'home', lazy: async () => ({ Component: (await import('@/features/admin/dashboard')).DashboardPage }) },
-              { path: 'shareholders', lazy: async () => ({ Component: (await import('@/features/admin/shareholders')).ShareholdersPage }) },
-              { path: 'shareholders/new', lazy: async () => ({ Component: (await import('@/features/admin/shareholders')).AddShareholderPage }) },
-              { path: 'shareholders/:shareholderId', lazy: async () => ({ Component: (await import('@/features/admin/shareholders')).ShareholderDetailsPage }) },
-              { path: 'shareholders/:shareholderId/edit', lazy: async () => ({ Component: (await import('@/features/admin/shareholders')).EditShareholderPage }) },
-              { path: 'shareholders/:shareholderId/deposit', lazy: async () => ({ Component: (await import('@/features/admin/shareholders')).DepositCapitalPage }) },
-              { path: 'shareholders/:shareholderId/adjustment', lazy: async () => ({ Component: (await import('@/features/admin/shareholders')).AdjustmentPage }) },
-              { path: 'shareholders/:shareholderId/wallets/:currency', lazy: async () => ({ Component: (await import('@/features/admin/shareholders')).WalletDetailsPage }) },
-              { path: 'capital-analysis', lazy: async () => ({ Component: (await import('@/features/admin/capital-analysis')).CapitalAnalysisPage }) },
-              { path: 'statements', lazy: async () => ({ Component: (await import('@/features/admin/statements')).StatementsPage }) },
-              { path: 'profits', lazy: async () => ({ Component: (await import('@/features/admin/profits')).NewProfitDistributionPage }) },
-              { path: 'profits/new', lazy: async () => ({ Component: (await import('@/features/admin/profits')).NewProfitDistributionPage }) },
-              { path: 'profits/history', lazy: async () => ({ Component: (await import('@/features/admin/profits')).DistributionHistoryPage }) },
-              { path: 'requests/:requestId', lazy: async () => ({ Component: (await import('@/features/admin/requests')).RequestDetailsPage }) },
-              { path: 'requests', lazy: async () => ({ Component: (await import('@/features/admin/requests')).AdminRequestsPage }) },
+              { path: 'shareholders', lazy: mockOnly(async () => (await import('@/features/admin/shareholders')).ShareholdersPage) },
+              { path: 'shareholders/new', lazy: mockOnly(async () => (await import('@/features/admin/shareholders')).AddShareholderPage) },
+              { path: 'shareholders/:shareholderId', lazy: mockOnly(async () => (await import('@/features/admin/shareholders')).ShareholderDetailsPage) },
+              { path: 'shareholders/:shareholderId/edit', lazy: mockOnly(async () => (await import('@/features/admin/shareholders')).EditShareholderPage) },
+              { path: 'shareholders/:shareholderId/deposit', lazy: mockOnly(async () => (await import('@/features/admin/shareholders')).DepositCapitalPage) },
+              { path: 'shareholders/:shareholderId/adjustment', lazy: mockOnly(async () => (await import('@/features/admin/shareholders')).AdjustmentPage) },
+              { path: 'shareholders/:shareholderId/wallets/:currency', lazy: mockOnly(async () => (await import('@/features/admin/shareholders')).WalletDetailsPage) },
+              { path: 'capital-analysis', lazy: mockOnly(async () => (await import('@/features/admin/capital-analysis')).CapitalAnalysisPage) },
+              { path: 'statements', lazy: mockOnly(async () => (await import('@/features/admin/statements')).StatementsPage) },
+              { path: 'profits', lazy: mockOnly(async () => (await import('@/features/admin/profits')).NewProfitDistributionPage) },
+              { path: 'profits/new', lazy: mockOnly(async () => (await import('@/features/admin/profits')).NewProfitDistributionPage) },
+              { path: 'profits/history', lazy: mockOnly(async () => (await import('@/features/admin/profits')).DistributionHistoryPage) },
+              { path: 'requests/:requestId', lazy: mockOnly(async () => (await import('@/features/admin/requests')).RequestDetailsPage) },
+              { path: 'requests', lazy: mockOnly(async () => (await import('@/features/admin/requests')).AdminRequestsPage) },
               { path: 'security', lazy: async () => ({ Component: (await import('@/features/admin/admins')).AdminsInvitationsPage }) },
               ...(env.useMocks
                 ? [
@@ -52,20 +58,20 @@ export const adminRoutes = [
                     { path: 'ui-confirmations', lazy: async () => ({ Component: (await import('@/features/design-system-preview')).ConfirmationsShowcasePage }) },
                   ]
                 : []),
-              { path: 'planned-payments', lazy: async () => ({ Component: (await import('@/features/admin/planned-payments')).PlannedPaymentsPage }) },
+              { path: 'planned-payments', lazy: mockOnly(async () => (await import('@/features/admin/planned-payments')).PlannedPaymentsPage) },
               { path: 'security/invite', lazy: async () => ({ Component: (await import('@/features/admin/admins')).InviteAdminPage }) },
               { path: 'security/admins/:adminId', lazy: async () => ({ Component: (await import('@/features/admin/admins')).AdminDetailsPage }) },
               { path: 'audit-logs', lazy: async () => ({ Component: (await import('@/features/admin/audit-logs')).AuditLogsPage }) },
               { path: 'audit-logs/:entryId', lazy: async () => ({ Component: (await import('@/features/admin/audit-logs')).AuditLogDetailsPage }) },
-              { path: 'companies', lazy: async () => ({ Component: (await import('@/features/admin/companies')).CompaniesPage }) },
-              { path: 'settings', lazy: async () => ({ Component: (await import('@/features/admin/settings')).SettingsPage }) },
-              { path: 'two-factor', lazy: async () => ({ Component: (await import('@/features/admin/profile')).TwoFactorPage }) },
-              { path: 'profile', lazy: async () => ({ Component: (await import('@/features/admin/profile')).ProfilePage }) },
+              { path: 'companies', lazy: mockOnly(async () => (await import('@/features/admin/companies')).CompaniesPage) },
+              { path: 'settings', lazy: mockOnly(async () => (await import('@/features/admin/settings')).SettingsPage) },
+              { path: 'two-factor', lazy: mockOnly(async () => (await import('@/features/admin/profile')).TwoFactorPage) },
+              { path: 'profile', lazy: mockOnly(async () => (await import('@/features/admin/profile')).ProfilePage) },
               { path: '*', element: <NotFoundPage /> },
             ],
           },
           // خارج AdminLayout: شاشة كاملة بلا شريط جانبي
-          { path: 'change-email', lazy: async () => ({ Component: (await import('@/features/admin/profile')).ChangeEmailPage }) },
+          { path: 'change-email', lazy: mockOnly(async () => (await import('@/features/admin/profile')).ChangeEmailPage) },
         ],
       },
     ],

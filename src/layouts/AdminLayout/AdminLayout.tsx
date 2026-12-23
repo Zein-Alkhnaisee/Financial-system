@@ -5,6 +5,7 @@ import { useAdminRequestsSummary } from '@/features/admin/requests';
 import { TwoFactorRecommendation } from '@/features/auth/components/TwoFactorRecommendation.tsx';
 import { DashboardLayout } from '@/layouts/DashboardLayout';
 import { ADMIN_NAV, PLATFORM_NAV } from '@/configs/navigation';
+import { env } from '@/configs/env';
 import { PERM, can } from '@/configs/permissions';
 import { PATHS } from '@/configs/paths';
 import { useAuthStore } from '@/store/authStore';
@@ -23,7 +24,8 @@ export function AdminLayout() {
   const firstName = user?.name?.trim().split(/\s+/)[0] ?? '';
   const isPlatformAdmin = can(permissions, PERM.platformCompaniesView);
 
-  const canProcessRequests = !isPlatformAdmin && can(permissions, PERM.requestsProcess);
+  // لا endpoint للطلبات بعد: لا نستطلعه مع الـ API الفعلي
+  const canProcessRequests = env.useMocks && !isPlatformAdmin && can(permissions, PERM.requestsProcess);
   const requestsSummary = useAdminRequestsSummary(canProcessRequests);
   const pendingIds = useMemo(
     () => requestsSummary.data?.pendingIds ?? [],

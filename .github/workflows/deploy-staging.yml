@@ -36,10 +36,12 @@ jobs:
             build: build:admin
             dist: dist/admin/
             secret: ADMIN # staging-dashboard-finance.reemlink.com
+            mocks: 'false' # لوحة الأدمن تتصل بالـ API الفعلي
           - name: shareholders
             build: build:web
             dist: dist/web/
             secret: WEB # staging-finance.reemlink.com
+            mocks: 'true' # بوابة المساهم: لا API لها بعد
     name: deploy ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4
@@ -49,6 +51,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run ${{ matrix.build }}
+        env:
+          VITE_USE_MOCKS: ${{ matrix.mocks }}
+          VITE_API_URL: https://staging-financial-api.reemlink.com/api/v1
 
       - name: Upload to Hostinger (FTP)
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
