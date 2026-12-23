@@ -1,0 +1,62 @@
+name: Deploy Staging (Hostinger)
+
+# كل push على فرع staging: فحص، ثم بناء النسختين ورفعهما على Hostinger عبر FTP.
+on:
+  push:
+    branches: [staging]
+  workflow_dispatch:
+
+# نشر واحد بنفس الوقت؛ أي push جديد يلغي النشر القديم اللي لسا شغال.
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.16
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+
+  deploy:
+    needs: verify
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: dashboard
+            build: build:admin
+            dist: dist/admin/
+            secret: ADMIN # staging-dashboard-finance.reemlink.com
+          - name: shareholders
+            build: build:web
+            dist: dist/web/
+            secret: WEB # staging-finance.reemlink.com
+    name: deploy ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.16
+          cache: npm
+      - run: npm ci
+      - run: npm run ${{ matrix.build }}
+
+      - name: Upload to Hostinger (FTP)
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets[format('{0}_FTP_SERVER', matrix.secret)] }}
+          username: ${{ secrets[format('{0}_FTP_USERNAME', matrix.secret)] }}
+          password: ${{ secrets[format('{0}_FTP_PASSWORD', matrix.secret)] }}
+          server-dir: ${{ secrets[format('{0}_FTP_DIR', matrix.secret)] }}
+          local-dir: ${{ matrix.dist }}
+          # إذا فشل الاتصال غيّرها إلى ftp
+          protocol: ftps

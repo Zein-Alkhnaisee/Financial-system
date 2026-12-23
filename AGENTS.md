@@ -24,6 +24,8 @@ npm run build:admin   # Production admin build -> dist/admin
 npm run build:web     # Production shareholder build -> dist/web
 ```
 
+- **Staging deploy:** `.github/workflows/deploy-staging.yml` — push to `staging` → lint/typecheck/test → FTP upload `dist/admin` → `staging-dashboard-finance.reemlink.com`, `dist/web` → `staging-finance.reemlink.com`. Secrets: `{ADMIN,WEB}_FTP_{SERVER,USERNAME,PASSWORD,DIR}`.
+
 ---
 
 ## 2. Non-Negotiable Project Rules
