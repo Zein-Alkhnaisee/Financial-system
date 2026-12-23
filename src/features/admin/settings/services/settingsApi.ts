@@ -1,4 +1,5 @@
 import { env } from '@/configs/env';
+import { createCurrency, fetchCompanySettings, setCurrencyActive } from './settingsHttp.ts';
 import { INITIAL_COMPANY_SETTINGS } from '../mocks/settings.mock.ts';
 import type {
   AddCurrencyInput,
@@ -36,9 +37,9 @@ export function resetSettingsMockState() {
   mockSettings = cloneSettings(INITIAL_COMPANY_SETTINGS);
 }
 
-// TODO: ربط الدوال بالـ API الفعلي. بدونه (VITE_USE_MOCKS=false) تفشل بخطأ.
+// الفعلي (VITE_USE_MOCKS=false): العملات عبر settingsHttp.ts. سياسات السحب وحذف العملة غير متوفرة في الخادم.
 export async function getCompanySettings(scenario?: SettingsScenario): Promise<CompanySettingsData> {
-  if (!env.useMocks) throw new SettingsApiError('settings-api-not-connected', 'not-connected');
+  if (!env.useMocks) return fetchCompanySettings();
   await wait();
   if (scenario === 'error') throw new Error('settings-preview-error');
   return cloneSettings(mockSettings);
@@ -55,7 +56,14 @@ export async function updateWithdrawalSettings(input: WithdrawalSettings): Promi
 }
 
 export async function addCompanyCurrency(input: AddCurrencyInput): Promise<CompanyCurrency> {
-  if (!env.useMocks) throw new SettingsApiError('settings-api-not-connected', 'not-connected');
+  if (!env.useMocks) {
+    try {
+      return await createCurrency(input);
+    } catch (error) {
+      if ((error as Error).message === 'CURRENCY_EXISTS') throw new SettingsApiError('duplicate-currency', 'duplicate-currency', 'code');
+      throw error;
+    }
+  }
   await wait();
   const normalizedCode = input.code.trim().toUpperCase();
   const exists = mockSettings.currencies.some((c) => c.code.toUpperCase() === normalizedCode);
@@ -81,7 +89,7 @@ export async function toggleCompanyCurrencyStatus(
   currencyId: string,
   status: CurrencyStatus,
 ): Promise<CompanyCurrency> {
-  if (!env.useMocks) throw new SettingsApiError('settings-api-not-connected', 'not-connected');
+  if (!env.useMocks) return setCurrencyActive(currencyId, status);
   await wait();
   const target = mockSettings.currencies.find((c) => c.id === currencyId);
   if (!target) throw new SettingsApiError('currency-not-found', 'not-found');

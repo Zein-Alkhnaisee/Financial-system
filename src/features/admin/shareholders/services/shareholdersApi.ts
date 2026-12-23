@@ -1,3 +1,4 @@
+import { PhoneTakenError, postShareholder } from './shareholdersHttp.ts';
 import { env } from '@/configs/env';
 import { addAmounts, subtractAmounts } from '@/features/shareholder/requests/utils/moneyMath';
 import type { Currency } from '@/types/money';
@@ -124,12 +125,17 @@ export async function getShareholdersOverview(
   return scenario === 'empty' ? MOCK_SHAREHOLDERS_EMPTY : cloneOverview(mockOverviewState);
 }
 
-/** TODO: POST /admin/shareholders */
+/** POST /admin/shareholders (الفعلي عبر shareholdersHttp.ts) */
 export async function createShareholder(
   input: CreateShareholderInput,
 ): Promise<CreatedShareholderResult> {
   if (!env.useMocks) {
-    throw new Error('POST /admin/shareholders غير موصول بعد');
+    try {
+      return await postShareholder(input);
+    } catch (error) {
+      if (error instanceof PhoneTakenError) throw new DuplicateShareholderPhoneError(error.existingId, error.existingName);
+      throw error;
+    }
   }
   await wait();
 

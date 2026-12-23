@@ -15,6 +15,8 @@ export const PERM = {
   distributionsView: 'distributions.view',
   profitsDistribute: 'distributions.create',
   requestsView: 'requests.view',
+  exchangeRatesView: 'exchange_rates.view',
+  exchangeRatesManage: 'exchange_rates.manage',
   requestsProcess: 'requests.process',
   invitesManage: 'invites.manage',
   securityView: 'security.view',

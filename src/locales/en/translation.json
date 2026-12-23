@@ -272,6 +272,14 @@
         "label": "View Requests",
         "description": "Browse shareholder requests."
       },
+      "exchange_rates.view": {
+        "label": "View Exchange Rates",
+        "description": "Browse currency-to-USD exchange rates."
+      },
+      "exchange_rates.manage": {
+        "label": "Manage Exchange Rates",
+        "description": "Update currency exchange rates."
+      },
       "requests.process": {
         "label": "Process Requests",
         "description": "Review shareholder requests and approve or reject them."

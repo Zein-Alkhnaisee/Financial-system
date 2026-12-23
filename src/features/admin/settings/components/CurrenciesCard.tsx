@@ -1,3 +1,4 @@
+import { env } from '@/configs/env';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, ResponsiveDataTable, StatusBadge, type ResponsiveColumn } from '@/ui';
@@ -49,7 +50,7 @@ export function CurrenciesCard({
         label: t('settings.company.currencies.columns.shareholdersCount'),
         render: (row) => (
           <bdi dir="ltr" className="font-medium text-heading tabular-nums">
-            {row.shareholdersWithBalance}
+            {env.useMocks ? row.shareholdersWithBalance : '—'}
           </bdi>
         ),
       },
@@ -76,7 +77,8 @@ export function CurrenciesCard({
             );
           }
           const busy = busyCurrencyId === row.id;
-          const canDelete = row.shareholdersWithBalance === 0;
+          // الحذف غير متاح في الخادم (العملات توقف فقط)
+          const canDelete = env.useMocks && row.shareholdersWithBalance === 0;
           return (
             <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
               {row.status === 'active' ? (

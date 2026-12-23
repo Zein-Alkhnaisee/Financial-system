@@ -3,11 +3,12 @@
 //   node scripts/api-smoke.mjs                      ← المسارات العامة فقط
 //   SMOKE_EMAIL=... SMOKE_PASSWORD=... node scripts/api-smoke.mjs        ← + المحمية (قراءة فقط)
 //   ... SMOKE_MUTATE=1 node scripts/api-smoke.mjs   ← + دورة دعوة كاملة (إنشاء، إعادة إرسال، إلغاء)
+//   ... SMOKE_CREATE_SHAREHOLDER=1 ...               ← + إضافة مساهم تجريبي (لا يُحذف من الخادم!)
 // متغيرات: API_URL (الافتراضي staging)، SMOKE_ADMIN_ID (يجرّب إيقاف/تفعيل هذا الأدمن، مع SMOKE_MUTATE)
 import { readFileSync } from 'node:fs';
 
 const API = (process.env.API_URL ?? 'https://staging-financial-api.reemlink.com/api/v1').replace(/\/+$/, '');
-const { SMOKE_EMAIL: EMAIL, SMOKE_PASSWORD: PASSWORD, SMOKE_MUTATE: MUTATE, SMOKE_ADMIN_ID: ADMIN_ID } = process.env;
+const { SMOKE_EMAIL: EMAIL, SMOKE_PASSWORD: PASSWORD, SMOKE_MUTATE: MUTATE, SMOKE_ADMIN_ID: ADMIN_ID, SMOKE_CREATE_SHAREHOLDER: CREATE_SH } = process.env;
 
 let pass = 0;
 let fail = 0;
@@ -40,7 +41,7 @@ const short = (r) => `[${r.status} ${r.json?.code ?? ''}]`;
 function permKeysInProject() {
   try {
     const src = readFileSync(new URL('../src/configs/permissions.ts', import.meta.url), 'utf8');
-    return [...src.matchAll(/:\s*'([a-z]+\.[a-z.]+)'/g)].map((m) => m[1]);
+    return [...src.matchAll(/:\s*'([a-z_]+\.[a-z_.]+)'/g)].map((m) => m[1]);
   } catch { return []; }
 }
 
@@ -118,6 +119,15 @@ if (!EMAIL || !PASSWORD) {
       check('GET /admin/audit-logs/{id}', r.status === 200 && r.json?.data?.id === first.id, short(r));
     } else skip('GET /admin/audit-logs/{id}', 'السجل فارغ أو بلا صلاحية');
 
+    r = await call('GET', '/admin/currencies', { query: { include_inactive: 1 } });
+    check('GET /admin/currencies', r.status === 200 && Array.isArray(r.json?.data), short(r));
+    const currencies = r.json?.data ?? [];
+    console.log(`    العملات: ${currencies.map((c) => `${c.code}${c.is_active ? '' : '(موقوفة)'}`).join(', ')}`);
+    check('USD موجودة ونشطة', currencies.some((c) => c.code === 'USD' && c.is_active), '');
+
+    r = await call('GET', '/admin/exchange-rates');
+    check('GET /admin/exchange-rates', r.status === 200 || r.status === 403, short(r));
+
     console.log('\n== تعديلية ==');
     if (!MUTATE) {
       skip('دورة الدعوة وإيقاف/تفعيل الأدمن', 'ضع SMOKE_MUTATE=1 (تُنشئ بيانات حقيقية على الـ staging)');
@@ -136,6 +146,16 @@ if (!EMAIL || !PASSWORD) {
         r = await call('POST', `/admin/invitations/${id}/cancel`);
         check('POST /admin/invitations/{id}/cancel', r.status === 200 && r.json?.data?.status === 'cancelled', short(r));
       }
+      if (CREATE_SH) {
+        const phone = `+9639${String(Date.now()).slice(-8)}`;
+        const body = { full_name: 'مساهم فحص آلي', phone, joined_at: new Date().toISOString().slice(0, 10), notes: 'smoke', capital: [{ currency: 'USD', amount: '1.00' }] };
+        const key = `smoke-${Date.now()}`;
+        const res = await fetch(`${API}/admin/shareholders`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, 'Idempotency-Key': key }, body: JSON.stringify(body) });
+        const j = await res.json().catch(() => null);
+        check('POST /admin/shareholders', res.status === 201 && j?.data?.wallets?.length === 1, `[${res.status} ${j?.code ?? ''}]`);
+        r = await call('POST', '/admin/shareholders', { body });
+        check('POST /admin/shareholders بلا Idempotency-Key ← رفض', r.status >= 400, short(r));
+      } else skip('POST /admin/shareholders', 'ضع SMOKE_CREATE_SHAREHOLDER=1 (مساهم لا يُحذف)');
       if (ADMIN_ID) {
         r = await call('POST', `/admin/admins/${ADMIN_ID}/suspend`);
         check('POST /admin/admins/{id}/suspend', r.status === 200 && r.json?.data?.is_active === false, short(r));

@@ -94,6 +94,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
       errors: err.errors,
       retryAfter: Number.isFinite(retry) && retry > 0 ? retry : undefined,
       requestId,
+      body: payload && typeof payload === 'object' ? (payload as Record<string, unknown>) : undefined,
     });
     if (auth && response.status === 401) handleUnauthorized();
     throw error;

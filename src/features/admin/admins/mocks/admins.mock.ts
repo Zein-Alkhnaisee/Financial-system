@@ -25,6 +25,8 @@ export const ASSIGNABLE_PERMISSIONS: readonly AssignablePermissionOption[] = [
   { key: PERM.requestsView, group: 'finance', label: 'عرض الطلبات', description: 'الاطلاع على طلبات المساهمين.' },
   { key: PERM.requestsProcess, group: 'finance', label: 'معالجة الطلبات', description: 'الموافقة على الطلبات أو رفضها وتأكيد التسليم.' },
   { key: PERM.reportsView, group: 'finance', label: 'التقارير وكشف الحساب', description: 'عرض التقارير والمؤشرات وإصدار كشوفات الحساب.' },
+  { key: PERM.exchangeRatesView, group: 'finance', label: 'عرض أسعار التحويل', description: 'الاطلاع على أسعار تحويل العملات إلى الدولار.' },
+  { key: PERM.exchangeRatesManage, group: 'finance', label: 'إدارة أسعار التحويل', description: 'تحديث أسعار تحويل العملات.' },
   { key: PERM.auditView, group: 'finance', label: 'عرض سجل التدقيق', description: 'الاطلاع على سجل العمليات والتعديلات.' },
 ];
 
@@ -43,6 +45,7 @@ export const PERMISSION_DEPENDENCIES: Partial<Record<Permission, readonly Permis
   ],
   [PERM.distributionsView]: [PERM.profitsDistribute],
   [PERM.requestsView]: [PERM.requestsProcess],
+  [PERM.exchangeRatesView]: [PERM.exchangeRatesManage],
 };
 
 export const PERMISSION_GROUPS: readonly PermissionGroupKey[] = ['shareholders', 'finance'];

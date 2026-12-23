@@ -20,6 +20,7 @@ import { useCan } from '@/hooks/useCan';
 import { useHeaderActions, useHeaderMeta } from '@/layouts/DashboardLayout';
 import { useAuthStore } from '@/store/authStore';
 import type { Currency } from '@/types/money';
+import { useActiveCurrencies } from '../hooks/useActiveCurrencies.ts';
 import { currencyLabel, normalizeAmountInput } from '@/utils';
 import {
   createShareholder,
@@ -29,7 +30,6 @@ import {
   type InitialDeposit,
 } from '../services/shareholdersApi.ts';
 
-const CURRENCIES: Currency[] = ['USD', 'EUR', 'GOLD'];
 const CARD = 'flex flex-col gap-4 rounded-md border border-border bg-surface p-4 shadow-card sm:p-6';
 /** رقم مساهم موجود في البيانات التجريبية، لمعاينة حالة التكرار (02.01) */
 const DUPLICATE_PREVIEW_PHONE = '944 100 246';
@@ -112,6 +112,7 @@ export function AddShareholderPage() {
 
   const fullPhone = formatFullPhone(countryCode, nationalPhone);
   const usedCurrencies = rows.map((r) => r.currency);
+  const { codes: CURRENCIES, labelOf: currencyName } = useActiveCurrencies();
   const freeCurrency = CURRENCIES.find((c) => !usedCurrencies.includes(c));
 
   function showDuplicate(existing: { id: string; name: string }) {
@@ -440,7 +441,7 @@ export function AddShareholderPage() {
               }
               options={CURRENCIES.filter(
                 (c) => c === row.currency || !usedCurrencies.includes(c),
-              ).map((c) => ({ value: c, label: t(`shareholders.addWizard.step2.currencies.${c}`) }))}
+              ).map((c) => ({ value: c, label: currencyName(c) }))}
             />
             <TextField
               id={`add-sh-amount-${row.id}`}
@@ -499,7 +500,7 @@ export function AddShareholderPage() {
             {pendingDeposits?.map((d) => (
               <li key={d.currency} className="flex items-baseline justify-between gap-2">
                 <span className="text-capital">
-                  {t(`shareholders.addWizard.step2.currencies.${d.currency}`)}
+                  {currencyName(d.currency)}
                 </span>
                 <Amount
                   value={d.amount}

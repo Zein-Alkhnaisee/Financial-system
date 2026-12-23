@@ -1,3 +1,4 @@
+import { env } from '@/configs/env';
 import { useEffect, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -122,11 +123,14 @@ export function CompanySettingsTab({ previewLoading, scenario }: CompanySettings
     >
       {data && (
         <div className="flex flex-col gap-5">
-          <WithdrawalSettingsCard
-            withdrawal={data.withdrawal}
-            isSaving={saveWithdrawal.isPending}
-            onSave={handleSaveWithdrawal}
-          />
+          {/* سياسات السحب لا endpoint لها بعد: تُخفى مع الـ API الفعلي */}
+          {env.useMocks && (
+            <WithdrawalSettingsCard
+              withdrawal={data.withdrawal}
+              isSaving={saveWithdrawal.isPending}
+              onSave={handleSaveWithdrawal}
+            />
+          )}
 
           <CurrenciesCard
             currencies={data.currencies}
