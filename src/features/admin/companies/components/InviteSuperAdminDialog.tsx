@@ -49,7 +49,7 @@ export function InviteSuperAdminDialog({ company, mode, invitee, onClose, onSent
     <ConfirmDialog
       open
       id="invite-super-admin"
-      className="rl-invite-dialog"
+      className="rl-dialog-wide"
       confirmClassName="rl-confirm-wide"
       title={copy.title}
       confirmLabel={copy.confirm}
@@ -61,8 +61,8 @@ export function InviteSuperAdminDialog({ company, mode, invitee, onClose, onSent
       <div className="flex flex-col gap-4 text-text">
         <p className="m-0 text-sm text-text-muted">{copy.text}</p>
         {mode === 'resend' && invitee && (
-          <div>
-            <div className="text-xs font-medium text-text-muted">البريد الإلكتروني{invitee.fromRequest && ' (كما في طلب الإنشاء)'}</div>
+          <div className="rounded-sm bg-surface-2 px-4 py-3">
+            <div className="text-[13px] text-text-muted">البريد الإلكتروني{invitee.fromRequest && ' (كما في طلب الإنشاء)'}</div>
             <bdi dir="ltr" className="font-bold break-all text-heading">{invitee.email}</bdi>
           </div>
         )}

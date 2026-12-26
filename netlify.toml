@@ -1,0 +1,8 @@
+# نسخة عرض ببيانات تجريبية بلا باك: لوحة الأدمن وبوابة المساهم في موقع واحد
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22.16.0"
+  VITE_USE_MOCKS = "true"

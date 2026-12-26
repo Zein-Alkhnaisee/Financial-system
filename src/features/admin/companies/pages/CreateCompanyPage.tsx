@@ -1,13 +1,11 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import { TextField } from '@/ui';
 import { isApiError } from '@/api';
 import { PATHS, platformCompanyRequestPath } from '@/configs/paths';
-import { useHeaderMeta } from '@/layouts/DashboardLayout/HeaderActionsContext.tsx';
-import { PlatformAlert, PlatformButton, SectionHeading, platformInput } from '@/features/platform';
-import { CARD, PageHeading } from '../components/CompanyUi.tsx';
+import { BankCard, PlatformAlert, PlatformButton, PlatformPage, Tile, platformInput } from '@/features/platform';
 import { createCompanySchema } from '../schemas/companySchemas.ts';
 import { createCompany } from '../services/provisioningApi.ts';
 import type { CreateCompanyInput } from '../types/companies.types.ts';
@@ -38,7 +36,6 @@ function serverFieldErrors(error: unknown): Array<[keyof CreateCompanyInput, str
 export function CreateCompanyPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  useHeaderMeta({ title: 'إضافة شركة جديدة', breadcrumb: [{ label: 'الشركات', href: `#${PATHS.admin.companies}` }, { label: 'إضافة شركة' }] });
   const { control, handleSubmit, setError } = useForm<CreateCompanyInput>({
     resolver: zodResolver(createCompanySchema),
     defaultValues: { name: '', slug: '', superAdminName: '', superAdminEmail: '' },
@@ -55,41 +52,55 @@ export function CreateCompanyPage() {
   const toList = () => navigate(PATHS.admin.companies);
   const generalError = create.isError && serverFieldErrors(create.error).length === 0;
 
-  const fields = (list: FieldConfig[]) => (
-    <div className="grid items-start gap-5 min-[640px]:grid-cols-2">
-      {list.map((f) => (
-        <Controller key={f.name} name={f.name} control={control} render={({ field, fieldState }) => (
-          <TextField id={f.name} name={f.name} label={f.label} hint={f.hint} placeholder={f.placeholder} type={f.type} dir={f.ltr ? 'ltr' : undefined} autoComplete="off" inputClassName={platformInput(!!fieldState.error)} error={fieldState.error?.message} value={field.value} onChange={field.onChange} />
-        )} />
-      ))}
-    </div>
+  const typed = useWatch({ control });
+
+  const section = (title: string, text: string, list: FieldConfig[]) => (
+    <fieldset className="m-0 min-w-0 border-0 p-0">
+      <legend className="p-0 text-lg leading-[1.55] font-bold text-heading">{title}</legend>
+      <p className="m-0 mb-5 text-sm/6 text-text-muted">{text}</p>
+      <div className="grid items-start gap-5 min-[1280px]:grid-cols-2">
+        {list.map((f) => (
+          <Controller key={f.name} name={f.name} control={control} render={({ field, fieldState }) => (
+            <TextField id={f.name} name={f.name} label={f.label} hint={f.hint} placeholder={f.placeholder} type={f.type} dir={f.ltr ? 'ltr' : undefined} autoComplete="off" inputClassName={platformInput(!!fieldState.error)} error={fieldState.error?.message} value={field.value} onChange={field.onChange} />
+          )} />
+        ))}
+      </div>
+    </fieldset>
   );
 
   return (
-    <>
-      <PageHeading
-        title="إضافة شركة جديدة"
-        subtitle="أنشئ شركة مستقلة، وتُرسل دعوة التفعيل إلى السوبر أدمن الخاص بها."
-        action={<PlatformButton variant="secondary" className="w-45" onClick={toList}>العودة إلى الشركات</PlatformButton>}
-      />
-      <form onSubmit={handleSubmit((values) => create.mutate(values))} noValidate className={`${CARD} flex flex-col gap-5 p-4 min-[640px]:p-6`}>
-        <SectionHeading title="بيانات الشركة" text="الحقول المعلّمة بعلامة النجمة (*) إلزامية." />
-        {fields(COMPANY_FIELDS)}
-        <div className="border-t border-border" />
-        <SectionHeading title="بيانات السوبر أدمن" text="المسؤول الأول عن الشركة. حسابه ضمن هذه الشركة فقط." />
-        {fields(ADMIN_FIELDS)}
-        <PlatformAlert tone="info" title="كيف يدخل السوبر أدمن؟">تصله دعوة على بريده صالحة 48 ساعة، ويضع كلمة مروره بنفسه. يملك جميع صلاحيات إدارة شركته تلقائيًا.</PlatformAlert>
-        {generalError && (
-          <PlatformAlert title="تعذر إرسال الطلب">
-            {isApiError(create.error) ? create.error.message : 'حدث خطأ غير متوقع.'} يمكنك إعادة الإرسال بأمان، فالبيانات نفسها لا تنشئ طلبًا ثانيًا.
-          </PlatformAlert>
-        )}
-        <div className="border-t border-border" />
-        <div className="flex flex-wrap gap-3">
-          <PlatformButton type="submit" variant="primary" className="w-45" loading={create.isPending}>إنشاء الشركة</PlatformButton>
-          <PlatformButton variant="secondary" className="w-29" onClick={toList}>إلغاء</PlatformButton>
-        </div>
-      </form>
-    </>
+    <PlatformPage
+      crumbs={[{ label: 'الشركات', href: `#${PATHS.admin.companies}` }, { label: 'إضافة شركة' }]}
+      title="إضافة شركة جديدة"
+      subtitle="أنشئ شركة مستقلة، وتُرسل دعوة التفعيل إلى السوبر أدمن الخاص بها."
+      actions={<PlatformButton variant="secondary" onClick={toList}>العودة إلى الشركات</PlatformButton>}
+      card={
+        <BankCard
+          title={typed.name?.trim() || 'اسم الشركة'}
+          code={typed.slug?.trim() || 'company-name'}
+          state={typed.name?.trim() && typed.slug?.trim() ? 'active' : 'blank'}
+          footLabel="السوبر أدمن"
+          foot={typed.superAdminName?.trim() || '—'}
+        />
+      }
+      aside={<PlatformAlert tone="info" title="كيف يدخل السوبر أدمن؟">تصله دعوة على بريده صالحة 48 ساعة، ويضع كلمة مروره بنفسه. يملك جميع صلاحيات إدارة شركته تلقائيًا.</PlatformAlert>}
+    >
+      <Tile>
+        <form onSubmit={handleSubmit((values) => create.mutate(values))} noValidate className="flex flex-col gap-7">
+          {section('بيانات الشركة', 'الحقول المعلّمة بعلامة النجمة (*) إلزامية.', COMPANY_FIELDS)}
+          <div className="border-t border-border" />
+          {section('بيانات السوبر أدمن', 'المسؤول الأول عن الشركة. حسابه ضمن هذه الشركة فقط.', ADMIN_FIELDS)}
+          {generalError && (
+            <PlatformAlert title="تعذر إرسال الطلب">
+              {isApiError(create.error) ? create.error.message : 'حدث خطأ غير متوقع.'} يمكنك إعادة الإرسال بأمان، فالبيانات نفسها لا تنشئ طلبًا ثانيًا.
+            </PlatformAlert>
+          )}
+          <div className="flex flex-wrap gap-3 max-[479px]:[&>button]:flex-1">
+            <PlatformButton type="submit" variant="primary" className="min-w-44" loading={create.isPending}>إنشاء الشركة</PlatformButton>
+            <PlatformButton variant="secondary" onClick={toList}>إلغاء</PlatformButton>
+          </div>
+        </form>
+      </Tile>
+    </PlatformPage>
   );
 }

@@ -8,8 +8,8 @@ import { PlatformAlert } from '@/features/platform';
 export function ReasonDialog<T>({ id, title, subject, intro, label, placeholder, confirmLabel, cancelLabel = 'رجوع', danger, notice, action, onDone, onFailed, onClose }: {
   id: string;
   title: string;
-  /** اسم الشركة المعنية */
-  subject?: string;
+  /** الشركة المعنية */
+  subject?: ReactNode;
   intro?: string;
   label: string;
   placeholder: string;
@@ -34,7 +34,7 @@ export function ReasonDialog<T>({ id, title, subject, intro, label, placeholder,
       open
       showClose
       id={id}
-      className="rl-status-dialog"
+      className="rl-dialog-wide"
       confirmClassName={`rl-confirm-wide ${danger ? 'rl-confirm-danger' : ''}`}
       title={title}
       confirmLabel={confirmLabel}
@@ -45,7 +45,7 @@ export function ReasonDialog<T>({ id, title, subject, intro, label, placeholder,
       onCancel={onClose}
     >
       <div className="flex flex-col gap-4.5 text-text">
-        {subject && <strong className="text-[17px] text-heading">{subject}</strong>}
+        {subject}
         {intro && <p className="m-0 text-sm text-text-muted">{intro}</p>}
         {notice}
         {run.isError && <PlatformAlert title="تعذر تنفيذ الإجراء">{failure}</PlatformAlert>}

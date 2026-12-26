@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { isApiError } from '@/api';
 import { PlatformAlert } from '@/features/platform';
 import { changeCompanyStatus } from '../services/companiesApi.ts';
+import { CompanyName, cardState } from './CompanyUi.tsx';
 import type { PlatformCompany } from '../types/companies.types.ts';
 import { ReasonDialog } from './ReasonDialog.tsx';
 
@@ -49,7 +50,7 @@ export function CompanyStatusDialog({ company, action, onClose, onDone }: {
     <ReasonDialog
       id="company-status"
       title={copy.title}
-      subject={company.name}
+      subject={<CompanyName name={company.name} slug={company.slug} state={cardState(company)} />}
       label={copy.label}
       placeholder={copy.placeholder}
       confirmLabel={copy.confirm}

@@ -53,11 +53,17 @@ describe('شركات مدير المنصة', () => {
   it('تعرض الأعداد وتصفّي بالبحث والحالة، ويُعاد مدير المنصة إليها من لوحة الشركة', async () => {
     renderApp('/admin/home');
     expect(await screen.findByText('الصفحة 1 من 4 • 64 شركة')).toBeTruthy();
-    expect(screen.getByText('60')).toBeTruthy();
+    expect(within(screen.getByLabelText('حالة الشركات')).getByText('60')).toBeTruthy();
+    expect(screen.getByRole('img', { name: /^نمو عدد الشركات من 8 .* إلى 64 / })).toBeTruthy();
     fill('البحث في الشركات', 'الأفق');
-    fireEvent.change(screen.getByLabelText('حالة الشركة'), { target: { value: 'suspended' } });
+    fireEvent.click(screen.getByRole('button', { name: 'موقوفة' }));
     expect(screen.getByText('عرض شركة واحدة')).toBeTruthy();
     expect(screen.queryByText('شركة الأمان')).toBeNull();
+    // تفتح الشركة من صفها ببيانات القائمة فورًا، ثم يصل سجل حالتها
+    fireEvent.click(screen.getByRole('button', { name: 'عرض تفاصيل شركة الأفق' }));
+    expect(screen.getByRole('heading', { level: 1, name: 'شركة الأفق' })).toBeTruthy();
+    expect(screen.queryByText('لم تُوقف هذه الشركة من قبل.')).toBeNull();
+    expect(await screen.findByText('طلب رسمي من ممثل الشركة المخول.')).toBeTruthy();
   });
 
   it('لا تفتح لأدمن الشركة', () => {

@@ -1,42 +1,56 @@
-import type { ReactNode } from 'react';
-import { PlatformStatus } from '@/features/platform';
-import type { PlatformCompanyStatus } from '../types/companies.types.ts';
+import type { MouseEventHandler, ReactNode } from 'react';
+import { ChevronLeft } from 'lucide-react';
+import { EmptyState } from '@/ui';
+import { BankCardMini, PlatformButton, PlatformPage, PlatformStatus, Tile, type BankCardState } from '@/features/platform';
+import type { PlatformCompany, PlatformCompanyStatus } from '../types/companies.types.ts';
 
-export const CARD = 'rounded-md border border-border bg-surface';
-/** ثلاث بطاقات أرقام بصف واحد على كل المقاسات */
-export const METRICS = 'grid grid-cols-3 gap-2 min-[640px]:gap-4 min-[1024px]:gap-5';
+export function CompanyStatus({ status, pill }: { status: PlatformCompanyStatus; pill?: boolean }) {
+  return <PlatformStatus kind={status === 'active' ? 'active' : 'stopped'} pill={pill} />;
+}
 
-export function PageHeading({ title, subtitle, action }: { title: string; subtitle: ReactNode; action?: ReactNode }) {
+/** السوبر أدمن المفعّل محسوب ضمن العدّاد، فصفر (أو قبل أول عدّ) يعني أنه لم يقبل دعوته بعد */
+export const awaitsSuperAdmin = (company: PlatformCompany) => company.status === 'active' && !company.adminsCount;
+
+export const cardState = (company: PlatformCompany): BankCardState => (company.status === 'suspended' ? 'suspended' : awaitsSuperAdmin(company) ? 'blank' : 'active');
+
+/** البطاقة المصغّرة والاسم والمعرّف */
+export function CompanyName({ name, slug, state }: { name: string; slug: string; state?: BankCardState }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <div className="min-w-0">
-        <h2 className="m-0 text-[22px] font-bold leading-[1.45] text-heading min-[480px]:text-[28px]">{title}</h2>
-        <p className="m-0 mt-1 text-sm text-text-muted">{subtitle}</p>
-      </div>
-      {action && <div className="max-[479px]:w-full max-[479px]:[&>button]:w-full">{action}</div>}
-    </div>
+    <span className="flex min-w-0 items-center gap-3.5">
+      <BankCardMini name={name} state={state} />
+      <span className="flex min-w-0 flex-col items-start leading-[1.5]">
+        <span className="max-w-full truncate text-[15px] font-bold text-heading">{name}</span>
+        <bdi dir="ltr" className="max-w-full truncate text-[13px] text-text-muted">{slug}</bdi>
+      </span>
+    </span>
   );
 }
 
-const TONE = {
-  info: ['bg-primary', 'text-primary-text'],
-  success: ['bg-success', 'text-success'],
-  danger: ['bg-danger', 'text-danger'],
-} as const;
+/** صف في قائمة: زره ممتد فوقه كله، فالصف كله قابل للنقر */
+export const ROW = 'relative transition-colors duration-200 hover:bg-surface-2';
 
-export function Metric({ label, value, hint, tone = 'info' }: { label: string; value: ReactNode; hint: string; tone?: keyof typeof TONE }) {
+export function RowAction({ label, onClick, children }: { label: string; onClick: MouseEventHandler<HTMLButtonElement>; children: ReactNode }) {
   return (
-    <div className={`${CARD} flex flex-col p-3 min-[640px]:min-h-34 min-[640px]:px-5 min-[640px]:py-4`}>
-      <div className="flex items-start justify-between gap-1 text-xs font-medium text-text-muted min-[640px]:items-center min-[640px]:text-sm">
-        {label}
-        <span aria-hidden="true" className={`mt-1 size-2 flex-none rounded-full min-[640px]:mt-0 min-[640px]:size-2.5 ${TONE[tone][0]}`} />
-      </div>
-      <div className={`mt-auto pt-2 text-2xl font-bold leading-[1.45] tabular-nums min-[640px]:pt-3.5 min-[640px]:text-[32px] ${TONE[tone][1]}`}>{value}</div>
-      <div className="mt-2 hidden text-xs text-text-muted min-[640px]:block">{hint}</div>
-    </div>
+    <button
+      type="button"
+      aria-label={label}
+      onClick={onClick}
+      className="inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 text-sm font-semibold whitespace-nowrap text-primary-text outline-none after:absolute after:inset-0 focus-visible:after:rounded-lg focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-primary"
+    >
+      {children}
+      <ChevronLeft size={16} aria-hidden="true" />
+    </button>
   );
 }
 
-export function CompanyStatus({ status }: { status: PlatformCompanyStatus }) {
-  return <PlatformStatus kind={status === 'active' ? 'active' : 'stopped'} />;
+/** رابط لعنصر غير موجود */
+export function MissingPage({ crumb, title, description, backLabel, onBack }: { crumb: string; title: string; description: string; backLabel: string; onBack: () => void }) {
+  return (
+    <PlatformPage crumbs={[{ label: crumb }]} title={title}>
+      <Tile className="flex flex-col items-center gap-4">
+        <EmptyState title={title} description={description} />
+        <PlatformButton variant="secondary" onClick={onBack}>{backLabel}</PlatformButton>
+      </Tile>
+    </PlatformPage>
+  );
 }

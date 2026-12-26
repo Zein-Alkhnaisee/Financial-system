@@ -1,26 +1,27 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Check, X } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ConfirmDialog, EmptyState, TextField } from '@/ui';
+import { ConfirmDialog, TextField, cx } from '@/ui';
 import { AsyncState } from '@/components';
 import { isApiError } from '@/api';
 import { PATHS, platformCompanyPath } from '@/configs/paths';
-import { useHeaderMeta } from '@/layouts/DashboardLayout/HeaderActionsContext.tsx';
-import { PlatformAlert, PlatformButton, PlatformStatus, platformInput, type PlatformStatusKind } from '@/features/platform';
-import { CompanyRequestStatus } from '../components/CompanyRequestStatus.tsx';
-import { CARD, PageHeading } from '../components/CompanyUi.tsx';
+import { BankCard, Facts, PlatformAlert, PlatformButton, PlatformPage, Tile, platformInput } from '@/features/platform';
+import { CompanyRequestStatus, requestCard } from '../components/CompanyRequestStatus.tsx';
+import { MissingPage } from '../components/CompanyUi.tsx';
 import { ReasonDialog } from '../components/ReasonDialog.tsx';
 import { REQUEST_STATUS_LABELS, clock, shortDate } from '../components/companyFormat.ts';
 import { isValidEmail } from '../schemas/companySchemas.ts';
 import { POLL_MS, cancelCompanyRequest, getCompanyRequest, isCancellable, isRunning, retryCompanyRequest } from '../services/provisioningApi.ts';
 import type { CompanyRequest } from '../types/companies.types.ts';
 
+const CRUMBS = [{ label: 'طلبات إنشاء الشركات', href: `#${PATHS.platform.companyRequests}` }, { label: 'تفاصيل الطلب' }];
+
 /** تفاصيل طلب إنشاء شركة ومتابعته (PA10-A إلى PA10-I) */
 export function CompanyRequestPage() {
   const { requestId = '' } = useParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  useHeaderMeta({ title: 'تفاصيل طلب الإنشاء', breadcrumb: [{ label: 'طلبات إنشاء الشركات', href: `#${PATHS.platform.companyRequests}` }, { label: 'تفاصيل الطلب' }] });
   const query = useQuery({
     queryKey: ['platform', 'request', requestId],
     queryFn: () => getCompanyRequest(requestId),
@@ -28,7 +29,7 @@ export function CompanyRequestPage() {
   });
   const notFound = isApiError(query.error) && query.error.status === 404;
   const { status, companyId } = query.data ?? {};
-  const back = <PlatformButton variant="secondary" className="w-49" onClick={() => navigate(PATHS.platform.companyRequests)}>العودة إلى الطلبات</PlatformButton>;
+  const toList = () => navigate(PATHS.platform.companyRequests);
 
   // الشركة تظهر في القائمة فور إنشائها، قبل اكتمال الطلب
   useEffect(() => {
@@ -37,102 +38,81 @@ export function CompanyRequestPage() {
     if (companyId) void queryClient.invalidateQueries({ queryKey: ['platform', 'companies'] });
   }, [status, companyId, queryClient]);
 
+  if (query.data) return <RequestView key={`${query.data.id}-${query.data.status}`} request={query.data} onBack={toList} />;
+  if (notFound) return <MissingPage crumb="طلبات إنشاء الشركات" title="طلب الإنشاء غير موجود" description="تحقق من الرابط أو ارجع إلى الطلبات." backLabel="العودة إلى الطلبات" onBack={toList} />;
   return (
-    <AsyncState isLoading={query.isLoading} isError={query.isError && !notFound && !query.data} onRetry={() => query.refetch()}>
-      {query.data ? (
-        <RequestView key={`${query.data.id}-${query.data.status}`} request={query.data} back={back} />
-      ) : (
-        <div className={`${CARD} flex flex-col items-center gap-4 p-6`}>
-          <EmptyState title="طلب الإنشاء غير موجود" description="تحقق من الرابط أو ارجع إلى الطلبات." />
-          {back}
-        </div>
-      )}
-    </AsyncState>
+    <PlatformPage crumbs={CRUMBS} title="تفاصيل طلب الإنشاء">
+      <AsyncState isLoading={query.isLoading} isError={query.isError} onRetry={() => query.refetch()} />
+    </PlatformPage>
   );
 }
 
-const PANEL = `${CARD} flex flex-col gap-4 p-4 min-[640px]:p-6`;
-
-function RequestView({ request, back }: { request: CompanyRequest; back: ReactNode }) {
+function RequestView({ request, onBack }: { request: CompanyRequest; onBack: () => void }) {
   const { status, companyId } = request;
   return (
-    <>
-      <PageHeading title={`طلب الإنشاء رقم ${request.id}`} subtitle={`عرض حالة طلب إنشاء ${request.name}.`} action={back} />
-
-      <section className={PANEL}>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
-          <div className="min-w-0">
-            <h3 className="m-0 text-[22px] font-bold leading-[1.45] text-heading">{request.name}</h3>
-            <p className="m-0 text-[13px] text-text-muted">
-              {!companyId && (status === 'cancelled' ? 'لم تُنشأ الشركة، فالطلب ملغى · ' : 'لم تُنشأ الشركة بعد · ')}
-              معرّف الشركة: <bdi dir="ltr">{request.slug}</bdi>
-            </p>
-          </div>
-          <CompanyRequestStatus status={status} className="w-37.5" />
-        </div>
-        {/* رقم التواصل والمبلغ المدفوع في التصميم لا يعيدهما الخادم */}
-        <div className="grid gap-4 min-[640px]:grid-cols-2 min-[640px]:gap-5">
-          <Group title="بيانات الطلب" rows={[
-            ['رقم الطلب', <bdi key="id" dir="ltr">{request.id}</bdi>],
-            ['تاريخ تقديم الطلب', <bdi key="at" dir="ltr">{shortDate(request.createdAt)} · {clock(request.createdAt)}</bdi>],
+    <PlatformPage
+      crumbs={CRUMBS}
+      title={request.name}
+      badge={<CompanyRequestStatus pill status={status} />}
+      subtitle={<>طلب الإنشاء رقم <bdi dir="ltr">{request.id}</bdi>{!companyId && (status === 'cancelled' ? '، ولم تُنشأ الشركة لأن الطلب ملغى.' : '، ولم تُنشأ الشركة بعد.')}</>}
+      actions={<PlatformButton variant="secondary" onClick={onBack}>العودة إلى الطلبات</PlatformButton>}
+      card={<BankCard title={request.name} code={request.slug} label={status !== 'completed' && REQUEST_STATUS_LABELS[status]} footLabel="السوبر أدمن" foot={request.superAdminName} {...requestCard(request)} />}
+      aside={
+        // رقم التواصل والمبلغ المدفوع في التصميم لا يعيدهما الخادم
+        <Tile title="بيانات الطلب">
+          <Facts rows={[
+            ['تاريخ تقديم الطلب', <bdi key="at" dir="ltr">{shortDate(request.createdAt)} {clock(request.createdAt)}</bdi>],
             ['مقدم الطلب', request.requestedBy ?? '—'],
             ['عدد المحاولات', request.attempts],
-          ]} />
-          <Group title="بيانات الدعوة" rows={[
             ['السوبر أدمن المدعو', request.superAdminName],
             ['البريد الإلكتروني', <bdi key="email" dir="ltr" className="break-all">{request.superAdminEmail}</bdi>],
           ]} />
-        </div>
-      </section>
-
-      <section className={PANEL}>
-        <h3 className="m-0 text-lg font-bold text-heading">مراحل الطلب</h3>
+        </Tile>
+      }
+    >
+      <Tile title="مراحل الطلب">
         <Stages request={request} />
-        <div className="border-t border-border" />
-        <Outcome request={request} />
-      </section>
-    </>
+        <div className="mt-6 border-t border-border pt-6"><Outcome request={request} /></div>
+      </Tile>
+    </PlatformPage>
   );
 }
 
-function Group({ title, rows }: { title: string; rows: Array<[string, ReactNode]> }) {
-  return (
-    <div className="rounded-[9px] bg-surface-2 p-4">
-      <h4 className="m-0 mb-2 text-[15px] font-bold text-heading">{title}</h4>
-      <dl className="m-0 flex flex-col gap-2">
-        {rows.map(([term, value]) => (
-          <div key={term}>
-            <dt className="text-[13px] text-text-muted">{term}</dt>
-            <dd className="m-0 font-bold text-heading">{value}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
-  );
-}
+type StageState = 'done' | 'running' | 'failed' | 'waiting';
+
+const STAGE: Record<StageState, { label: string; text: string; dot: string }> = {
+  done: { label: 'مكتمل', text: 'text-success', dot: 'bg-primary text-white' },
+  running: { label: 'قيد التنفيذ', text: 'text-primary-text', dot: 'bg-primary-soft text-primary-text' },
+  failed: { label: 'متعذر', text: 'text-danger', dot: 'bg-danger text-white' },
+  waiting: { label: 'بانتظار', text: 'text-text-muted', dot: 'bg-surface-2 text-text-muted' },
+};
 
 /** المرحلتان تُستنتجان من وجود الشركة: قبلها قاعدة البيانات، وبعدها الدعوة */
 function Stages({ request: { status, companyId } }: { request: CompanyRequest }) {
-  type Stage = [PlatformStatusKind, string];
-  const DONE: Stage = ['active', 'مكتمل'];
-  const WAITING: Stage = ['neutral', status === 'cancelled' ? 'لم تبدأ' : 'بانتظار'];
-  const current: Stage = status === 'failed' ? ['stopped', 'متعذر'] : status === 'provisioning' ? ['pending', 'قيد التنفيذ'] : WAITING;
-  const stages: Array<[string, string, Stage]> = [
-    ['تهيئة الشركة', 'إنشاء قاعدة الشركة وإعداداتها وعملة USD', companyId ? DONE : current],
-    ['دعوة السوبر أدمن', 'الدعوة بالبريد الإلكتروني دون إظهار رابط أو كلمة مرور', status === 'completed' ? DONE : companyId ? current : WAITING],
+  const current: StageState = status === 'failed' ? 'failed' : status === 'provisioning' ? 'running' : 'waiting';
+  const stages: Array<[string, string, StageState]> = [
+    ['تهيئة الشركة', 'إنشاء قاعدة الشركة وإعداداتها وعملة USD', companyId ? 'done' : current],
+    ['دعوة السوبر أدمن', 'الدعوة بالبريد الإلكتروني دون إظهار رابط أو كلمة مرور', status === 'completed' ? 'done' : companyId ? current : 'waiting'],
   ];
   return (
-    <ul className="m-0 flex list-none flex-col gap-3 p-0">
-      {stages.map(([title, text, [kind, label]]) => (
-        <li key={title} className="flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <div className="text-[15px] font-bold text-heading">{title}</div>
-            <div className="text-xs text-text-muted">{text}</div>
+    <ol className="m-0 flex list-none flex-col p-0">
+      {stages.map(([title, text, state], i) => (
+        <li key={title} className="relative flex gap-4 pb-7 last:pb-0">
+          {i < stages.length - 1 && <span aria-hidden="true" className={cx('absolute start-5.25 top-11 bottom-0 w-0.5', state === 'done' ? 'bg-primary' : 'bg-border')} />}
+          <span aria-hidden="true" className={cx('relative inline-flex size-11 flex-none items-center justify-center rounded-full text-base font-bold', STAGE[state].dot)}>
+            {state === 'done' ? <Check size={20} /> : state === 'failed' ? <X size={20} /> : i + 1}
+            {state === 'running' && <span className="absolute inset-0 animate-spin rounded-full motion-reduce:animate-none border-[2.5px] border-primary/20 border-t-primary" />}
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+              <h3 className="m-0 text-base font-bold text-heading">{title}</h3>
+              <span className={cx('text-sm font-semibold', STAGE[state].text)}>{state === 'waiting' && status === 'cancelled' ? 'لم تبدأ' : STAGE[state].label}</span>
+            </div>
+            <p className="m-0 text-sm/6 text-text-muted">{text}</p>
           </div>
-          <PlatformStatus kind={kind} label={label} className="w-30" />
         </li>
       ))}
-    </ul>
+    </ol>
   );
 }
 
@@ -166,18 +146,15 @@ function Outcome({ request }: { request: CompanyRequest }) {
           {reason && <>السبب: {reason}. </>}تُعاد محاولة خطوة الدعوة فقط، ولا يمكن إلغاء الطلب بعد إنشاء الشركة.
         </PlatformAlert>
       ) : (
-        <div role="status" className="flex items-start gap-3">
-          {isRunning(status) && <span aria-hidden="true" className="mt-0.5 size-5 flex-none animate-spin rounded-full border-2 border-primary/20 border-t-primary" />}
-          <div>
-            <div className={`text-[15px] font-bold ${TONE[view.tone]}`}>{view.title}</div>
-            <p className="m-0 text-[13px] text-text-muted">{status === 'failed' && reason && <>السبب: {reason}. </>}{view.text}</p>
-          </div>
+        <div role="status">
+          <h3 className={`m-0 text-lg leading-[1.55] font-bold ${TONE[view.tone]}`}>{view.title}</h3>
+          <p className="m-0 max-w-[70ch] text-[15px]/7 text-text-muted">{status === 'failed' && reason && <>السبب: {reason}. </>}{view.text}</p>
         </div>
       )}
-      <div className="flex flex-wrap gap-3 empty:hidden max-[479px]:[&>button]:w-full">
-        {status === 'failed' && <PlatformButton variant="primary" className="w-45" onClick={() => setDialog('retry')}>{inviteFailed ? 'إعادة محاولة الدعوة' : 'إعادة المحاولة'}</PlatformButton>}
-        {companyId && !isRunning(status) && <PlatformButton variant={status === 'completed' ? 'primary' : 'secondary'} className="w-55" onClick={() => navigate(platformCompanyPath(companyId))}>عرض تفاصيل الشركة</PlatformButton>}
-        {isCancellable(request) && <PlatformButton variant="danger" className="w-40" onClick={() => setDialog('cancel')}>إلغاء الطلب</PlatformButton>}
+      <div className="mt-5 flex flex-wrap gap-3 empty:hidden max-[479px]:[&>button]:w-full">
+        {status === 'failed' && <PlatformButton variant="primary" onClick={() => setDialog('retry')}>{inviteFailed ? 'إعادة محاولة الدعوة' : 'إعادة المحاولة'}</PlatformButton>}
+        {companyId && !isRunning(status) && <PlatformButton variant={status === 'completed' ? 'primary' : 'secondary'} onClick={() => navigate(platformCompanyPath(companyId))}>عرض تفاصيل الشركة</PlatformButton>}
+        {isCancellable(request) && <PlatformButton variant="danger" onClick={() => setDialog('cancel')}>إلغاء الطلب</PlatformButton>}
       </div>
 
       {dialog === 'retry' && <RetryDialog request={request} onDone={update} onClose={() => setDialog(null)} />}
@@ -218,7 +195,7 @@ function RetryDialog({ request, onDone, onClose }: { request: CompanyRequest; on
     <ConfirmDialog
       open
       id="retry-request"
-      className="rl-invite-dialog"
+      className="rl-dialog-wide"
       confirmClassName="rl-confirm-accent rl-confirm-wide"
       title="إعادة محاولة طلب الإنشاء"
       confirmLabel="إعادة المحاولة"
