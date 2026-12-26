@@ -17,6 +17,7 @@ function renderLogin() {
         <Routes>
           <Route path="/admin/login" element={<AdminLoginPage />} />
           <Route path="/admin/home" element={<p>admin-home</p>} />
+          <Route path="/admin/companies" element={<p>platform-companies</p>} />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
@@ -36,6 +37,12 @@ describe('دخول الأدمن مع التحقق الثنائي', () => {
   beforeEach(() => {
     useAuthStore.getState().logout();
     resetTwoFactorMockState();
+  });
+
+  it('مدير المنصة يدخل من الشاشة نفسها ويتحول إلى الشركات', async () => {
+    renderLogin();
+    await submitPassword('platform@reemlink.test');
+    expect(await screen.findByText('platform-companies')).toBeInTheDocument();
   });
 
   it('كلمة المرور الصحيحة لا تصدر جلسة، بل تطلب كود التطبيق', async () => {

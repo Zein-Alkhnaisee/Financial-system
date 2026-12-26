@@ -26,7 +26,7 @@
 ::view-transition-new(root) { z-index: 9999; }
 
 /* خلفية الشريط الجانبي: كحلي غامق في الوضع الفاتح، وتدرّج داكن في الوضع الداكن */
-.rl-sidebar-surface { background: #0A1F51; }
+.rl-sidebar-surface { background: #112B66; }
 :root[data-theme="dark"] .rl-sidebar-surface { background: linear-gradient(180deg, #13213D 0%, #0C1730 100%); border-inline-end: 1px solid var(--border); }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]):not([data-theme="dark"]) .rl-sidebar-surface { background: linear-gradient(180deg, #13213D 0%, #0C1730 100%); border-inline-end: 1px solid var(--border); }

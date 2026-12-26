@@ -5,15 +5,13 @@ import { Checkbox, EmptyState, Textarea, TextField } from '@/ui';
 import { AsyncState } from '@/components';
 import { PATHS, platformCompanyPath } from '@/configs/paths';
 import { useHeaderMeta } from '@/layouts/DashboardLayout/HeaderActionsContext.tsx';
-import { PlatformAlert, PlatformButton, platformInput } from '@/features/platform';
+import { PlatformAlert, PlatformButton, SectionHeading, platformInput } from '@/features/platform';
 import { CARD, PageHeading } from '../components/CompanyUi.tsx';
 import { useCompany } from '../components/useCompany.ts';
 import { requestAccessRecovery } from '../services/companiesApi.ts';
 import type { PlatformCompany } from '../types/companies.types.ts';
 
 const TITLE = 'استعادة حساب السوبر أدمن';
-const SECTION_TITLE = 'm-0 text-lg font-bold text-heading';
-const SECTION_TEXT = 'm-0 text-[13px] text-text-muted';
 /** صف الإقرار: خلفية للصف ومربع أكبر، ويحمرّ عند غياب التحقق */
 const CHECK_ROW =
   "rounded-[14px] [&>label]:min-h-11 [&>label]:items-center [&>label]:gap-2.5 [&>label]:px-3 [&_label_span_span]:text-[15px] [&_input]:m-0 [&_input]:size-5! [&_input]:appearance-none [&_input]:rounded-[6px] [&_input]:border [&_input]:bg-surface [&_input:checked]:border-primary [&_input:checked]:bg-primary [&_input:checked]:after:block [&_input:checked]:after:text-center [&_input:checked]:after:text-sm [&_input:checked]:after:leading-[18px] [&_input:checked]:after:font-bold [&_input:checked]:after:text-white [&_input:checked]:after:content-['✓']";
@@ -49,7 +47,7 @@ function Recovery({ company }: { company: PlatformCompany }) {
   const onForm = !reviewing && recover.isIdle;
   useHeaderMeta({
     title: TITLE,
-    breadcrumb: [{ label: 'الشركات' }, { label: company.name }, ...(onForm ? [{ label: 'الاستعادة' }] : [])],
+    breadcrumb: [{ label: 'الشركات', href: `#${PATHS.admin.companies}` }, { label: company.name, href: `#${platformCompanyPath(company.id)}` }, ...(onForm ? [{ label: 'الاستعادة' }] : [])],
   });
 
   if (recover.isSuccess) {
@@ -80,11 +78,8 @@ function Recovery({ company }: { company: PlatformCompany }) {
 
   if (reviewing) {
     return (
-      <section className={`${CARD} flex flex-col gap-5 p-7`}>
-        <div className="flex flex-col gap-4">
-          <h2 className={SECTION_TITLE}>تأكيد متابعة الاستعادة</h2>
-          <p className={SECTION_TEXT}>{company.name} · حساب السوبر أدمن الحالي</p>
-        </div>
+      <section className={`${CARD} flex flex-col gap-5 p-4 min-[640px]:p-7`}>
+        <SectionHeading title="تأكيد متابعة الاستعادة" text={`${company.name} · حساب السوبر أدمن الحالي`} />
         <PlatformAlert tone="success" title="تم التحقق من ممثل الشركة المخول">
           تتم المساعدة وفق مسار استعادة المصادقة المعتمد، ولا يتم إنشاء حساب آخر أو نقل الملكية.
         </PlatformAlert>
@@ -118,21 +113,15 @@ function Recovery({ company }: { company: PlatformCompany }) {
       <form
         noValidate
         onSubmit={(e) => { e.preventDefault(); if (confirmed) setReviewing(true); }}
-        className={`${CARD} flex flex-col gap-4 p-6`}
+        className={`${CARD} flex flex-col gap-4 p-4 min-[640px]:p-6`}
       >
-        <div className="flex flex-col gap-3.5">
-          <h3 className={SECTION_TITLE}>الحساب المعني</h3>
-          <p className={SECTION_TEXT}>{company.name} · الحساب الحالي للسوبر أدمن</p>
-        </div>
-        <div className="grid gap-5 sm:grid-cols-2">
+        <SectionHeading title="الحساب المعني" text={`${company.name} · الحساب الحالي للسوبر أدمن`} />
+        <div className="grid gap-5 min-[640px]:grid-cols-2">
           {field('recovery-name', 'اسم الشركة', company.name)}
           {field('recovery-slug', 'معرف الشركة', company.slug, true)}
         </div>
         <div className="mt-2 border-t border-border" />
-        <div className="flex flex-col gap-3.5">
-          <h3 className={SECTION_TITLE}>التحقق من ممثل الشركة المخول</h3>
-          <p className={SECTION_TEXT}>يجب إتمام التحقق الموثوق وفق الإجراء الأمني المعتمد قبل المساعدة.</p>
-        </div>
+        <SectionHeading title="التحقق من ممثل الشركة المخول" text="يجب إتمام التحقق الموثوق وفق الإجراء الأمني المعتمد قبل المساعدة." />
         <div className={`${CHECK_ROW} ${invalid ? 'bg-danger-soft [&_input]:border-danger' : 'bg-surface-2 [&_input]:border-border-control'}`}>
           <Checkbox
             id="recovery-confirmed"
@@ -164,7 +153,7 @@ function Recovery({ company }: { company: PlatformCompany }) {
 
 function Result({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className={`${CARD} flex flex-col gap-5 p-6 sm:p-9`} aria-live="polite">
+    <section className={`${CARD} flex flex-col gap-5 p-5 min-[640px]:p-9`} aria-live="polite">
       <h2 className="m-0 text-center text-[26px] font-bold leading-[1.45] text-heading">{title}</h2>
       {children}
     </section>

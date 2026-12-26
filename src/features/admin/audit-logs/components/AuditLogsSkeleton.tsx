@@ -23,7 +23,7 @@ export function AuditLogsSkeleton() {
       className="flex flex-col divide-y divide-border/60 rounded-md border border-border bg-surface px-4 py-1 shadow-card"
     >
       {ROWS.map((row, idx) => (
-        <div key={idx} className="flex items-center justify-between gap-4 py-3.5">
+        <div key={idx} className="flex items-center justify-between gap-4 py-6">
           <div className="flex items-center gap-4">
             <Skeleton width={96} height={11} />
             <Skeleton width={76} height={11} />

@@ -1,0 +1,11 @@
+/* الطباعة: ورقة التوزيع وحدها. خارج #root لأن تمريره يقص ما بعد الصفحة الأولى */
+@page { size: A4; margin: 14mm; }
+
+@media print {
+  html, body { height: auto; overflow: visible; background: #fff; }
+  body:has(> .distribution-print) > :not(.distribution-print) { display: none !important; }
+  /* ملفات طباعة أخرى محمّلة (كشف الحساب، الرموز الاحتياطية) تخفي body * */
+  .distribution-print, .distribution-print * { visibility: visible !important; }
+  .distribution-print tr { break-inside: avoid; }
+  .distribution-print { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

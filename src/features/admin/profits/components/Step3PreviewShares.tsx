@@ -2,7 +2,6 @@ import { useState, type ReactNode } from 'react';
 import { Pencil, Timer } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Amount, Button, ResponsiveDataTable, type ResponsiveColumn } from '@/ui';
-import { subtractAmounts } from '@/utils/moneyMath';
 import type {
   DistributionPreviewSummary,
   ProfitDistributionDraft,
@@ -124,7 +123,7 @@ export function Step3PreviewShares({
         </bdi>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 max-[899px]:[&>*:last-child]:col-span-2 min-[900px]:grid-cols-5">
         <Kpi label={t('profits.step3.external')}>
           <Amount value={summary.externalAmount} currency="USD" size="md" />
         </Kpi>
@@ -138,13 +137,6 @@ export function Step3PreviewShares({
         </Kpi>
         <Kpi label={t('profits.step3.retained')}>
           <Amount value={summary.companyBaseRemainder} currency="USD" size="md" />
-        </Kpi>
-        <Kpi label={t('profits.step3.roundingLeft')}>
-          <Amount
-            value={subtractAmounts(summary.distributableAmount, summary.allocatedToSelected)}
-            currency="USD"
-            size="md"
-          />
         </Kpi>
         <Kpi label={t('profits.step3.eligibleCapital')}>
           <Amount value={summary.totalActiveCapitalUsd} currency="USD" size="md" />

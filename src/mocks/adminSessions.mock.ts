@@ -1,4 +1,4 @@
-import { COMPANY_ADMIN_PERMISSIONS, PERM, PLATFORM_ADMIN_PERMISSIONS } from '@/configs/permissions';
+import { COMPANY_ADMIN_PERMISSIONS, PERM } from '@/configs/permissions';
 import type { AuthUser } from '@/store/authStore';
 
 export interface MockAdminSession {
@@ -11,16 +11,16 @@ const BASE = [PERM.shareholdersView, PERM.reportsView, PERM.auditView];
 
 /**
  * جلسات المعاينة (VITE_USE_MOCKS=true):
- * - platform@ أو super-a@reemlink.test ← مدير المنصة («سوبر أدمن» في تسمية الخادم) (الشركات، والأدمن والدعوات)
+ * - platform@reemlink.test ← مدير المنصة (يرى قائمة الشركات فقط)
  * - limited@reemlink.test  ← أدمن صلاحيته عرض فقط
- * - أي شيء آخر             ← أدمن شركة بكل صلاحيات الشركة (مثل admin-a@)
+ * - أي شيء آخر             ← سوبر أدمن شركة بكل صلاحيات الشركة
  */
 export function mockAdminSession(email: string): MockAdminSession {
-  if (email.startsWith('platform') || email.startsWith('super')) {
+  if (email.startsWith('platform')) {
     return {
       token: 'mock-platform-token',
       user: { name: 'وسيم حداد', email, roleLabel: 'مدير المنصة' },
-      permissions: [...PLATFORM_ADMIN_PERMISSIONS],
+      permissions: [PERM.platformCompaniesView],
     };
   }
   if (email.startsWith('limited')) {
@@ -32,7 +32,7 @@ export function mockAdminSession(email: string): MockAdminSession {
   }
   return {
     token: 'mock-admin-token',
-    user: { name: 'سامر خليل', email, roleLabel: 'أدمن' },
+    user: { name: 'سامر خليل', email, roleLabel: 'سوبر أدمن' },
     permissions: [...COMPANY_ADMIN_PERMISSIONS],
   };
 }

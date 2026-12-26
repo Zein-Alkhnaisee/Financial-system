@@ -87,13 +87,13 @@ export function ShareholderLayout() {
             </span>
           </div>
 
-          <nav aria-label={t('common.shareholderPortal')} className="order-3 flex w-full min-w-0 items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:order-none sm:w-auto sm:flex-1">
+          <nav aria-label={t('common.shareholderPortal')} className="order-3 flex w-full min-w-0 items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-[780px]:order-none min-[780px]:w-auto min-[780px]:flex-1">
             {NAV.map(({ key, path, Icon }) => (
               <NavLink
                 key={key}
                 to={path}
                 className={({ isActive }) =>
-                  `inline-flex h-9 items-center gap-2 rounded-sm px-3 text-sm/5 no-underline whitespace-nowrap transition-colors focus-visible:outline-on-sidebar ${
+                  `inline-flex h-9 items-center gap-1.5 rounded-sm px-2 text-sm/5 no-underline min-[390px]:gap-2 min-[390px]:px-3 whitespace-nowrap transition-colors focus-visible:outline-on-sidebar ${
                     isActive
                       ? 'bg-on-sidebar/12 font-semibold text-on-sidebar'
                       : 'font-medium text-on-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar'

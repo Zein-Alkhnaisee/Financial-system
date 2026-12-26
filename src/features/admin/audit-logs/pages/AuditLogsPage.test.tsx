@@ -82,6 +82,16 @@ describe('شاشة سجل التدقيق (/admin/audit-logs — F14)', () => {
     expect(screen.getByText('لينا يوسف')).toBeTruthy();
   });
 
+  it('تُفلتر السجل حسب المنفّذ ونوع الكيان', async () => {
+    renderAuditLogs();
+    await screen.findByText('لينا يوسف');
+    fireEvent.change(screen.getByLabelText('منفّذ العملية'), { target: { value: 'رنا الحسن' } });
+    expect(screen.queryByText('لينا يوسف')).toBeNull();
+    expect(await screen.findByText('نور قاسم')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('نوع الكيان'), { target: { value: 'admin' } });
+    expect(screen.queryByText('نور قاسم')).toBeNull();
+  });
+
   it('تمنع الدخول لمن لا يملك صلاحية سجل التدقيق', () => {
     renderAuditLogs([PERM.shareholdersView]);
     expect(screen.getByText('ليس لديك صلاحية عرض سجل التدقيق')).toBeTruthy();

@@ -80,6 +80,32 @@ if (!EMAIL || !PASSWORD) {
     r = await call('GET', '/admin/auth/me');
     check('GET /admin/auth/me', r.status === 200 && r.json?.data?.email === me.email, short(r));
 
+    const TENANTS = '/platform/tenants';
+    if (me.is_platform_admin) {
+      // مدير المنصة: الشركات فقط، ولا يصل لمسارات أدمن الشركة
+      r = await call('GET', TENANTS, { query: { per_page: 100 } });
+      check('GET /platform/tenants', r.status === 200 && Array.isArray(r.json?.data), short(r));
+      const tenants = r.json?.data ?? [];
+      console.log(`    الشركات: ${tenants.map((t) => `${t.name} (${t.status})`).join('، ')}`);
+      if (tenants[0]) {
+        r = await call('GET', `${TENANTS}/${tenants[0].id}`);
+        check('GET /platform/tenants/{id}', r.status === 200 && Array.isArray(r.json?.data?.status_history), short(r));
+      } else skip('GET /platform/tenants/{id}', 'لا توجد شركات');
+      r = await call('GET', `${TENANTS}/provisioning-requests`);
+      check('GET /platform/tenants/provisioning-requests', r.status === 200 && Array.isArray(r.json?.data), short(r));
+      const request = r.json?.data?.[0];
+      if (request) {
+        r = await call('GET', `${TENANTS}/provisioning-requests/${request.id}`);
+        check('GET /platform/tenants/provisioning-requests/{id}', r.status === 200 && r.json?.data?.id === request.id, short(r));
+      } else skip('GET /platform/tenants/provisioning-requests/{id}', 'لا توجد طلبات');
+      skip('إنشاء شركة وإيقافها ودعوة السوبر أدمن', 'لا تُحذف من الخادم، جرّبها من الواجهة');
+      await call('POST', '/admin/auth/logout');
+      console.log(`\nالنتيجة: ${pass} نجح · ${fail} فشل · ${skipped} تخطّي`);
+      process.exit(fail ? 1 : 0);
+    }
+    r = await call('GET', TENANTS);
+    check('GET /platform/tenants لأدمن الشركة ← 403', r.status === 403, short(r));
+
     if (me.is_super_admin) {
       r = await call('GET', '/admin/permissions');
       check('GET /admin/permissions', r.status === 200 && Array.isArray(r.json?.data), short(r));
@@ -127,6 +153,17 @@ if (!EMAIL || !PASSWORD) {
 
     r = await call('GET', '/admin/exchange-rates');
     check('GET /admin/exchange-rates', r.status === 200 || r.status === 403, short(r));
+    const rate = r.json?.data?.find((x) => x.currency !== 'USD' && x.usd_per_unit);
+
+    // لا مسار لقائمة المساهمين: نأخذ معرّف مساهم من سجل التدقيق
+    r = await call('GET', '/admin/audit-logs', { query: { entity_type: 'shareholder', per_page: 1 } });
+    const shareholderId = r.json?.data?.[0]?.entity?.id;
+    if (shareholderId) {
+      r = await call('GET', `/admin/shareholders/${shareholderId}/invitations`);
+      check('GET /admin/shareholders/{id}/invitations', r.status === 200 || r.status === 403, short(r));
+    } else skip('GET /admin/shareholders/{id}/invitations', 'لا مساهم في سجل التدقيق');
+    r = await call('GET', '/admin/shareholders/999999999/invitations');
+    check('GET دعوات مساهم غير موجود ← 404', r.status === 404 || r.status === 403, short(r));
 
     console.log('\n== تعديلية ==');
     if (!MUTATE) {
@@ -146,6 +183,12 @@ if (!EMAIL || !PASSWORD) {
         r = await call('POST', `/admin/invitations/${id}/cancel`);
         check('POST /admin/invitations/{id}/cancel', r.status === 200 && r.json?.data?.status === 'cancelled', short(r));
       }
+      if (rate) {
+        // السعر نفسه: يرد الخادم 200 بلا نسخة جديدة ولا أثر
+        r = await call('PUT', `/admin/exchange-rates/${rate.currency}`, { body: { usd_per_unit: rate.usd_per_unit, version: rate.version } });
+        check('PUT /admin/exchange-rates/{code} (بالسعر نفسه)', r.status === 200 && r.json?.data?.version === rate.version, short(r));
+      } else skip('PUT /admin/exchange-rates/{code}', 'لا عملة لها سعر');
+      skip('إرسال دعوة مساهم وإعادة إصدارها وإلغاؤها', 'ترسل واتساب حقيقيًا، جرّبها من الواجهة');
       if (CREATE_SH) {
         const phone = `+9639${String(Date.now()).slice(-8)}`;
         const body = { full_name: 'مساهم فحص آلي', phone, joined_at: new Date().toISOString().slice(0, 10), notes: 'smoke', capital: [{ currency: 'USD', amount: '1.00' }] };

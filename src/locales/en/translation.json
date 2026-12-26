@@ -1,6 +1,7 @@
 {
   "common": {
     "appName": "REEMLINK",
+    "datePlaceholder": "DD / MM / YYYY",
     "language": "Language",
     "switchToEn": "Switch to English",
     "switchToAr": "Switch to Arabic",
@@ -104,7 +105,7 @@
     "title": "Admins & Invitations",
     "notice": "Invite new members to the admin team, choose what each one can do, and track sent invitations in one place.",
     "inviteButton": "Invite Admin",
-    "superAdminBadge": "Platform Admin",
+    "superAdminBadge": "Super Admin",
     "allPermissions": "All permissions",
     "noPermissions": "No permissions",
     "loadingLabel": "Loading admins list",
@@ -144,8 +145,8 @@
       "invitationsDesc": "Invitations you send appear here with their status: awaiting acceptance, expired, or canceled."
     },
     "guard": {
-      "title": "Platform Admin access only",
-      "body": "You don't have permission to manage admins and invitations. Contact the Platform Admin if needed."
+      "title": "Super Admin access only",
+      "body": "You don't have permission to manage admins and invitations. Contact your company's Super Admin if needed."
     },
     "invitePage": {
       "title": "Invite a new admin and set permissions",
@@ -425,6 +426,11 @@
       "suspendedBody": "Suspended by {{by}} on {{at}}. They can't sign in, and their past actions stay in the audit log."
     },
     "invitationsHint": "An invitation's permissions can't be changed after sending. To change them, cancel the invitation and send a new one.",
+    "invitationFilter": {
+      "label": "Status",
+      "all": "All statuses",
+      "none": "No invitations with this status."
+    },
     "invitationStatus": {
       "pending": "Awaiting acceptance",
       "expired": "Expired",
@@ -459,9 +465,9 @@
     },
     "step1": {
       "sectionTitle": "Distribution details",
-      "externalProfitLabel": "External profit (USD)",
+      "externalProfitLabel": "External profit",
       "externalProfitHint": "Profit earned by the company",
-      "distributionPercentLabel": "Distribution %",
+      "distributionPercentLabel": "Distribution rate",
       "distributionPercentHint": "Portion allocated to shareholders; the rest stays with the company.",
       "distributionDateLabel": "Distribution date",
       "distributableLabel": "Distributable amount",
@@ -473,10 +479,8 @@
       "methodDailyAverageDesc": "Since previous distribution {{code}} on {{date}}.",
       "dailyAverageFormulaNote": "Anyone who deposited or withdrew during the period has their capital calculated by daily average: each amount × its days ÷ period days ({{days}} days).",
       "withdrawalGraceNote": "Amounts currently in the capital withdrawal grace period are excluded from calculation.",
-      "exchangeRatesTitle": "Exchange rates to USD",
-      "exchangeRatesDesc": "Entered manually for each distribution and saved with it. Only currencies with balances are shown.",
-      "rateEurLabel": "1 Euro (EUR) = ... USD",
-      "rateGoldLabel": "1 gram of gold = ... USD",
+      "rateEurLabel": "Euro rate (EUR)",
+      "rateGoldLabel": "Gold gram rate",
       "noteLabel": "Statement note",
       "noteHint": "Written on each selected shareholder's statement. You can customize it per shareholder in the preview.",
       "nextIncluded": "Next: Shareholders",
@@ -493,8 +497,6 @@
       "selectAll": "Select all",
       "clearAll": "Clear all",
       "nextPreview": "Generate preview (step 3)",
-      "reasonLabel": "Reason for selecting specific shareholders",
-      "reasonRequired": "Give a reason for selecting specific shareholders.",
       "selectedChip": "Selected: {{total}}",
       "emptyPreview": "Preview empty selection error",
       "emptyError": "Select at least one shareholder.",
@@ -531,7 +533,6 @@
       "percent": "Distribution rate",
       "distributable": "Distributable profit",
       "retained": "Retained by company",
-      "roundingLeft": "Rounding left to company",
       "eligibleCapital": "Total eligible capital",
       "tableAll": "Distribution across active shareholders ({{total}})",
       "tableSelected": "Distribution across selected shareholders ({{total}})",
@@ -593,6 +594,12 @@
       "viewDistribution": "View distribution",
       "statements": "Statements",
       "allDistributions": "All distributions"
+    },
+    "print": {
+      "button": "Print distribution",
+      "title": "Profit distribution details",
+      "approvedAt": "Approved at",
+      "total": "Total ({{total}} shareholders)"
     },
     "titles": {
       "included": "Profit distribution — select shareholders",
@@ -702,6 +709,7 @@
       "body": "We couldn't load the movements for this period. Check your connection and try again. Print and download return once preparation succeeds."
     },
     "actions": {
+      "excel": "Export Excel",
       "pdf": "Export PDF",
       "preparing": "Preparing…",
       "print": "Print statement"
@@ -1025,6 +1033,35 @@
       "systemDesc": "Automatically matches your OS theme",
       "languageTitle": "Language & Direction",
       "languageSubtitle": "Switch interface language and reading direction (RTL / LTR)."
+    },
+    "rates": {
+      "open": "Exchange rates",
+      "title": "Currency exchange rates",
+      "back": "Back to settings",
+      "subtitle": "USD is the reference currency. These rates are separate from profit distribution rates.",
+      "reference": "Reference currency",
+      "fixed": "Fixed rate",
+      "rateLabel": "USD per unit of {{name}} ({{code}})",
+      "unset": "No rate yet",
+      "hint": "Up to 8 decimals",
+      "hintUpdated": "Up to 8 decimals · updated {{at}}",
+      "invalid": "Enter a rate above zero with up to 8 decimals.",
+      "save": "Save rate",
+      "noticeTitle": "Applies to future conversions",
+      "noticeBody": "Completed conversions keep their rate, and there are no extra conversion fees.",
+      "confirmTitle": "Update the {{name}} rate?",
+      "current": "Current rate",
+      "next": "New rate",
+      "savedTitle": "Rate saved",
+      "savedBody": "{{code}} is now {{rate}} USD.",
+      "changedTitle": "Another admin changed this rate",
+      "changedBody": "Your change was not saved. Review the new rate and try again.",
+      "failedTitle": "Rate not saved",
+      "failedBody": "Please try again.",
+      "emptyTitle": "No currencies other than USD",
+      "emptyBody": "Add a currency in company settings to set its rate.",
+      "guardTitle": "You cannot view exchange rates",
+      "guardBody": "Ask the super admin for the “View exchange rates” permission."
     }
   },
   "shareholderAuth": {
@@ -1703,6 +1740,14 @@
       },
       "confirm": {
         "title": "Add {{name}} with the following capital?"
+      },
+      "invite": {
+        "label": "Send the activation invitation via WhatsApp after creation",
+        "hint": "Optional. You can send it later; the financial membership does not depend on it.",
+        "sentTitle": "Activation invitation sent",
+        "sentBody": "The link was sent to the shareholder’s WhatsApp and is valid for 48 hours.",
+        "notSentTitle": "The invitation was not issued",
+        "notSentBody": "The shareholder was added. Send the invitation from the activation invitations page."
       }
     },
     "profile": {
@@ -1730,8 +1775,9 @@
       "editTitle": "Edit shareholder details",
       "joinedReadOnly": "Join date (read only)",
       "adminNotes": "Admin notes",
-      "phoneWarningTitle": "Security notice: phone number change",
-      "phoneWarningBody": "Changing the phone number affects the shareholder's sign-in to the mobile app and verification messages. This change is recorded in the audit log.",
+      "phoneReadOnly": "Central phone (read only)",
+      "phoneWarningTitle": "Identity recovery is separate from editing the membership",
+      "phoneWarningBody": "The linked identity number cannot be edited here. If the old number is lost, the identity is recovered after trusted verification.",
       "saveError": "Could not save. Try again.",
       "guardTitle": "This action is not available",
       "guardBody": "You do not have the required permission.",
@@ -1782,6 +1828,72 @@
       "confirmTitle": "Record this adjustment?",
       "confirmBody": "A new entry will be added to the statement of {{name}} and cannot be deleted.",
       "noWallet": "This shareholder has no wallet yet."
+    },
+    "invitations": {
+      "title": "Shareholder invitations",
+      "open": "Activation invitations",
+      "back": "Back",
+      "unnamed": "Shareholder no. {{id}}",
+      "membership": "Financial membership",
+      "phone": "WhatsApp number",
+      "activation": "Online access",
+      "activated": "Activated",
+      "waiting": "Waiting for acceptance",
+      "notActivated": "Not activated",
+      "listTitle": "Membership invitations",
+      "empty": "No invitation has been sent to this shareholder yet.",
+      "columns": {
+        "issuedAt": "Issued",
+        "expiresAt": "Expires",
+        "phone": "Sent to",
+        "issuedBy": "Issued by",
+        "status": "Status"
+      },
+      "statuses": {
+        "pending": "Valid",
+        "expired": "Expired",
+        "accepted": "Accepted",
+        "cancelled": "Cancelled",
+        "revoked": "Revoked"
+      },
+      "singleTitle": "One open invitation per membership",
+      "singleBody": "Reissuing disables the previous link and sends a new one.",
+      "independentTitle": "Membership does not depend on activation",
+      "independentBody": "Balances and entitlements are kept even if the shareholder never accepts.",
+      "sentTo": "Link sent to",
+      "validUntil": "valid until",
+      "failed": "The action failed",
+      "failedBody": "Please try again.",
+      "guardTitle": "You cannot view shareholder invitations",
+      "guardBody": "Ask the super admin for the “View shareholder invitations” permission.",
+      "send": {
+        "button": "Send invitation",
+        "title": "Send activation invitation",
+        "confirm": "Send via WhatsApp",
+        "noticeTitle": "Valid for 48 hours",
+        "noticeBody": "The activation link goes to the shareholder’s WhatsApp. The period starts when it is sent.",
+        "doneTitle": "Activation invitation sent"
+      },
+      "reissue": {
+        "button": "Reissue",
+        "title": "Reissue invitation",
+        "confirm": "Reissue invitation",
+        "noticeTitle": "New link for 48 hours",
+        "noticeBody": "The previous link stops working. Balances and entitlements are not affected.",
+        "doneTitle": "New invitation issued"
+      },
+      "cancel": {
+        "button": "Cancel invitation",
+        "title": "Cancel invitation",
+        "confirm": "Confirm cancellation",
+        "noticeTitle": "The current link stops working",
+        "noticeBody": "The shareholder is not notified and the reason is kept in the audit log. You can send a new invitation later.",
+        "reasonLabel": "Cancellation reason *",
+        "reasonPlaceholder": "Write the reason…",
+        "reasonInvalid": "Enter a reason of 3 to 500 characters.",
+        "doneTitle": "Invitation cancelled",
+        "doneBody": "Its link no longer works."
+      }
     }
   },
   "adminRequests": {
@@ -2058,7 +2170,20 @@
       "target": "Target",
       "change": "Change"
     },
+    "entities": {
+      "shareholder": "Shareholder",
+      "admin": "Admin",
+      "invitation": "Invitation",
+      "system": "System",
+      "currency": "Currency",
+      "exchange_rate": "Exchange rate",
+      "shareholder_invitation": "Shareholder invitation"
+    },
     "filters": {
+      "actorLabel": "Performed by",
+      "allActors": "All admins",
+      "entityLabel": "Entity type",
+      "allEntities": "All entities",
       "searchLabel": "Search",
       "searchPlaceholder": "Search by shareholder or admin name",
       "actionLabel": "Action",

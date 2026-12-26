@@ -1,0 +1,33 @@
+/*
+ * تجربة ألوان (2026-12-24) من صورة لوحة أعجبت العميل. للرجوع للألوان الأصلية: احذف سطر استيراد هذا الملف من index.css.
+ * الوضع الفاتح فقط: محددات الوضع الداكن أعلى أولوية فتبقى كما هي.
+ */
+:root {
+  --bg: #EEF2FE;
+  --surface-2: #F5F8FF;
+  --row-stripe: #F3F7FF;
+  --border: #E1E7F2;
+  --text: #1E293B;
+  --heading: #1E293B;
+  --text-muted: #566379;
+  --primary: #2563EB;
+  --primary-hover: #1D4ED8;
+  --primary-text: #2563EB;
+  --primary-soft: #E8EFFE;
+  --focus-ring: #2563EB;
+  --sidebar: #11265C;
+  --sidebar-hover: #2563EB;
+  --on-sidebar-muted: #A9C4F5;
+  /* أغمق من أخضر الصورة (#10B981) ليبقى النص مقروءًا على الأبيض */
+  --success: #047857;
+  --success-soft: #E6F7F1;
+  --warning: #92500A;
+  --warning-soft: #FEF4E2;
+  --info: #2563EB;
+  --info-soft: #E8EFFE;
+  --capital: #2563EB;
+  --capital-soft: #E8EFFE;
+}
+.rl-sidebar-surface { background: linear-gradient(180deg, #11265C 0%, #0A1738 100%); }
+/* الأزرق الفاقع للعنصر المحدد فقط، والتمرير تظليل خفيف */
+.rl-sidebar-surface a:not([aria-current]):hover { background: rgb(255 255 255 / 0.08); }

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { ACTIVITY_STORAGE_KEY } from '@/store/authStore';
 
 interface Options {
   /** مدة الجلسة بالثواني من آخر نشاط (15 دقيقة) */
@@ -18,9 +19,11 @@ const ACTIVITY_EVENTS = ['pointerdown', 'pointermove', 'keydown', 'scroll', 'tou
  */
 export function useInactivitySession({ sessionSeconds, warningSeconds, onExpire }: Options) {
   const [clock, setClock] = useState(() => {
-    const t = Date.now();
-    return { last: t, now: t };
+    const now = Date.now();
+    const saved = Number(sessionStorage.getItem(ACTIVITY_STORAGE_KEY));
+    return { last: saved > 0 && saved < now ? saved : now, now };
   });
+  useEffect(() => sessionStorage.setItem(ACTIVITY_STORAGE_KEY, String(clock.last)), [clock.last]);
   const expiredRef = useRef(false);
   const onExpireRef = useRef(onExpire);
   useEffect(() => {

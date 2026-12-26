@@ -1,10 +1,7 @@
-export { PlatformLoginPage } from './pages/PlatformLoginPage.tsx';
-export { PlatformForgotPasswordPage } from './pages/PlatformForgotPasswordPage.tsx';
-export { PlatformResetPasswordPage } from './pages/PlatformResetPasswordPage.tsx';
-export { PlatformSessionExpiredPage } from './pages/PlatformSessionExpiredPage.tsx';
 export { PlatformAccountPage } from './pages/PlatformAccountPage.tsx';
 export { PlatformBrand } from './components/PlatformBrand.tsx';
 export { PlatformButton, type PlatformButtonVariant } from './components/PlatformButton.tsx';
+export { PlatformSessionWarning } from './components/PlatformSessionWarning.tsx';
 export { PlatformStatus, type PlatformStatusKind } from './components/PlatformStatus.tsx';
-export { PlatformTenantRow, type PlatformTenantRowProps } from './components/PlatformTenantRow.tsx';
-export { PlatformAlert, platformInput } from './components/PlatformAuthShell.tsx';
+export { PlatformTenantRow, TENANT_GRID, type PlatformTenantRowProps } from './components/PlatformTenantRow.tsx';
+export { PlatformAlert, SectionHeading, platformInput } from './components/PlatformForm.tsx';

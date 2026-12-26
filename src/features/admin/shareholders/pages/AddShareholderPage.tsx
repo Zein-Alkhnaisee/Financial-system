@@ -6,6 +6,7 @@ import {
   Alert,
   Amount,
   Button,
+  Checkbox,
   ConfirmDialog,
   DatePicker,
   EmptyState,
@@ -13,8 +14,9 @@ import {
   Select,
   TextField,
 } from '@/ui';
+import { isApiError } from '@/api';
 import { env } from '@/configs/env';
-import { PATHS, shareholderDetailsPath } from '@/configs/paths';
+import { PATHS, shareholderDetailsPath, shareholderInvitationsPath } from '@/configs/paths';
 import { PERM } from '@/configs/permissions';
 import { useCan } from '@/hooks/useCan';
 import { useHeaderActions, useHeaderMeta } from '@/layouts/DashboardLayout';
@@ -67,6 +69,7 @@ export function AddShareholderPage() {
   const currentUser = useAuthStore((s) => s.user);
 
   const canCreate = can(PERM.shareholdersCreate) || can(PERM.securityView);
+  const canInvite = can(PERM.shareholderInvitesManage);
   const today = useMemo(() => todayIso(), []);
 
   useHeaderMeta(
@@ -99,6 +102,8 @@ export function AddShareholderPage() {
   const [joinedAt, setJoinedAt] = useState(today);
   const [notes, setNotes] = useState('');
   const [rows, setRows] = useState<CapitalRow[]>([{ id: 1, currency: 'USD', amount: '' }]);
+
+  const [sendInvitation, setSendInvitation] = useState(false);
 
   const [nameError, setNameError] = useState<string | undefined>();
   const [phoneError, setPhoneError] = useState<string | undefined>();
@@ -138,7 +143,7 @@ export function AddShareholderPage() {
         showDuplicate({ id: err.existingId, name: err.existingName });
         return;
       }
-      setSubmitError(t('shareholders.addWizard.step3.submitError'));
+      setSubmitError(isApiError(err) ? err.message : t('shareholders.addWizard.step3.submitError'));
     },
   });
 
@@ -219,6 +224,7 @@ export function AddShareholderPage() {
       joinedAt,
       notes: notes.trim() || undefined,
       initialDeposits: deposits,
+      sendInvitation: canInvite && sendInvitation,
       createdBy: currentUser?.name ?? 'سامر خليل',
     });
   }
@@ -266,14 +272,39 @@ export function AddShareholderPage() {
               )}
             </Alert>
           </div>
+          {sendInvitation && (
+            <div className="w-full">
+              <Alert
+                tone={created.invited ? 'info' : 'warning'}
+                title={t(`shareholders.addWizard.invite.${created.invited ? 'sentTitle' : 'notSentTitle'}`)}
+              >
+                {t(`shareholders.addWizard.invite.${created.invited ? 'sentBody' : 'notSentBody'}`)}
+              </Alert>
+            </div>
+          )}
 
           <div className="flex flex-wrap items-center justify-center gap-2.5">
-            <Button
-              variant="primary"
-              onClick={() => navigate(shareholderDetailsPath(created.shareholder.id))}
-            >
-              {t('shareholders.addWizard.done.openProfile')}
-            </Button>
+            {/* ملف المساهم لا endpoint له بعد */}
+            {env.useMocks && (
+              <Button
+                variant="primary"
+                onClick={() => navigate(shareholderDetailsPath(created.shareholder.id))}
+              >
+                {t('shareholders.addWizard.done.openProfile')}
+              </Button>
+            )}
+            {can(PERM.shareholderInvitesView) && (
+              <Button
+                variant={env.useMocks ? 'secondary' : 'primary'}
+                onClick={() =>
+                  navigate(shareholderInvitationsPath(created.shareholder.id), {
+                    state: { name: created.shareholder.name },
+                  })
+                }
+              >
+                {t('shareholders.invitations.open')}
+              </Button>
+            )}
             <Button variant="secondary" onClick={() => navigate(PATHS.admin.shareholders)}>
               {t('shareholders.addWizard.done.backToList')}
             </Button>
@@ -364,6 +395,7 @@ export function AddShareholderPage() {
             {duplicateTarget && (
               <Link
                 to={shareholderDetailsPath(duplicateTarget.id)}
+                state={{ name: duplicateTarget.name }}
                 className="w-fit text-xs/5 font-medium text-primary-text no-underline hover:underline"
               >
                 {t('shareholders.addWizard.step1.viewExisting')} ({duplicateTarget.name})
@@ -465,6 +497,17 @@ export function AddShareholderPage() {
             </Button>
           </div>
         ))}
+        {canInvite && (
+          <div className="rounded-sm border border-border bg-surface-2 px-4 py-2.5">
+            <Checkbox
+              id="add-sh-invite"
+              label={t('shareholders.addWizard.invite.label')}
+              description={t('shareholders.addWizard.invite.hint')}
+              checked={sendInvitation}
+              onChange={(e: ChangeEvent<HTMLInputElement>) => setSendInvitation(e.target.checked)}
+            />
+          </div>
+        )}
       </section>
 
       {submitError && <Alert tone="danger">{submitError}</Alert>}

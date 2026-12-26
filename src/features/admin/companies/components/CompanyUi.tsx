@@ -3,15 +3,17 @@ import { PlatformStatus } from '@/features/platform';
 import type { PlatformCompanyStatus } from '../types/companies.types.ts';
 
 export const CARD = 'rounded-md border border-border bg-surface';
+/** ثلاث بطاقات أرقام بصف واحد على كل المقاسات */
+export const METRICS = 'grid grid-cols-3 gap-2 min-[640px]:gap-4 min-[1024px]:gap-5';
 
 export function PageHeading({ title, subtitle, action }: { title: string; subtitle: ReactNode; action?: ReactNode }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="min-w-0">
-        <h2 className="m-0 text-[28px] font-bold leading-[1.45] text-heading">{title}</h2>
-        <p className="m-0 mt-1.5 text-sm text-text-muted">{subtitle}</p>
+        <h2 className="m-0 text-[22px] font-bold leading-[1.45] text-heading min-[480px]:text-[28px]">{title}</h2>
+        <p className="m-0 mt-1 text-sm text-text-muted">{subtitle}</p>
       </div>
-      {action}
+      {action && <div className="max-[479px]:w-full max-[479px]:[&>button]:w-full">{action}</div>}
     </div>
   );
 }
@@ -24,13 +26,13 @@ const TONE = {
 
 export function Metric({ label, value, hint, tone = 'info' }: { label: string; value: ReactNode; hint: string; tone?: keyof typeof TONE }) {
   return (
-    <div className={`${CARD} flex min-h-34 flex-col px-5 py-4`}>
-      <div className="flex items-center justify-between gap-2 text-sm font-medium text-text-muted">
+    <div className={`${CARD} flex flex-col p-3 min-[640px]:min-h-34 min-[640px]:px-5 min-[640px]:py-4`}>
+      <div className="flex items-start justify-between gap-1 text-xs font-medium text-text-muted min-[640px]:items-center min-[640px]:text-sm">
         {label}
-        <span aria-hidden="true" className={`size-2.5 flex-none rounded-full ${TONE[tone][0]}`} />
+        <span aria-hidden="true" className={`mt-1 size-2 flex-none rounded-full min-[640px]:mt-0 min-[640px]:size-2.5 ${TONE[tone][0]}`} />
       </div>
-      <div className={`mt-3.5 text-[32px] font-bold leading-[1.45] tabular-nums ${TONE[tone][1]}`}>{value}</div>
-      <div className="mt-2 text-xs text-text-muted">{hint}</div>
+      <div className={`mt-auto pt-2 text-2xl font-bold leading-[1.45] tabular-nums min-[640px]:pt-3.5 min-[640px]:text-[32px] ${TONE[tone][1]}`}>{value}</div>
+      <div className="mt-2 hidden text-xs text-text-muted min-[640px]:block">{hint}</div>
     </div>
   );
 }

@@ -39,7 +39,7 @@ const NAMED: PlatformCompany[] = [
   company(4, 'شركة الاتحاد', 'al-ittihad', { shareholdersCount: 380, adminsCount: 5, updatedAt: '2026-12-23T09:41' }),
   company(5, 'شركة المستقبل', 'al-mostaqbal', { shareholdersCount: 126, adminsCount: 2, updatedAt: '2026-12-23T09:25' }),
   company(6, 'شركة الإحسان', 'al-ihsan', { shareholdersCount: 54, adminsCount: 2, updatedAt: '2026-12-23T09:35' }),
-  company(7, 'شركة الرواد', 'al-rowad', { shareholdersCount: 208, adminsCount: 3, updatedAt: '2026-12-23T09:37' }),
+  company(7, 'شركة الرواد', 'al-rowad', { superAdminName: 'أحمد حسن', superAdminEmail: 'admin@al-rowad.example', shareholdersCount: 0, adminsCount: 0, updatedAt: '2026-12-23T09:37' }),
 ];
 
 const PREFIXES = ['البركة', 'الريان', 'الواحة', 'المنارة', 'السنابل', 'الجسور', 'الإتقان', 'المدار', 'الرواسي', 'النخبة', 'الصفوة', 'البيان', 'الفنار'];

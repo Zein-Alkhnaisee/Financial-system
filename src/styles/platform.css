@@ -35,17 +35,22 @@
 .rl-platform [role="alertdialog"] button { height: 44px; min-width: 120px; justify-content: center; border-radius: 16px; font-weight: 600; }
 /* نافذتا إيقاف الشركة وإعادة تفعيلها (PA04 / PA05) */
 .rl-platform [role="alertdialog"].rl-status-dialog { max-width: 590px; }
+/* دعوة السوبر أدمن (PA11-A / PA11-B) */
+.rl-platform [role="alertdialog"].rl-invite-dialog { max-width: 600px; }
 .rl-platform [role="alertdialog"] [data-dialog-close] { height: 32px; min-width: 32px; width: 32px; }
 .rl-platform [role="alertdialog"] [data-rl-field] { gap: 12px; }
 .rl-platform [role="alertdialog"] textarea { min-height: 104px; resize: none; padding: 14px; font-size: 14px; }
 .rl-platform [role="alertdialog"] button:disabled:not([data-dialog-close]) { opacity: 1; border-color: transparent; background: #e3e7ef; color: #8791a2; }
 .rl-platform [role="alertdialog"] .rl-confirm-danger:enabled { border-color: var(--danger); background: var(--danger); color: #fff; }
+.rl-platform [role="alertdialog"] .rl-confirm-accent:enabled { border-color: transparent; background: #ffd66b; color: var(--heading); }
 .rl-platform [role="alertdialog"] .rl-confirm-wide { min-width: 208px; }
 .rl-platform [role="alertdialog"] .rl-confirm-wide + button { min-width: 130px; }
 .rl-platform div:has(> [role="alertdialog"]) { background: rgb(15 33 68 / 0.48); backdrop-filter: none; }
 .rl-platform [role="alertdialog"] [data-rl-field] > label { font-weight: 700; }
 .rl-platform [role="alertdialog"] button:disabled { box-shadow: none; }
 @media (max-width: 480px) {
+  .rl-platform [role="alertdialog"] { gap: 16px; padding: 20px; }
+  .rl-platform [role="alertdialog"] h2 { font-size: 20px; line-height: 30px; }
   .rl-platform [role="alertdialog"] .rl-confirm-wide,
   .rl-platform [role="alertdialog"] .rl-confirm-wide + button { flex: 1 1 0; min-width: 0; }
 }

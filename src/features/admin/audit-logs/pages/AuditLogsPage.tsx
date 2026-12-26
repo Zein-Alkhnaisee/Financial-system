@@ -26,6 +26,11 @@ import type { AuditActionType, AuditLogEntry } from '../types/auditLogs.types.ts
 
 type ActionFilter = string;
 
+const actorKey = (e: AuditLogEntry) => e.actorId ?? e.actorName;
+const entityKey = (e: AuditLogEntry) => e.entityType ?? e.targetKind;
+
+const NO_FILTERS = { actorId: undefined, entityType: undefined, action: undefined, from: undefined, to: undefined };
+
 const ACTION_OPTIONS: AuditActionType[] = [
   'capital_deposit',
   'shareholder_create',
@@ -116,14 +121,25 @@ export function AuditLogsPage() {
 
   const [search, setSearch] = useState('');
   const [actionFilter, setActionFilter] = useState<ActionFilter>('all');
+  const [actorFilter, setActorFilter] = useState('');
+  const [entityFilter, setEntityFilter] = useState('');
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
   const [selectedEntry, setSelectedEntry] = useState<AuditLogEntry | null>(null);
 
-  // الفعل والفترة يُرسلان للخادم، والبحث النصي يبقى على المحمّل
+  // السجل بلا فلاتر: منه خيارات المنفّذ والكيان (نفس طلب فتح الصفحة، فلا طلب إضافي)
+  const baseQuery = useQuery({
+    queryKey: ['admin', 'audit-logs', preview, NO_FILTERS],
+    queryFn: () => getAuditLogs(preview, NO_FILTERS),
+    enabled: canView && preview !== 'loading',
+  });
+  const actors = useMemo(() => new Map((baseQuery.data?.items ?? []).map((e) => [actorKey(e), e])), [baseQuery.data]);
+  const entities = useMemo(() => [...new Set((baseQuery.data?.items ?? []).map(entityKey))], [baseQuery.data]);
+
+  // الفلاتر تُرسل للخادم، والبحث النصي يبقى على المحمّل
   const serverFilters = useMemo(
-    () => ({ action: actionFilter === 'all' ? undefined : actionFilter, from: fromDate || undefined, to: toDate || undefined }),
-    [actionFilter, fromDate, toDate],
+    () => ({ actorId: actors.get(actorFilter)?.actorId, entityType: entityFilter || undefined, action: actionFilter === 'all' ? undefined : actionFilter, from: fromDate || undefined, to: toDate || undefined }),
+    [actors, actorFilter, entityFilter, actionFilter, fromDate, toDate],
   );
   const query = useQuery({
     queryKey: ['admin', 'audit-logs', preview, serverFilters],
@@ -142,6 +158,8 @@ export function AuditLogsPage() {
     const q = search.trim().toLowerCase();
     return allItems.filter((item) => {
       if (actionFilter !== 'all' && item.action !== actionFilter) return false;
+      if (actorFilter && actorKey(item) !== actorFilter) return false;
+      if (entityFilter && entityKey(item) !== entityFilter) return false;
       if (fromDate && item.dateOnly < fromDate) return false;
       if (toDate && item.dateOnly > toDate) return false;
       if (q) {
@@ -150,14 +168,16 @@ export function AuditLogsPage() {
       }
       return true;
     });
-  }, [allItems, search, actionFilter, fromDate, toDate]);
+  }, [allItems, search, actorFilter, entityFilter, actionFilter, fromDate, toDate]);
 
   const pager = usePagination(filteredItems, { initialPerPage: 25 });
-  const hasFilters = Boolean(search.trim() || actionFilter !== 'all' || fromDate || toDate);
+  const hasFilters = Boolean(search.trim() || actorFilter || entityFilter || actionFilter !== 'all' || fromDate || toDate);
 
   function clearFilters() {
     setSearch('');
     setActionFilter('all');
+    setActorFilter('');
+    setEntityFilter('');
     setFromDate('');
     setToDate('');
     if (params.get('preview') === 'empty') {
@@ -173,7 +193,7 @@ export function AuditLogsPage() {
         key: 'occurredAt',
         label: t('auditLogs.columns.time'),
         render: (row) => (
-          <bdi dir="ltr" className="text-xs/5 whitespace-nowrap text-text-muted tabular-nums">
+          <bdi dir="ltr" className="text-[13px]/5 whitespace-nowrap text-text-muted tabular-nums">
             {row.occurredAt}
           </bdi>
         ),
@@ -231,8 +251,8 @@ export function AuditLogsPage() {
       <p className="m-0 text-center text-sm/5.5 text-text-muted">{t('auditLogs.subtitle')}</p>
 
       {/* شريط الفلاتر */}
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
-        <div className="min-w-0 flex-1">
+      <div className="flex flex-col gap-3">
+        <div className="min-w-0">
           <SearchInput
             id="audit-search"
             label={t('auditLogs.filters.searchLabel')}
@@ -242,8 +262,22 @@ export function AuditLogsPage() {
           />
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:flex lg:flex-wrap lg:items-end">
-          <div className="lg:w-36">
+        <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <Select
+            id="audit-actor"
+            label={t('auditLogs.filters.actorLabel')}
+            value={actorFilter}
+            onChange={(e: ChangeEvent<HTMLSelectElement>) => setActorFilter(e.target.value)}
+            options={[{ value: '', label: t('auditLogs.filters.allActors') }, ...[...actors].map(([value, e]) => ({ value, label: e.actorName }))]}
+          />
+          <Select
+            id="audit-entity"
+            label={t('auditLogs.filters.entityLabel')}
+            value={entityFilter}
+            onChange={(e: ChangeEvent<HTMLSelectElement>) => setEntityFilter(e.target.value)}
+            options={[{ value: '', label: t('auditLogs.filters.allEntities') }, ...entities.map((value) => ({ value, label: t(`auditLogs.entities.${value}`, { defaultValue: value }) }))]}
+          />
+          <div>
             <Select
               id="audit-action"
               label={t('auditLogs.filters.actionLabel')}
@@ -258,7 +292,7 @@ export function AuditLogsPage() {
             />
           </div>
 
-          <div className="lg:w-40">
+          <div>
             <DatePicker
               id="audit-from"
               label={t('auditLogs.filters.fromDate')}
@@ -268,7 +302,7 @@ export function AuditLogsPage() {
             />
           </div>
 
-          <div className="lg:w-40">
+          <div>
             <DatePicker
               id="audit-to"
               label={t('auditLogs.filters.toDate')}
@@ -279,7 +313,7 @@ export function AuditLogsPage() {
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-2 lg:pb-2">
+        <div className="flex items-center justify-between gap-2">
           <span className="text-xs/5 whitespace-nowrap text-text-muted tabular-nums">
             {t('auditLogs.filters.count', { count: filteredItems.length })}
           </span>
@@ -326,6 +360,7 @@ export function AuditLogsPage() {
               columns={columns}
               rows={pager.pageItems}
               primaryKey="action"
+              roomy
               onRowClick={(row: AuditLogEntry) => setSelectedEntry(row)}
             />
 

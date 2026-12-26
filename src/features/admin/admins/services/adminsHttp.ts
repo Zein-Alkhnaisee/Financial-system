@@ -182,16 +182,17 @@ export async function fetchAdminDetails(adminId: string): Promise<AdminDetails |
 
 export interface PermissionCatalogItem {
   key: string;
-  nameAr: string;
-  groupAr: string;
+  /** بلغة الواجهة */
+  name: string;
+  group: string;
   /** صلاحيات يجب منحها معها */
   requires: string[];
 }
 
 /** كتالوج الصلاحيات (للسوبر أدمن). مصدر الحقيقة لمفاتيح الدعوات وتعديل الصلاحيات */
 export async function fetchPermissionCatalog(): Promise<PermissionCatalogItem[]> {
-  const { data } = await apiRequest<Array<{ key: string; name_ar: string; group_ar: string; requires: string[] }>>('/admin/permissions');
-  return data.map((p) => ({ key: p.key, nameAr: p.name_ar, groupAr: p.group_ar, requires: p.requires }));
+  const { data } = await apiRequest<PermissionCatalogItem[]>('/admin/permissions');
+  return data.map((p) => ({ key: p.key, name: p.name, group: p.group, requires: p.requires }));
 }
 
 export const NOT_SUPPORTED_BY_API = 'هذه الخاصية غير متوفرة في الخادم بعد.';

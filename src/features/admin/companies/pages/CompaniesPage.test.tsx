@@ -1,15 +1,18 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PlatformLayout } from '@/layouts/PlatformLayout';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { mockAdminSession } from '@/mocks/adminSessions.mock';
 import { useAuthStore } from '@/store/authStore';
-import { createPlatformCompany, resetCompaniesMock } from '../services/companiesApi.ts';
+import { resetCompaniesMock } from '../services/companiesApi.ts';
+import { createCompany, resetProvisioningMock } from '../services/provisioningApi.ts';
 import { AccessRecoveryPage } from './AccessRecoveryPage.tsx';
 import { CompaniesPage } from './CompaniesPage.tsx';
 import { CompanyDetailsPage } from './CompanyDetailsPage.tsx';
+import { CompanyRequestPage } from './CompanyRequestPage.tsx';
+import { CompanyRequestsPage } from './CompanyRequestsPage.tsx';
 import { CreateCompanyPage } from './CreateCompanyPage.tsx';
 
 vi.mock('@/configs/env', () => ({ env: { apiUrl: '', useMocks: true } }));
@@ -25,6 +28,8 @@ function renderApp(path: string, email = 'platform@reemlink.test') {
           <Route element={<PlatformLayout />}>
             <Route path="/admin/companies" element={<CompaniesPage />} />
             <Route path="/admin/companies/new" element={<CreateCompanyPage />} />
+            <Route path="/admin/companies/requests" element={<CompanyRequestsPage />} />
+            <Route path="/admin/companies/requests/:requestId" element={<CompanyRequestPage />} />
             <Route path="/admin/companies/:companyId" element={<CompanyDetailsPage />} />
             <Route path="/admin/companies/:companyId/recovery" element={<AccessRecoveryPage />} />
           </Route>
@@ -40,7 +45,10 @@ function renderApp(path: string, email = 'platform@reemlink.test') {
 const fill = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
 
 describe('شركات مدير المنصة', () => {
-  beforeEach(() => resetCompaniesMock());
+  beforeEach(() => {
+    resetCompaniesMock();
+    resetProvisioningMock();
+  });
 
   it('تعرض الأعداد وتصفّي بالبحث والحالة، ويُعاد مدير المنصة إليها من لوحة الشركة', async () => {
     renderApp('/admin/home');
@@ -57,21 +65,86 @@ describe('شركات مدير المنصة', () => {
     expect(screen.getByText('company-home')).toBeTruthy();
   });
 
-  it('تنشئ شركة، وترفض المعرف المكرر', async () => {
-    const input = { name: 'شركة الروضة', slug: 'al-rawda', superAdminName: 'أحمد حسن', superAdminEmail: 'admin@al-rawda.example' };
-    await createPlatformCompany(input, 0);
-    await expect(createPlatformCompany(input, 0)).rejects.toMatchObject({ code: 'slug-taken' });
+  const input = { name: 'شركة الروضة', slug: 'al-rawda', superAdminName: 'أحمد حسن', superAdminEmail: 'admin@al-rawda.example' };
+  const fillForm = (slug: string, email: string) => {
+    fill('اسم الشركة *', input.name);
+    fill('المعرف الفريد للشركة *', slug);
+    fill('الاسم الكامل *', input.superAdminName);
+    fill('البريد الإلكتروني *', email);
+    fireEvent.click(screen.getByRole('button', { name: 'إنشاء الشركة' }));
+  };
+
+  it('تكرار الطلب نفسه لا ينشئ طلبًا ثانيًا، والمعرف المستخدم مرفوض', async () => {
+    const first = await createCompany(input);
+    expect((await createCompany(input)).id).toBe(first.id);
+    await expect(createCompany({ ...input, name: 'اسم آخر' })).rejects.toMatchObject({ code: 'TENANT_SLUG_TAKEN' });
   });
 
-  it('تعرض مرحلة التنفيذ ثم النجاح', async () => {
+  it('تعرض خطأ المعرف على حقله، ثم تتابع الطلب حتى إرسال الدعوة', async () => {
     renderApp('/admin/companies/new');
-    fill('اسم الشركة *', 'شركة الروضة');
-    fill('المعرف الفريد للشركة *', 'al-rawda');
-    fill('الاسم الكامل *', 'أحمد حسن');
-    fill('البريد الإلكتروني *', 'admin@al-rawda.example');
-    fireEvent.click(screen.getByRole('button', { name: 'إنشاء الشركة' }));
-    expect(await screen.findByText('جارٍ إنشاء الشركة')).toBeTruthy();
-    expect(await screen.findByText('تم إنشاء الشركة بنجاح', {}, { timeout: 4000 })).toBeTruthy();
+    fillForm('al-aman', input.superAdminEmail);
+    expect(await screen.findByText('معرّف الشركة مستخدم')).toBeTruthy();
+    fillForm('al-rawda', input.superAdminEmail);
+    expect(await screen.findByText('جارٍ تهيئة الشركة')).toBeTruthy();
+    expect(await screen.findByText('تم إنشاء الشركة وإصدار الدعوة', {}, { timeout: 6000 })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'عرض تفاصيل الشركة' }));
+    // السوبر أدمن لم يقبل بعد: يمكن استبدال بريد الدعوة
+    await waitFor(() => expect(screen.getByRole<HTMLButtonElement>('button', { name: 'استبدال البريد الإلكتروني' }).disabled).toBe(false));
+    fireEvent.click(screen.getByRole('button', { name: 'استبدال البريد الإلكتروني' }));
+    fill('البريد الإلكتروني الجديد *', 'new.super@example.test');
+    fireEvent.click(screen.getByRole('button', { name: 'استبدال وإرسال الدعوة' }));
+    expect(await screen.findByText('أُرسلت دعوة السوبر أدمن')).toBeTruthy();
+  });
+
+  it('PA10: طلب فاشل يُعاد من نافذة، ثم يُلغى طلب آخر بسبب إلزامي', async () => {
+    renderApp('/admin/companies/requests');
+    fireEvent.click(await screen.findByRole('button', { name: 'تفاصيل طلب شركة الضفاف' }));
+    expect(await screen.findByText('لم تنجح تهيئة الشركة')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'إلغاء الطلب' }));
+    const confirm = screen.getByRole('button', { name: 'تأكيد الإلغاء' }) as HTMLButtonElement;
+    expect(confirm.disabled).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'العودة' }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'إعادة المحاولة' }));
+    fill('البريد الإلكتروني للسوبر أدمن (اختياري)', 'fail@al-difaf.example');
+    fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'إعادة المحاولة' }));
+    // تعذرت الدعوة بعد إنشاء الشركة: لا إلغاء، بل إعادة محاولة الدعوة
+    expect(await screen.findByText('الشركة منشأة، وتعذر إصدار الدعوة', {}, { timeout: 6000 })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'إلغاء الطلب' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'إعادة محاولة الدعوة' })).toBeTruthy();
+  }, 15000);
+
+  it('PA10-H: إلغاء طلب بسبب موثق', async () => {
+    renderApp('/admin/companies/requests/3');
+    fireEvent.click(await screen.findByRole('button', { name: 'إلغاء الطلب' }));
+    fill('سبب الإلغاء *', 'طلب رسمي');
+    fireEvent.click(screen.getByRole('button', { name: 'تأكيد الإلغاء' }));
+    expect(await screen.findByText('سبب الإلغاء: طلب رسمي')).toBeTruthy();
+  });
+
+  it('مسار الصفحة أعلى الشاشة ينقل إلى الصفحات الأعلى', async () => {
+    renderApp('/admin/companies/cmp-7/recovery');
+    await screen.findByRole('link', { name: 'شركة الرواد' });
+    const crumbs = within(screen.getByRole('navigation', { name: 'مسار الصفحة' }));
+    expect(crumbs.getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['#/admin/companies', '#/admin/companies', '#/admin/companies/cmp-7']);
+    expect(crumbs.getByText('الاستعادة').getAttribute('aria-current')).toBe('page');
+  });
+
+  it('PA11: تعيد إرسال الدعوة، وتستبدل بريدها، وترفض بريدًا مستخدمًا', async () => {
+    renderApp('/admin/companies/cmp-7');
+    expect(await screen.findByText('admin@al-rowad.example')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'إعادة إرسال الدعوة' }));
+    fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'إعادة إرسال الدعوة' }));
+    expect(await screen.findByText('أُرسلت دعوة السوبر أدمن')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'استبدال البريد الإلكتروني' }));
+    fill('البريد الإلكتروني الجديد *', 'super@al-noor.example');
+    fireEvent.click(screen.getByRole('button', { name: 'استبدال وإرسال الدعوة' }));
+    expect(await screen.findByText('البريد الإلكتروني مستخدم في حساب إداري. اختر بريدًا آخر.')).toBeTruthy();
+    fill('البريد الإلكتروني الجديد *', 'admin.new@al-rowad.example');
+    fireEvent.click(screen.getByRole('button', { name: 'استبدال وإرسال الدعوة' }));
+    expect((await screen.findAllByText('admin.new@al-rowad.example')).length).toBe(2);
+    expect(screen.queryByText('admin@al-rowad.example')).toBeNull();
   });
 
   it('لا توقف الشركة دون سبب، ثم توقفها وتعيد تفعيلها', async () => {
@@ -80,7 +153,7 @@ describe('شركات مدير المنصة', () => {
     const confirm = screen.getByRole('button', { name: 'تأكيد إيقاف الشركة' }) as HTMLButtonElement;
     expect(confirm.disabled).toBe(true);
     fireEvent.blur(screen.getByLabelText('سبب الإيقاف *'));
-    expect(screen.getByText('يرجى إدخال سبب واضح قبل المتابعة.')).toBeTruthy();
+    expect(screen.getByText('يرجى إدخال سبب واضح (من 3 إلى 500 حرف).')).toBeTruthy();
     fill('سبب الإيقاف *', 'طلب رسمي');
     fireEvent.click(confirm);
     expect(await screen.findByText('تم إيقاف الشركة بنجاح')).toBeTruthy();

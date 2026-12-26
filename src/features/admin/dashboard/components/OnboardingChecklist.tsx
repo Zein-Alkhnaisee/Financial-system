@@ -6,10 +6,11 @@ import { useCan } from '@/hooks/useCan';
 
 const STEPS = [
   { key: 'shareholder', title: 'أضف أول مساهم', desc: 'باسمه ورقم هاتفه ورأس ماله الأول.', cta: 'إضافة مساهم', variant: 'accent', to: PATHS.admin.newShareholder, permission: PERM.shareholdersCreate },
+  { key: 'team', title: 'ادعُ فريقك', desc: 'أرسل دعوات للأدمن، واختر صلاحيات كل واحد.', cta: 'دعوة أدمن', variant: 'secondary', to: PATHS.admin.security, permission: PERM.invitesManage },
   { key: 'statement', title: 'أصدر أول كشف حساب', desc: 'بعد أول إيداع، اطبع الكشف أو احفظه PDF.', cta: 'كشف حساب', variant: 'secondary', to: PATHS.admin.statements, permission: PERM.reportsView },
 ];
 
-/** شركة جديدة بلا مساهمين: خطوتان للبدء. لا تظهر إلا الخطوات التي يملك الأدمن صلاحيتها */
+/** شركة جديدة بلا مساهمين: ثلاث خطوات للبدء. لا تظهر إلا الخطوات التي يملك الأدمن صلاحيتها */
 export function OnboardingChecklist() {
   const navigate = useNavigate();
   const can = useCan();
@@ -20,7 +21,7 @@ export function OnboardingChecklist() {
   }
   return (
     <div className="flex flex-col gap-3">
-      <p className="m-0 text-[13px] text-text-muted">شركتك جاهزة. خطوتان لتبدأ:</p>
+      <p className="m-0 text-[13px] text-text-muted">شركتك جاهزة. ثلاث خطوات لتبدأ:</p>
       <ol className="m-0 list-none overflow-hidden rounded-md border border-border bg-surface p-0 shadow-card">
         {steps.map((s, i) => (
           <li key={s.key} className="flex flex-wrap items-center gap-3 border-t border-border px-4 py-3.5 first:border-t-0 sm:flex-nowrap sm:gap-4 sm:px-6 sm:py-3">

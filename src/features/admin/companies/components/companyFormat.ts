@@ -7,3 +7,4 @@ export const shortDate = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)
 export const clock = (iso: string) => iso.slice(11, 16);
 
 export const ACTION_LABELS = { created: 'إنشاء الشركة', suspended: 'إيقاف الشركة', reactivated: 'إعادة التفعيل' } as const;
+export const REQUEST_STATUS_LABELS = { queued: 'بانتظار التنفيذ', provisioning: 'قيد التنفيذ', completed: 'مكتمل', failed: 'متعذر', cancelled: 'ملغى' } as const;

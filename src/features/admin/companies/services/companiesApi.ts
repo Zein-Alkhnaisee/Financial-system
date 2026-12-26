@@ -1,7 +1,7 @@
-import { apiRequest } from '@/api';
-import { getAdminsAndInvitations } from '@/features/admin/admins';
 import { env } from '@/configs/env';
+import { ApiError } from '@/api';
 import { MOCK_COMPANIES } from '../mocks/companies.mock.ts';
+import { changeTenantStatus, fetchTenant, fetchTenants } from './companiesHttp.ts';
 import type { CreateCompanyInput, PlatformCompaniesOverview, PlatformCompany } from '../types/companies.types.ts';
 
 /** وقت آخر تحديث للبيانات التجريبية */
@@ -19,101 +19,74 @@ export function resetCompaniesMock() {
 /** الوقت المحلي بصيغة YYYY-MM-DDTHH:mm */
 const localNow = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 
-export class CompanyError extends Error {
-  constructor(public code: 'slug-taken' | 'email-taken' | 'failed') {
-    super(code);
-  }
+/** خطأ تجريبي بشكل أخطاء الخادم نفسه */
+export const mockError = (code: string, message: string, status = 422) => new ApiError({ status, code, message });
+
+function overview(companies: PlatformCompany[], generatedAt: string): PlatformCompaniesOverview {
+  const active = companies.filter((c) => c.status === 'active').length;
+  return { totalCompanies: companies.length, activeCompanies: active, suspendedCompanies: companies.length - active, generatedAt, companies };
 }
 
-/**
- * مع الـ API الفعلي لا endpoint لقائمة الشركات. المتاح شركة الحساب الداخل فقط:
- * رقمها واسمها من `tenant` في /admin/auth/me، وأدمنها من /admin/admins.
- */
-async function ownCompany(): Promise<PlatformCompaniesOverview> {
-  const [{ data: me }, { admins }] = await Promise.all([
-    apiRequest<{ tenant: { id: number; name: string } | null }>('/admin/auth/me'),
-    getAdminsAndInvitations(),
-  ]);
-  const owner = admins.find((a) => a.isSuperAdmin);
-  const companies: PlatformCompany[] = me.tenant
-    ? [{
-        id: String(me.tenant.id),
-        name: me.tenant.name,
-        slug: String(me.tenant.id),
-        superAdminName: owner?.name ?? '',
-        superAdminEmail: owner?.email ?? '',
-        shareholdersCount: null,
-        adminsCount: admins.length,
-        createdAt: '',
-        updatedAt: '',
-        // الشركة الموقوفة لا يدخل أدمنها أصلًا (TENANT_SUSPENDED)
-        status: 'active',
-        history: [],
-      }]
-    : [];
-  return { totalCompanies: companies.length, activeCompanies: companies.length, suspendedCompanies: 0, generatedAt: localNow(), companies };
-}
-
-/** لا يوجد في الـ API أي endpoint للشركات بعد (TODO) */
-function requireMock() {
-  if (!env.useMocks) throw new Error('companies API غير موصول بعد');
-}
+/** تاريخ «اليوم» المعروض بجانب آخر تحديث */
+export const reportedDay = () => (env.useMocks ? REPORTED_AT : localNow()).slice(0, 10);
 
 export async function getPlatformCompanies(preview?: string | null): Promise<PlatformCompaniesOverview> {
-  if (!env.useMocks) return ownCompany();
+  if (!env.useMocks) return overview(await fetchTenants(), localNow());
   await wait();
   if (preview === 'error') throw new Error('Platform companies preview error');
-  const companies = preview === 'empty' ? [] : structuredClone(store);
-  const active = companies.filter((c) => c.status === 'active').length;
-  return { totalCompanies: companies.length, activeCompanies: active, suspendedCompanies: companies.length - active, generatedAt: REPORTED_AT, companies };
+  return overview(preview === 'empty' ? [] : structuredClone(store), REPORTED_AT);
 }
 
 export async function getPlatformCompany(id: string): Promise<PlatformCompany | null> {
-  requireMock();
+  if (!env.useMocks) {
+    try {
+      return await fetchTenant(id);
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) return null;
+      throw error;
+    }
+  }
   await wait();
   return structuredClone(store.find((c) => c.id === id) ?? null);
 }
 
-/**
- * وضع المعاينة: معرف أو بريد مستخدم ← خطأ على الحقل، وبريد يبدأ بـ fail ← تعذّر الإنشاء.
- */
-export async function createPlatformCompany(input: CreateCompanyInput, delay = 1800): Promise<PlatformCompany> {
-  requireMock();
-  await wait(delay);
-  const email = input.superAdminEmail.toLowerCase();
-  if (store.some((c) => c.slug === input.slug)) throw new CompanyError('slug-taken');
-  if (store.some((c) => c.superAdminEmail.toLowerCase() === email)) throw new CompanyError('email-taken');
-  if (email.startsWith('fail')) throw new CompanyError('failed');
-  const now = localNow();
-  const company: PlatformCompany = {
-    ...input,
-    id: `cmp-${store.length + 1}`,
-    shareholdersCount: 0,
-    adminsCount: 1,
-    createdAt: now,
-    updatedAt: now,
-    status: 'active',
-    history: [{ action: 'created', statusAfter: 'active', at: now, actor: 'مدير المنصة', reason: 'تهيئة الشركة بنجاح.' }],
-  };
-  store = [company, ...store];
-  return structuredClone(company);
-}
+/** للمحاكاة: شركات الذاكرة التي يقرؤها ويضيف إليها provisioningApi */
+export const mockStore = {
+  find: (match: (c: PlatformCompany) => boolean) => store.find(match),
+  now: localNow,
+  /** شركة جديدة بلا سوبر أدمن مفعّل، كما ينشئها الخادم */
+  add(input: CreateCompanyInput): PlatformCompany {
+    const now = localNow();
+    const company: PlatformCompany = {
+      ...input,
+      id: `cmp-${store.length + 1}`,
+      shareholdersCount: 0,
+      adminsCount: 0,
+      createdAt: now,
+      updatedAt: now,
+      status: 'active',
+      history: [],
+    };
+    store = [company, ...store];
+    return company;
+  },
+};
 
 /** إيقاف الشركة أو إعادة تفعيلها، والسبب يُحفظ في سجل حالتها */
 export async function changeCompanyStatus(id: string, action: 'suspended' | 'reactivated', reason: string): Promise<PlatformCompany> {
-  requireMock();
+  if (!env.useMocks) return changeTenantStatus(id, action === 'reactivated', reason);
   await wait();
   const company = store.find((c) => c.id === id);
-  if (!company || !reason.trim()) throw new CompanyError('failed');
+  if (!company || !reason.trim()) throw mockError('NOT_FOUND', 'الشركة غير موجودة', 404);
   const status = action === 'suspended' ? 'suspended' : 'active';
   company.status = status;
   company.history = [{ action, statusAfter: status, at: localNow(), actor: 'مدير المنصة', reason: reason.trim() }, ...company.history];
   return structuredClone(company);
 }
 
-/** توثيق مساعدة استعادة وصول السوبر أدمن. وضع المعاينة: ملاحظة تبدأ بـ fail ← تعذّر */
+/** توثيق مساعدة استعادة وصول السوبر أدمن (لا يوجد في الـ API بعد). وضع المعاينة: ملاحظة تبدأ بـ fail ← تعذّر */
 export async function requestAccessRecovery(id: string, notes: string): Promise<void> {
-  requireMock();
+  if (!env.useMocks) throw new Error('استعادة الوصول غير موصولة بعد');
   await wait();
-  if (!store.some((c) => c.id === id) || notes.trim().toLowerCase().startsWith('fail')) throw new CompanyError('failed');
+  if (!store.some((c) => c.id === id) || notes.trim().toLowerCase().startsWith('fail')) throw mockError('SERVER_ERROR', 'تعذر تنفيذ الإجراء', 500);
 }

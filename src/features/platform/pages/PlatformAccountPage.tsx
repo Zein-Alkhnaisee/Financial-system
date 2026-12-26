@@ -2,13 +2,11 @@ import { useNavigate } from 'react-router-dom';
 import { TextField } from '@/ui';
 import { PATHS } from '@/configs/paths';
 import { useAuthStore } from '@/store/authStore';
-import { platformInput } from '../components/PlatformAuthShell.tsx';
+import { SectionHeading, platformInput } from '../components/PlatformForm.tsx';
 import { PlatformButton } from '../components/PlatformButton.tsx';
 import { PlatformStatus } from '../components/PlatformStatus.tsx';
 
-const CARD = 'flex flex-col gap-4 rounded-md border border-border bg-surface p-6';
-const CARD_TITLE = 'm-0 text-lg font-bold text-heading';
-const CARD_TEXT = 'm-0 text-[13px] text-text-muted';
+const CARD = 'flex flex-col gap-4 rounded-md border border-border bg-surface p-4 min-[640px]:p-6';
 
 /** PA01-L */
 export function PlatformAccountPage() {
@@ -18,8 +16,7 @@ export function PlatformAccountPage() {
   return (
     <>
       <section className={CARD}>
-        <h2 className={CARD_TITLE}>الحساب الشخصي</h2>
-        <p className={CARD_TEXT}>بيانات حساب مدير المنصة.</p>
+        <SectionHeading title="الحساب الشخصي" text="بيانات حساب مدير المنصة." />
         <div className="flex flex-wrap items-center justify-between gap-3 py-1">
           <div className="flex min-w-0 flex-col">
             <span className="text-xl font-bold">{user?.name}</span>
@@ -32,9 +29,8 @@ export function PlatformAccountPage() {
         </div>
       </section>
       <section className={CARD}>
-        <h2 className={CARD_TITLE}>أمان الحساب</h2>
-        <p className={CARD_TEXT}>يمكنك استعادة كلمة المرور بطريقة آمنة عبر البريد المسجل.</p>
-        <PlatformButton variant="secondary" className="w-50 self-start" onClick={() => navigate(PATHS.platform.forgotPassword)}>
+        <SectionHeading title="أمان الحساب" text="يمكنك استعادة كلمة المرور بطريقة آمنة عبر البريد المسجل." />
+        <PlatformButton variant="secondary" className="w-50 self-start" onClick={() => navigate(PATHS.admin.forgotPassword)}>
           استعادة كلمة المرور
         </PlatformButton>
       </section>

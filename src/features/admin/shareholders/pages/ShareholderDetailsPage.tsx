@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Ban, Check, Copy, Pencil, SlidersHorizontal, WalletCards } from 'lucide-react';
+import { ArrowLeft, Ban, Check, Copy, Mail, Pencil, SlidersHorizontal, WalletCards } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
@@ -8,6 +8,7 @@ import {
   shareholderDepositPath,
   shareholderDetailsPath,
   shareholderEditPath,
+  shareholderInvitationsPath,
 } from '@/configs/paths';
 import { PERM } from '@/configs/permissions';
 import { useCan } from '@/hooks/useCan';
@@ -42,6 +43,7 @@ export function ShareholderDetailsPage() {
   const canDeposit = can(PERM.capitalDeposit) || isSuper;
   const canEdit = can(PERM.shareholdersEdit) || isSuper;
   const canSuspend = can(PERM.shareholdersSuspend) || isSuper;
+  const canViewInvites = can(PERM.shareholderInvitesView);
   const canProcessRequests = can(PERM.requestsProcess) || isSuper;
 
   const details = query.data ?? null;
@@ -103,6 +105,16 @@ export function ShareholderDetailsPage() {
             {t('shareholders.profile.edit')}
           </Button>
         )}
+        {canViewInvites && (
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => navigate(shareholderInvitationsPath(shareholderId))}
+          >
+            <Mail size={15} aria-hidden="true" />
+            {t('shareholders.invitations.open')}
+          </Button>
+        )}
         {isSuper && (
           <Button
             variant="secondary"
@@ -126,7 +138,7 @@ export function ShareholderDetailsPage() {
         )}
       </div>
     );
-  }, [name, isSuper, canDeposit, canEdit, canSuspend, isSuspended, navigate, shareholderId, t]);
+  }, [name, isSuper, canDeposit, canEdit, canSuspend, canViewInvites, isSuspended, navigate, shareholderId, t]);
 
   useHeaderActions(headerActions);
 

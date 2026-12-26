@@ -41,11 +41,15 @@ export interface AuditLogEntry {
   occurredAt: string;
   dateOnly: string;
   actorName: string;
+  /** معرف المنفّذ على الخادم؛ غائب للنظام وفي المحاكاة */
+  actorId?: string;
   /** معروف (AuditActionType) في المحاكاة، وأي فعل نصي من الخادم في الوضع الفعلي */
   action: string;
   /** تسمية الفعل بالعربية من الخادم؛ تتقدم على الترجمة المحلية */
   actionLabel?: string;
   targetKind: AuditTargetKind;
+  /** نوع الكيان كما في الخادم */
+  entityType?: string;
   targetId?: string;
   targetLabel: string;
   targetMeta?: string;

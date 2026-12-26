@@ -72,9 +72,13 @@ describe('استعادة كلمة مرور الأدمن', () => {
 });
 
 describe('قبول دعوة الأدمن (05.04)', () => {
-  it('الرابط المنتهي يعرض «غير صالح»', async () => {
-    renderAt('/admin/accept-invite?token=expired', <AdminAcceptInvitePage />);
-    expect(await screen.findByRole('heading', { name: 'رابط الدعوة غير صالح' })).toBeInTheDocument();
+  it.each([
+    ['expired', 'انتهت صلاحية الدعوة'],
+    ['used', 'الدعوة مستخدمة'],
+    ['cancelled', 'الدعوة ملغاة أو غير صالحة'],
+  ])('رابط الدعوة (%s) يعرض رسالته', async (token, title) => {
+    renderAt(`/admin/accept-invite?token=${token}`, <AdminAcceptInvitePage />);
+    expect(await screen.findByRole('heading', { name: title })).toBeInTheDocument();
   });
 
   it('يعرض بريد المدعو والدور، ويتحقق من كلمة المرور والتطابق', async () => {

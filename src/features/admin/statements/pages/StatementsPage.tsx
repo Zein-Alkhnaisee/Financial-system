@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { FileDown, FileText, Printer } from 'lucide-react';
+import { FileDown, FileSpreadsheet, FileText, Printer } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Alert, Button, Toast } from '@/ui';
@@ -10,13 +10,14 @@ import { PERM } from '@/configs/permissions';
 import { useCan } from '@/hooks/useCan';
 import { useHeaderActions, useHeaderMeta } from '@/layouts/DashboardLayout';
 import type { Currency } from '@/types/money';
+import { currencyLabel, downloadCsv } from '@/utils';
 import { CurrencyField } from '../components/CurrencyField.tsx';
 import { PeriodField } from '../components/PeriodField.tsx';
 import { ShareholderPicker } from '../components/ShareholderPicker.tsx';
 import { StatementSummaryDetails, StatementSummarySkeleton } from '../components/StatementSummaryDetails.tsx';
 import '../components/statements.print.css';
 import { useStatementExport, useStatementSummary } from '../hooks/useStatements.ts';
-import type { DateRange, StatementShareholder, StatementsScenario } from '../types/statements.types.ts';
+import type { AccountStatementSummary, DateRange, StatementShareholder, StatementsScenario } from '../types/statements.types.ts';
 import { defaultRange, isRangeValid } from '../utils/dateRange.ts';
 
 interface Notice {
@@ -24,6 +25,22 @@ interface Notice {
   message: string;
 }
 
+/** صفوف ملف Excel: ملخص الكشف ثم حركاته */
+function statementRows(s: AccountStatementSummary, t: (key: string) => string): string[][] {
+  const columns = ['date', 'reference', 'description', 'credit', 'debit', 'balance'] as const;
+  return [
+    [t('statements.steps.shareholder'), s.shareholder.name, s.shareholder.accountNumber],
+    [t('statements.steps.currency'), currencyLabel(s.currency)],
+    [t('statements.steps.period'), s.from, s.to],
+    [t('statements.summary.opening'), s.openingBalance],
+    [t('statements.summary.credit'), s.totalCredit],
+    [t('statements.summary.debit'), s.totalDebit],
+    [t('statements.summary.closing'), s.closingBalance],
+    [],
+    columns.map((key) => t(`statements.ledger.${key}`)),
+    ...s.rows.map((r) => columns.map((key) => r[key] ?? '')),
+  ];
+}
 
 /** معاينة الحالات في وضع المحاكاة فقط: ‎#/admin/statements?preview=loading أو ‎?preview=error */
 export function StatementsPage() {
@@ -89,6 +106,10 @@ export function StatementsPage() {
           >
             <FileDown size={15} aria-hidden="true" />
             {t('statements.actions.pdf')}
+          </Button>
+          <Button variant="secondary" size="sm" disabled={actionsDisabled} onClick={() => summary && downloadCsv(`statement-${summary.shareholder.accountNumber}-${summary.currency}-${summary.to}.csv`, statementRows(summary, t))}>
+            <FileSpreadsheet size={15} aria-hidden="true" />
+            {t('statements.actions.excel')}
           </Button>
           <Button size="sm" disabled={actionsDisabled} onClick={() => window.print()}>
             <Printer size={15} aria-hidden="true" />

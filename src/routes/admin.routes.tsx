@@ -26,28 +26,24 @@ export const adminRoutes = [
   { path: `${base}/invite/:token`, lazy: async () => ({ Component: (await import('@/features/auth')).AdminAcceptInvitePage }) },
   { path: acceptInvite, lazy: async () => ({ Component: (await import('@/features/auth')).AdminAcceptInvitePage }) },
   { path: sessionExpired, lazy: async () => ({ Component: (await import('@/features/auth')).AdminSessionExpiredPage }) },
-  { path: PATHS.platform.login, lazy: async () => ({ Component: (await import('@/features/platform')).PlatformLoginPage }) },
-  { path: PATHS.platform.forgotPassword, lazy: async () => ({ Component: (await import('@/features/platform')).PlatformForgotPasswordPage }) },
-  { path: PATHS.platform.resetPassword, lazy: async () => ({ Component: (await import('@/features/platform')).PlatformResetPasswordPage }) },
-  { path: `${PATHS.platform.resetPassword}/:token`, lazy: async () => ({ Component: (await import('@/features/platform')).PlatformResetPasswordPage }) },
-  { path: PATHS.platform.sessionExpired, lazy: async () => ({ Component: (await import('@/features/platform')).PlatformSessionExpiredPage }) },
+  // الدخول موحّد لكل أدوار لوحة التحكم، والرابط القديم لمدير المنصة يحوّل إليه
+  { path: PATHS.platform.login, element: <Navigate to={login} replace /> },
   {
-    element: <RoleRoute role="admin" loginPath={PATHS.platform.login} />,
+    element: <RoleRoute role="admin" loginPath={login} />,
     children: [
       {
-        element: <AdminSessionGuard loginPath={PATHS.platform.login} expiredPath={PATHS.platform.sessionExpired} />,
+        element: <AdminSessionGuard />,
         children: [
           {
             element: <PlatformLayout />,
             children: [
               { path: PATHS.admin.companies, lazy: async () => ({ Component: (await import('@/features/admin/companies')).CompaniesPage }) },
-              { path: PATHS.platform.newCompany, lazy: mockOnly(async () => (await import('@/features/admin/companies')).CreateCompanyPage) },
-              { path: `${PATHS.admin.companies}/:companyId`, lazy: mockOnly(async () => (await import('@/features/admin/companies')).CompanyDetailsPage) },
-              { path: `${PATHS.admin.companies}/:companyId/history`, lazy: mockOnly(async () => (await import('@/features/admin/companies')).CompanyHistoryPage) },
+              { path: PATHS.platform.newCompany, lazy: async () => ({ Component: (await import('@/features/admin/companies')).CreateCompanyPage }) },
+              { path: PATHS.platform.companyRequests, lazy: async () => ({ Component: (await import('@/features/admin/companies')).CompanyRequestsPage }) },
+              { path: `${PATHS.platform.companyRequests}/:requestId`, lazy: async () => ({ Component: (await import('@/features/admin/companies')).CompanyRequestPage }) },
+              { path: `${PATHS.admin.companies}/:companyId`, lazy: async () => ({ Component: (await import('@/features/admin/companies')).CompanyDetailsPage }) },
+              { path: `${PATHS.admin.companies}/:companyId/history`, lazy: async () => ({ Component: (await import('@/features/admin/companies')).CompanyHistoryPage }) },
               { path: `${PATHS.admin.companies}/:companyId/recovery`, lazy: mockOnly(async () => (await import('@/features/admin/companies')).AccessRecoveryPage) },
-              { path: PATHS.platform.admins, lazy: async () => ({ Component: (await import('@/features/admin/admins')).AdminsInvitationsPage }) },
-              { path: PATHS.platform.inviteAdmin, lazy: async () => ({ Component: (await import('@/features/admin/admins')).InviteAdminPage }) },
-              { path: `${PATHS.platform.admins}/:adminId`, lazy: async () => ({ Component: (await import('@/features/admin/admins')).AdminDetailsPage }) },
               { path: PATHS.platform.account, lazy: async () => ({ Component: (await import('@/features/platform')).PlatformAccountPage }) },
             ],
           },
@@ -69,7 +65,9 @@ export const adminRoutes = [
               { path: 'home', lazy: async () => ({ Component: (await import('@/features/admin/dashboard')).DashboardPage }) },
               { path: 'shareholders', lazy: mockOnly(async () => (await import('@/features/admin/shareholders')).ShareholdersPage) },
               { path: 'shareholders/new', lazy: async () => ({ Component: (await import('@/features/admin/shareholders')).AddShareholderPage }) },
-              { path: 'shareholders/:shareholderId', lazy: mockOnly(async () => (await import('@/features/admin/shareholders')).ShareholderDetailsPage) },
+              // ملف المساهم لا endpoint له بعد: روابطه في الوضع الفعلي تفتح دعواته
+              { path: 'shareholders/:shareholderId', lazy: async () => ({ Component: env.useMocks ? (await import('@/features/admin/shareholders')).ShareholderDetailsPage : (await import('@/features/admin/shareholders')).ShareholderInvitationsPage }) },
+              { path: 'shareholders/:shareholderId/invitations', lazy: async () => ({ Component: (await import('@/features/admin/shareholders')).ShareholderInvitationsPage }) },
               { path: 'shareholders/:shareholderId/edit', lazy: mockOnly(async () => (await import('@/features/admin/shareholders')).EditShareholderPage) },
               { path: 'shareholders/:shareholderId/deposit', lazy: mockOnly(async () => (await import('@/features/admin/shareholders')).DepositCapitalPage) },
               { path: 'shareholders/:shareholderId/adjustment', lazy: mockOnly(async () => (await import('@/features/admin/shareholders')).AdjustmentPage) },
@@ -81,6 +79,7 @@ export const adminRoutes = [
               { path: 'profits/history', lazy: mockOnly(async () => (await import('@/features/admin/profits')).DistributionHistoryPage) },
               { path: 'requests/:requestId', lazy: mockOnly(async () => (await import('@/features/admin/requests')).RequestDetailsPage) },
               { path: 'requests', lazy: mockOnly(async () => (await import('@/features/admin/requests')).AdminRequestsPage) },
+              { path: 'security', lazy: async () => ({ Component: (await import('@/features/admin/admins')).AdminsInvitationsPage }) },
               ...(env.useMocks
                 ? [
                     { path: 'ui-states', lazy: async () => ({ Component: (await import('@/features/design-system-preview')).StatesShowcasePage }) },
@@ -88,9 +87,12 @@ export const adminRoutes = [
                   ]
                 : []),
               { path: 'planned-payments', lazy: mockOnly(async () => (await import('@/features/admin/planned-payments')).PlannedPaymentsPage) },
+              { path: 'security/invite', lazy: async () => ({ Component: (await import('@/features/admin/admins')).InviteAdminPage }) },
+              { path: 'security/admins/:adminId', lazy: async () => ({ Component: (await import('@/features/admin/admins')).AdminDetailsPage }) },
               { path: 'audit-logs', lazy: async () => ({ Component: (await import('@/features/admin/audit-logs')).AuditLogsPage }) },
               { path: 'audit-logs/:entryId', lazy: async () => ({ Component: (await import('@/features/admin/audit-logs')).AuditLogDetailsPage }) },
               { path: 'settings', lazy: async () => ({ Component: (await import('@/features/admin/settings')).SettingsPage }) },
+              { path: 'settings/exchange-rates', lazy: async () => ({ Component: (await import('@/features/admin/settings')).ExchangeRatesPage }) },
               { path: 'two-factor', lazy: mockOnly(async () => (await import('@/features/admin/profile')).TwoFactorPage) },
               { path: 'profile', lazy: mockOnly(async () => (await import('@/features/admin/profile')).ProfilePage) },
               { path: '*', element: <NotFoundPage /> },

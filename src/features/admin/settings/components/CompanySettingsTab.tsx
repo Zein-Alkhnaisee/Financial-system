@@ -1,8 +1,11 @@
 import { env } from '@/configs/env';
 import { useEffect, useState } from 'react';
+import { ArrowLeft } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { Toast } from '@/ui';
 import { AsyncState } from '@/components';
+import { PATHS } from '@/configs/paths';
 import { useCompanySettings } from '../hooks/useCompanySettings.ts';
 import type {
   AddCurrencyInput,
@@ -101,6 +104,13 @@ export function CompanySettingsTab({ previewLoading, scenario }: CompanySettings
     });
   }
 
+  function formatAdminsSummary(active: number, pending: number): string {
+    if (pending === 0) return t('settings.company.adminsCard.summaryZeroPending', { active });
+    if (pending === 1) return t('settings.company.adminsCard.summaryOnePending', { active });
+    if (pending === 2) return t('settings.company.adminsCard.summaryTwoPending', { active });
+    return t('settings.company.adminsCard.summary', { active, pending });
+  }
+
   return (
     <AsyncState
       isLoading={isLoading}
@@ -130,6 +140,33 @@ export function CompanySettingsTab({ previewLoading, scenario }: CompanySettings
             onActivateClick={(c) => void handleActivate(c)}
             onDeleteClick={setDeleteTarget}
           />
+
+          <section
+            className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-border bg-surface px-4 py-3.5 shadow-card sm:px-6 sm:py-4"
+            aria-labelledby="settings-admins-summary-title"
+          >
+            <div className="flex flex-col gap-0.5">
+              <h2
+                id="settings-admins-summary-title"
+                className="m-0 text-base/6 font-semibold text-heading"
+              >
+                {t('settings.company.adminsCard.title')}
+              </h2>
+              <p className="m-0 text-xs/5 text-text-muted">
+                {formatAdminsSummary(
+                  data.adminsSummary.activeAdmins,
+                  data.adminsSummary.pendingInvitations,
+                )}
+              </p>
+            </div>
+            <Link
+              to={PATHS.admin.security}
+              className="inline-flex items-center gap-1.5 text-sm/5 font-medium text-primary-text no-underline hover:underline"
+            >
+              <span>{t('settings.company.adminsCard.link')}</span>
+              <ArrowLeft size={16} aria-hidden="true" className="ltr:rotate-180" />
+            </Link>
+          </section>
 
           <AddCurrencyDialog
             open={addOpen}

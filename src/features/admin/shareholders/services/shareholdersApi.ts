@@ -3,6 +3,7 @@ import { env } from '@/configs/env';
 import { addAmounts, subtractAmounts } from '@/features/shareholder/requests/utils/moneyMath';
 import type { Currency } from '@/types/money';
 import { MOCK_SHAREHOLDERS_EMPTY, MOCK_SHAREHOLDERS_OVERVIEW } from '../mocks/shareholders.mock.ts';
+import { issueMockInvitation, resetMockInvitations } from '../mocks/shareholderInvitations.mock.ts';
 import type {
   ShareholderRecord,
   ShareholdersOverviewData,
@@ -22,12 +23,16 @@ export interface CreateShareholderInput {
   notes?: string;
   /** إيداع افتتاحي لكل عملة على الأكثر */
   initialDeposits?: InitialDeposit[];
+  /** إرسال دعوة التفعيل برسالة واتساب بعد الإضافة */
+  sendInvitation?: boolean;
   createdBy: string;
 }
 
 export interface CreatedShareholderResult {
   shareholder: ShareholderRecord;
   initialDeposits: InitialDeposit[];
+  /** صدرت دعوة التفعيل. قد تُطلب ولا تصدر مع نجاح الإضافة */
+  invited: boolean;
 }
 
 export interface MockCapitalDeposit {
@@ -89,6 +94,7 @@ let nextAccountSeq = 101000600;
 
 export function resetShareholdersMockState(): void {
   mockOverviewState = cloneOverview(MOCK_SHAREHOLDERS_OVERVIEW);
+  resetMockInvitations();
   mockCreationMeta = {};
   mockDeposits = {};
   mockAdjustments = {};
@@ -180,9 +186,12 @@ export async function createShareholder(
     initialDepositDate: deposits[0]?.effectiveDate,
   };
 
+  if (input.sendInvitation) issueMockInvitation(id, record.phone);
+
   return {
     shareholder: { ...record, wallets: record.wallets.map((w) => ({ ...w })) },
     initialDeposits: deposits,
+    invited: Boolean(input.sendInvitation),
   };
 }
 

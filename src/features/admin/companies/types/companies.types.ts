@@ -16,11 +16,11 @@ export interface PlatformCompany {
   slug: string;
   superAdminName: string;
   superAdminEmail: string;
-  /** null: الخادم لا يرجعها */
+  /** العدّادان ووقتهما null قبل أول عدّ */
   shareholdersCount: number | null;
   adminsCount: number | null;
   createdAt: string;
-  updatedAt: string;
+  updatedAt: string | null;
   status: PlatformCompanyStatus;
   /** الأحدث أولًا */
   history: CompanyStatusEvent[];
@@ -39,4 +39,40 @@ export interface CreateCompanyInput {
   slug: string;
   superAdminName: string;
   superAdminEmail: string;
+}
+
+export type CompanyRequestStatus = 'queued' | 'provisioning' | 'completed' | 'failed' | 'cancelled';
+
+/** طلب إنشاء شركة: ينفّذه الخادم في الخلفية ثم يرسل دعوة السوبر أدمن */
+export interface CompanyRequest extends CreateCompanyInput {
+  id: string;
+  status: CompanyRequestStatus;
+  error: { code: string; message: string } | null;
+  /** null قبل إنشاء الشركة نفسها */
+  companyId: string | null;
+  requestedBy: string | null;
+  attempts: number;
+  cancelledReason: string | null;
+  createdAt: string;
+  completedAt: string | null;
+}
+
+export interface CompanyRequestsPageData {
+  requests: CompanyRequest[];
+  total: number;
+  lastPage: number;
+}
+
+/** المدعو سوبر أدمن للشركة */
+export interface SuperAdminInvitee {
+  name: string;
+  email: string;
+  /** من طلب الإنشاء لا من آخر دعوة: قد يكون البريد استُبدل بعده */
+  fromRequest: boolean;
+}
+
+export interface SuperAdminInvitation {
+  name: string;
+  email: string;
+  expiresAt: string;
 }

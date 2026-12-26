@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Bell, Building2, Check, Eye, FileText, LayoutList, Users, Wallet } from 'lucide-react';
+import { Bell, Building2, Check, Eye, FileText, LayoutList, Printer, Users, Wallet } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Amount, Button } from '@/ui';
 import type { DistributionPreviewSummary } from '../types/profits.types.ts';
@@ -109,7 +109,11 @@ export function DistributionApprovedCard({
 
       {/* Actions */}
       <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5 border-t border-border bg-bg/50 px-4 py-4 sm:px-6">
-        <Button variant="primary" onClick={onViewDistribution}>
+        <Button variant="primary" onClick={() => window.print()}>
+          <Printer size={16} aria-hidden="true" />
+          {t('profits.print.button')}
+        </Button>
+        <Button variant="secondary" onClick={onViewDistribution}>
           <Eye size={16} aria-hidden="true" />
           {t('profits.approved.viewDistribution')}
         </Button>

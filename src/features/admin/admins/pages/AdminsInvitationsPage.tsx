@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { Alert, Button, DropdownMenu, ResponsiveDataTable, EmptyState, Pagination, StatusBadge, Tabs, Toast } from '@/ui';
+import { Alert, Button, DropdownMenu, ResponsiveDataTable, EmptyState, Pagination, Select, StatusBadge, Tabs, Toast } from '@/ui';
 import { AsyncState } from '@/components';
 import { env } from '@/configs/env';
 import { PATHS, adminDetailsPath } from '@/configs/paths';
@@ -28,7 +28,7 @@ export function AdminsInvitationsPage() {
   const [params] = useSearchParams();
   const location = useLocation();
 
-  const canManage = can(PERM.invitesManage);
+  const canManage = can(PERM.securityView) && can(PERM.invitesManage);
   const preview = env.useMocks ? params.get('preview') : null;
   const scenario: AdminsScenario | undefined =
     preview === 'empty' ? 'empty' : preview === 'error' ? 'error' : undefined;
@@ -37,7 +37,7 @@ export function AdminsInvitationsPage() {
   const arrivedInvite = (location.state as { invited?: InviteAdminResult } | null)?.invited ?? null;
   const [activeTab, setActiveTab] = useState<ActiveTab>(arrivedInvite ? 'invitations' : 'admins');
   const [sentInvite, setSentInvite] = useState<InviteAdminResult | null>(arrivedInvite);
-  const openInvite = () => navigate(PATHS.platform.inviteAdmin);
+  const openInvite = () => navigate(PATHS.admin.inviteAdmin);
   const [editingAdmin, setEditingAdmin] = useState<AdminMember | null>(null);
   const [statusTarget, setStatusTarget] = useState<AdminMember | null>(null);
   const [twoFactorTarget, setTwoFactorTarget] = useState<AdminMember | null>(null);
@@ -77,14 +77,16 @@ export function AdminsInvitationsPage() {
   });
 
   const adminsPager = usePagination(admins, { initialPerPage: 5 });
-  const invitationsPager = usePagination(invitations, { initialPerPage: 5 });
+  const [inviteStatus, setInviteStatus] = useState<AdminInvitation['status'] | ''>('');
+  const shownInvitations = useMemo(() => invitations.filter((i) => !inviteStatus || i.status === inviteStatus), [invitations, inviteStatus]);
+  const invitationsPager = usePagination(shownInvitations, { initialPerPage: 5 });
   const activePager = activeTab === 'admins' ? adminsPager : invitationsPager;
   const isLoading = preview === 'loading' || query.isLoading;
 
   const inviteHeaderAction = useMemo(
     () =>
       canManage ? (
-        <Button variant="accent" size="sm" onClick={() => navigate(PATHS.platform.inviteAdmin)}>
+        <Button variant="accent" size="sm" onClick={() => navigate(PATHS.admin.inviteAdmin)}>
           <Plus size={15} aria-hidden="true" />
           {t('admins.inviteButton')}
         </Button>
@@ -99,7 +101,7 @@ export function AdminsInvitationsPage() {
         tone="warning"
         title={t('admins.guard.title')}
         action={
-          <Button variant="secondary" size="sm" onClick={() => navigate(PATHS.admin.companies)}>
+          <Button variant="secondary" size="sm" onClick={() => navigate(PATHS.admin.home)}>
             {t('common.backToHome')}
           </Button>
         }
@@ -343,8 +345,19 @@ export function AdminsInvitationsPage() {
               />
             ) : (
               <div className="flex flex-col gap-3">
-                <p className="m-0 text-[13px] text-text-muted">{t('admins.invitationsHint')}</p>
-                <ResponsiveDataTable columns={invitationColumns} rows={invitationsPager.pageItems} />
+                <div className="flex flex-wrap items-end justify-between gap-3">
+                  <p className="m-0 min-w-0 flex-1 basis-60 text-[13px] text-text-muted">{t('admins.invitationsHint')}</p>
+                  <div className="w-full sm:w-48">
+                    <Select
+                      id="invitations-status"
+                      label={t('admins.invitationFilter.label')}
+                      value={inviteStatus}
+                      onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setInviteStatus(e.target.value as typeof inviteStatus)}
+                      options={[{ value: '', label: t('admins.invitationFilter.all') }, ...(['pending', 'expired', 'canceled'] as const).map((s) => ({ value: s, label: t(`admins.invitationStatus.${s}`) }))]}
+                    />
+                  </div>
+                </div>
+                <ResponsiveDataTable columns={invitationColumns} rows={invitationsPager.pageItems} emptyText={t('admins.invitationFilter.none')} />
               </div>
             )}
           </AsyncState>

@@ -4,6 +4,7 @@ export { AddShareholderPage } from './pages/AddShareholderPage.tsx';
 export { EditShareholderPage } from './pages/EditShareholderPage.tsx';
 export { DepositCapitalPage } from './pages/DepositCapitalPage.tsx';
 export { AdjustmentPage } from './pages/AdjustmentPage.tsx';
+export { ShareholderInvitationsPage } from './pages/ShareholderInvitationsPage.tsx';
 export { WalletDetailsPage } from './pages/WalletDetailsPage.tsx';
 export type {
   ShareholderRecord,

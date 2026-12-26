@@ -614,6 +614,7 @@ export function AdminRequestsPage() {
                 rows={pager.pageItems}
                 primaryKey="request"
                 actionsKey="actions"
+                tableMinWidth={860}
               />
             )}
           </div>

@@ -1,8 +1,9 @@
 import { useTranslation } from 'react-i18next';
-import { Amount, Button, DatePicker, Textarea, TextField, formatAmount } from '@/ui';
+import { Amount, Button, DatePicker, TextField } from '@/ui';
 import type { PreviousDistributionMeta, ProfitDistributionDraft } from '../types/profits.types.ts';
 import { computeDistributionBreakdown } from '../utils/profitMath.ts';
 import { RadioOptionCard } from './RadioOptionCard.tsx';
+import { SplitField } from './SplitField.tsx';
 
 interface Step1DistributionDetailsProps {
   draft: ProfitDistributionDraft;
@@ -12,97 +13,61 @@ interface Step1DistributionDetailsProps {
   onNext: () => void;
 }
 
-const CARD = 'flex flex-col gap-4 rounded-[12px] border border-border bg-surface p-4 shadow-[var(--shadow-card)] sm:p-6';
-const CARD_TITLE = 'm-0 text-base/6 font-semibold text-heading';
+/** يوحّد شكل حقلي المكتبة مع SplitField */
+const SOFT_INPUT = '[&_[data-rl-field]]:gap-1.5 [&_input]:h-12! [&_input]:border-border! [&_input]:bg-surface-2! [&_input:focus]:border-primary!';
 
-export function Step1DistributionDetails({
-  draft,
-  previousMeta,
-  onChange,
-  onCancel,
-  onNext,
-}: Step1DistributionDetailsProps) {
+/** الخطوة 1: كل المعطيات في بطاقة واحدة بلا أقسام */
+export function Step1DistributionDetails({ draft, previousMeta, onChange, onCancel, onNext }: Step1DistributionDetailsProps) {
   const { t } = useTranslation();
   const breakdown = computeDistributionBreakdown(draft.externalProfit, draft.distributionPercent);
+  const percent = `${draft.distributionPercent || '0'}%`;
 
   return (
-    <div className="flex flex-col gap-5">
-      <section className={CARD}>
-      <h2 className={CARD_TITLE}>{t('profits.step1.sectionTitle')}</h2>
-
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <TextField
+    <section className="flex flex-col gap-6 rounded-md border border-border bg-surface p-4 shadow-card min-[640px]:p-6">
+      <div className="grid grid-cols-1 gap-x-5 gap-y-4 min-[900px]:grid-cols-3">
+        <SplitField
           id="profit-external"
           label={t('profits.step1.externalProfitLabel')}
-          dir="ltr"
-          inputMode="decimal"
           value={draft.externalProfit}
-          onChange={(e) => onChange({ externalProfit: e.target.value })}
+          onChange={(externalProfit) => onChange({ externalProfit })}
+          aside="USD"
           hint={t('profits.step1.externalProfitHint')}
         />
-        <TextField
+        <SplitField
           id="profit-percent"
-          label={t('profits.step1.distributionPercentLabel')}
-          dir="ltr"
-          inputMode="decimal"
+          label={<>{t('profits.step1.distributionPercentLabel')} <bdi dir="ltr" className="text-primary-text">{percent}</bdi></>}
           value={draft.distributionPercent}
-          onChange={(e) => onChange({ distributionPercent: e.target.value })}
+          onChange={(distributionPercent) => {
+            // النسبة لا تتجاوز 100
+            if (Number(distributionPercent) <= 100) onChange({ distributionPercent });
+          }}
+          aside={percent}
           hint={t('profits.step1.distributionPercentHint')}
         />
-        <DatePicker
-          id="profit-date"
-          label={t('profits.step1.distributionDateLabel')}
-          value={draft.distributionDate}
-          onChange={(e) => onChange({ distributionDate: e.target.value })}
-        />
-      </div>
-
-      <div
-        className="flex flex-col gap-2.5 rounded-[10px] border border-primary/25 bg-primary-soft/60 p-3.5 text-sm/5.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-4 sm:gap-y-2 sm:px-4 sm:py-3"
-        aria-live="polite"
-      >
-        {/* السطر الأول في الموبايل / الطرف الأيمن في سطح المكتب */}
-        <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-start sm:gap-x-2.5 sm:gap-y-1.5">
-          <div className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-2.5">
-            <span className="font-semibold text-primary-text">{t('profits.step1.distributableLabel')}</span>
-            <span className="hidden font-medium text-text-muted sm:inline">=</span>
-            <bdi
-              dir="ltr"
-              className="inline-flex items-center gap-1 text-xs/4.5 font-semibold tabular-nums text-text-muted sm:gap-1.5 sm:text-sm/5.5 sm:text-heading"
-            >
-              <span>{formatAmount(breakdown.externalAmount).text}</span>
-              <span className="text-text-muted">×</span>
-              <span className="rounded-xs border border-primary/20 bg-surface px-1.5 py-0.5 text-[11px]/4 font-semibold text-primary-text sm:text-xs/4.5">
-                {breakdown.percentDisplay}%
-              </span>
-            </bdi>
-          </div>
-
-          <span className="hidden font-medium text-text-muted sm:inline">=</span>
-
-          <span className="inline-flex shrink-0 items-center rounded-xs border border-success/30 bg-success-soft/80 px-2.5 py-1 sm:py-0.5">
-            <Amount value={breakdown.distributableAmount} currency="USD" tone="profit" size="lg" />
-          </span>
-        </div>
-
-        {/* السطر الثاني في الموبايل / الطرف الأيسر في سطح المكتب */}
-        <div className="flex items-center justify-between gap-2 border-t border-primary/15 pt-2 sm:border-0 sm:pt-0">
-          <span className="text-xs/4.5 font-medium text-text-muted sm:hidden">
-            {t('profits.step1.companyRemainder')}
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-xs border border-capital/30 bg-capital-soft/75 px-2.5 py-1 text-xs/4.5 font-medium text-capital">
-            <span className="hidden sm:inline">{t('profits.step1.companyRemainder')}</span>
-            <Amount value={breakdown.companyRemainder} currency="USD" tone="capital" size="sm" />
-          </span>
+        <div className={SOFT_INPUT}>
+          <DatePicker
+            id="profit-date"
+            label={t('profits.step1.distributionDateLabel')}
+            value={draft.distributionDate}
+            onChange={(e) => onChange({ distributionDate: e.target.value })}
+          />
         </div>
       </div>
 
-      </section>
+      <dl className="m-0 grid grid-cols-1 gap-3 rounded-sm bg-primary-soft/60 px-4 py-3 min-[480px]:grid-cols-2" aria-live="polite">
+        <div className="flex flex-col gap-0.5">
+          <dt className="text-xs/5 text-text-muted">{t('profits.step1.distributableLabel')}</dt>
+          <dd className="m-0"><Amount value={breakdown.distributableAmount} currency="USD" tone="profit" size="lg" /></dd>
+        </div>
+        <div className="flex flex-col gap-0.5">
+          <dt className="text-xs/5 text-text-muted">{t('profits.step1.companyRemainder')}</dt>
+          <dd className="m-0"><Amount value={breakdown.companyRemainder} currency="USD" tone="capital" size="lg" /></dd>
+        </div>
+      </dl>
 
-      <section className={CARD}>
-        <h2 className={CARD_TITLE}>{t('profits.step1.capitalMethodTitle')}</h2>
-
-        <div role="radiogroup" aria-label={t('profits.step1.capitalMethodTitle')} className="grid grid-cols-1 gap-3 md:grid-cols-2">
+      <div className="flex flex-col gap-1.5">
+        <span id="capital-method-label" className="text-sm/5 font-medium text-text">{t('profits.step1.capitalMethodTitle')}</span>
+        <div role="radiogroup" aria-labelledby="capital-method-label" className="grid grid-cols-1 gap-3 min-[768px]:grid-cols-2">
           <RadioOptionCard
             name="capital-method"
             value="snapshot"
@@ -116,80 +81,49 @@ export function Step1DistributionDetails({
             value="daily_average"
             checked={draft.capitalMethod === 'daily_average'}
             title={t('profits.step1.methodDailyAverageTitle')}
-            description={t('profits.step1.methodDailyAverageDesc', {
-              code: previousMeta.code,
-              date: previousMeta.date,
-            })}
+            description={t('profits.step1.methodDailyAverageDesc', { code: previousMeta.code, date: previousMeta.date })}
             onSelect={() => onChange({ capitalMethod: 'daily_average' })}
           />
         </div>
-
-        <div className="flex flex-col gap-1">
-          {draft.capitalMethod === 'daily_average' && (
-            <p className="m-0 text-xs/5 text-text-muted">
-              {t('profits.step1.dailyAverageFormulaNote', { days: previousMeta.periodDays })}
-            </p>
-          )}
-          <p className="m-0 text-xs/5 text-text-muted">{t('profits.step1.withdrawalGraceNote')}</p>
-        </div>
-      </section>
-
-      <section className={CARD}>
-        <h2 className={CARD_TITLE}>{t('profits.step1.exchangeRatesTitle')}</h2>
-
-        <p className="m-0 text-xs/5 text-text-muted">{t('profits.step1.exchangeRatesDesc')}</p>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <TextField
-            id="rate-eur"
-            label={t('profits.step1.rateEurLabel')}
-            dir="ltr"
-            inputMode="decimal"
-            value={draft.exchangeRates.EUR}
-            onChange={(e) =>
-              onChange({
-                exchangeRates: { ...draft.exchangeRates, EUR: e.target.value },
-              })
-            }
-          />
-          <TextField
-            id="rate-gold"
-            label={t('profits.step1.rateGoldLabel')}
-            dir="ltr"
-            inputMode="decimal"
-            value={draft.exchangeRates.GOLD}
-            onChange={(e) =>
-              onChange({
-                exchangeRates: { ...draft.exchangeRates, GOLD: e.target.value },
-              })
-            }
-          />
-        </div>
-      </section>
-
-      <section className={CARD}>
-      <Textarea
-        id="profit-note"
-        label={t('profits.step1.noteLabel')}
-        rows={3}
-        maxLength={200}
-        value={draft.note}
-        onChange={(e) => onChange({ note: e.target.value })}
-        hint={t('profits.step1.noteHint')}
-      />
-
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-        <div className="flex flex-wrap items-center gap-1">
-          <Button variant="ghost" onClick={onCancel}>
-            {t('common.cancel')}
-          </Button>
-          {/* لا توجد صفحة للسجل بعد */}
-        </div>
-        <Button variant="primary" onClick={onNext}>
-          {t('profits.step1.nextIncluded')}
-        </Button>
+        <p className="m-0 text-xs/5 text-text-muted">
+          {draft.capitalMethod === 'daily_average' && <>{t('profits.step1.dailyAverageFormulaNote', { days: previousMeta.periodDays })} </>}
+          {t('profits.step1.withdrawalGraceNote')}
+        </p>
       </div>
-      </section>
-    </div>
+
+      <div className="grid grid-cols-1 gap-x-5 gap-y-4 min-[640px]:grid-cols-2 min-[900px]:grid-cols-[1fr_1fr_2fr]">
+        <SplitField
+          id="rate-eur"
+          label={t('profits.step1.rateEurLabel')}
+          value={draft.exchangeRates.EUR}
+          decimals={4}
+          onChange={(EUR) => onChange({ exchangeRates: { ...draft.exchangeRates, EUR } })}
+          aside="USD"
+        />
+        <SplitField
+          id="rate-gold"
+          label={t('profits.step1.rateGoldLabel')}
+          value={draft.exchangeRates.GOLD}
+          decimals={4}
+          onChange={(GOLD) => onChange({ exchangeRates: { ...draft.exchangeRates, GOLD } })}
+          aside="USD"
+        />
+        <div className={`${SOFT_INPUT} min-[640px]:col-span-2 min-[900px]:col-span-1`}>
+          <TextField
+            id="profit-note"
+            label={t('profits.step1.noteLabel')}
+            maxLength={200}
+            value={draft.note}
+            onChange={(e) => onChange({ note: e.target.value })}
+            hint={t('profits.step1.noteHint')}
+          />
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
+        <Button variant="ghost" onClick={onCancel}>{t('common.cancel')}</Button>
+        <Button variant="primary" onClick={onNext}>{t('profits.step1.nextIncluded')}</Button>
+      </div>
+    </section>
   );
 }

@@ -1,6 +1,6 @@
 import { ApiError, apiRequest } from '@/api';
 import { env } from '@/configs/env';
-import { PLATFORM_ADMIN_PERMISSIONS, PERM } from '@/configs/permissions';
+import { COMPANY_ADMIN_PERMISSIONS, PERM } from '@/configs/permissions';
 import { useAuthStore } from '@/store/authStore';
 import { mockAdminSession } from '@/mocks/adminSessions.mock';
 import { getTwoFactorAccount } from '../mocks/twoFactorAccount.mock.ts';
@@ -20,13 +20,16 @@ interface ApiAdminProfile {
 
 /**
  * يحوّل ملف الـ API إلى جلسة الواجهة. الواجهة تبني التنقل على الصلاحيات، لذلك:
- * «السوبر أدمن» في تسمية الخادم هو «مدير المنصة» في المنتج (قرار صاحب المشروع)، فيأخذ لوحة المنصة
- * مثل is_platform_admin. غيرهما أدمن شركة بمفاتيح الـ API كما هي.
+ * مدير المنصة (permissions فارغة من الخادم) ← صلاحية المنصة المعزولة، والسوبر أدمن (واحد لكل شركة)
+ * ← كل صلاحيات الشركة.
  */
 export function sessionFromProfile(token: string, profile: ApiAdminProfile): AdminSession {
-  const isPlatform = profile.is_platform_admin || profile.is_super_admin;
-  const permissions = isPlatform ? [...PLATFORM_ADMIN_PERMISSIONS] : [...profile.permissions];
-  const roleLabel = isPlatform ? 'مدير المنصة' : 'أدمن';
+  const permissions = profile.is_platform_admin
+    ? [PERM.platformCompaniesView]
+    : profile.is_super_admin
+      ? [...COMPANY_ADMIN_PERMISSIONS]
+      : [...profile.permissions];
+  const roleLabel = profile.is_platform_admin ? 'مدير المنصة' : profile.is_super_admin ? 'سوبر أدمن' : 'أدمن';
   return {
     token,
     permissions,
@@ -36,7 +39,7 @@ export function sessionFromProfile(token: string, profile: ApiAdminProfile): Adm
       email: profile.email,
       roleLabel,
       isSuperAdmin: profile.is_super_admin,
-      isPlatformAdmin: isPlatform,
+      isPlatformAdmin: profile.is_platform_admin,
       tenantName: profile.tenant?.name ?? null,
     },
   };
@@ -52,6 +55,8 @@ function toAuthError(error: unknown): unknown {
     case 'TOO_MANY_ATTEMPTS':
     case 'TOO_MANY_REQUESTS': return new AuthApiError('rate-limited');
     case 'INVALID_RESET_TOKEN':
+    case 'INVITATION_EXPIRED': return new AuthApiError('invite-expired');
+    case 'INVITATION_USED': return new AuthApiError('invite-used');
     case 'INVITATION_INVALID':
     case 'INVITATION_CANCELLED': return new AuthApiError('invalid-token');
     default: return error.status === 410 || error.status === 404 ? new AuthApiError('invalid-token') : new AuthApiError('unknown');
@@ -195,7 +200,9 @@ export async function validateInviteToken(token: string): Promise<InviteInfo> {
     }
   }
   await wait(250);
-  if (token === 'expired') throw new AuthApiError('invalid-token');
+  if (token === 'expired') throw new AuthApiError('invite-expired');
+  if (token === 'used') throw new AuthApiError('invite-used');
+  if (token === 'cancelled') throw new AuthApiError('invalid-token');
   return { email: 'omar.haddad@reemlink.com', name: 'عمر حداد', roleLabel: 'أدمن مالي', permissionsCount: 4 };
 }
 
@@ -236,5 +243,22 @@ export async function revokeAdminSession(token = useAuthStore.getState().token):
     await apiRequest('/admin/auth/logout', { method: 'POST', token });
   } catch {
     // جلسة منتهية أو انقطاع شبكة: لا يمنع الخروج
+  }
+}
+
+/**
+ * بعد تحديث الصفحة: يعيد قراءة الدور والصلاحيات من الخادم (GET /admin/auth/me) بدل الاكتفاء بالمحفوظ.
+ * الجلسة الملغاة أو المنتهية (401) يعالجها apiRequest، وانقطاع الشبكة يُبقي المحفوظ.
+ */
+export async function refreshAdminSession(): Promise<void> {
+  const { token, role } = useAuthStore.getState();
+  if (env.useMocks || !token || role !== 'admin') return;
+  try {
+    const { data } = await apiRequest<ApiAdminProfile>('/admin/auth/me');
+    if (useAuthStore.getState().token !== token) return; // خرج أو بدّل الحساب أثناء الطلب
+    const { user, permissions } = sessionFromProfile(token, data);
+    useAuthStore.setState({ user, permissions });
+  } catch {
+    // انظر التعليق أعلاه
   }
 }

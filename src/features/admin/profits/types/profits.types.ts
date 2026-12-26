@@ -30,7 +30,6 @@ export interface ProfitDistributionDraft {
   note: string;
   scope: ProfitScope;
   selectedShareholderIds: string[];
-  selectionReason: string;
   customNotes: Record<string, string>;
 }
 

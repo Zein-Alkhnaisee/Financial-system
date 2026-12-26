@@ -3,13 +3,12 @@ import { ShieldCheck, UserCog, UserRound } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Alert, Button, StatusBadge } from "@/ui";
 import type { Permission } from "@/configs/permissions";
-import { ASSIGNABLE_PERMISSIONS } from "../mocks/admins.mock.ts";
+import { usePermissionCatalog } from "../hooks/usePermissionCatalog.ts";
 import { editPermissionsSchema } from "../schemas/adminsSchemas.ts";
 import type { AdminMember } from "../types/admins.types.ts";
 import { DialogShell } from "./DialogShell.tsx";
 import { PermissionPicker } from "./PermissionPicker.tsx";
 import { SectionTitle } from "./SectionTitle.tsx";
-import { usePermissionLabel } from "./usePermissionLabel.ts";
 
 interface EditPermissionsDialogProps {
   admin: AdminMember | null;
@@ -27,7 +26,7 @@ export function EditPermissionsDialog({
   onSubmit,
 }: EditPermissionsDialogProps) {
   const { t } = useTranslation();
-  const labelOf = usePermissionLabel();
+  const { keys: allKeys, labelOf } = usePermissionCatalog();
   const [permissions, setPermissions] = useState<Permission[]>(() =>
     admin ? [...admin.permissions] : [],
   );
@@ -186,7 +185,7 @@ export function EditPermissionsDialog({
               <span className="shrink-0 rounded-full bg-primary-soft px-2 py-0.5 text-[11px]/4 font-semibold text-primary-text tabular-nums">
                 {t("admins.inviteDialog.selectedCount", {
                   count: permissions.length,
-                  total: ASSIGNABLE_PERMISSIONS.length,
+                  total: allKeys.length,
                 })}
               </span>
             }

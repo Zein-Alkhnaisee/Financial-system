@@ -1,15 +1,17 @@
+import { ChartPie, FileText, HandCoins, History, House, Inbox, Settings, ShieldCheck, Users } from 'lucide-react';
 import { PATHS } from './paths.ts';
 import { PERM } from './permissions.ts';
 
 export const ADMIN_NAV = [
-  { key: 'home', label: 'الرئيسية', title: 'الرئيسية', path: PATHS.admin.home, greeting: true },
-  { key: 'shareholders', label: 'المساهمون', title: 'المساهمون', path: PATHS.admin.shareholders, permission: PERM.shareholdersView },
-  { key: 'capital-analysis', label: 'تحليل رؤوس الأموال', title: 'تحليل رؤوس الأموال', path: PATHS.admin.capitalAnalysis, permission: PERM.shareholdersView },
-  { key: 'statements', label: 'كشف حساب', title: 'كشف حساب', path: PATHS.admin.statements, permission: PERM.reportsView },
-  { key: 'profits', label: 'توزيع الأرباح', title: 'توزيع الأرباح', path: PATHS.admin.profits, permission: PERM.profitsDistribute },
-  { key: 'admin-requests', label: 'الطلبات', title: 'الطلبات', path: PATHS.admin.requests, permission: PERM.requestsProcess },
-  { key: 'audit-logs', label: 'سجل التدقيق', title: 'سجل التدقيق', path: PATHS.admin.auditLogs, permission: PERM.auditView },
-  { key: 'settings', label: 'الإعدادات', title: 'الإعدادات', path: PATHS.admin.settings },
+  { key: 'home', Icon: House, label: 'الرئيسية', title: 'الرئيسية', path: PATHS.admin.home, greeting: true },
+  { key: 'shareholders', Icon: Users, label: 'المساهمون', title: 'المساهمون', path: PATHS.admin.shareholders, permission: PERM.shareholdersView },
+  { key: 'capital-analysis', Icon: ChartPie, label: 'تحليل رؤوس الأموال', title: 'تحليل رؤوس الأموال', path: PATHS.admin.capitalAnalysis, permission: PERM.shareholdersView },
+  { key: 'profits', Icon: HandCoins, label: 'توزيع الأرباح', title: 'توزيع الأرباح', path: PATHS.admin.profits, permission: PERM.profitsDistribute },
+  { key: 'statements', Icon: FileText, label: 'كشف حساب', title: 'كشف حساب', path: PATHS.admin.statements, permission: PERM.reportsView },
+  { key: 'admin-requests', Icon: Inbox, label: 'الطلبات', title: 'الطلبات', path: PATHS.admin.requests, permission: PERM.requestsProcess },
+  { key: 'security', Icon: ShieldCheck, label: 'الأدمن والدعوات', title: 'الأدمن والدعوات', path: PATHS.admin.security, permission: PERM.securityView },
+  { key: 'audit-logs', Icon: History, label: 'سجل التدقيق', title: 'سجل التدقيق', path: PATHS.admin.auditLogs, permission: PERM.auditView },
+  { key: 'settings', Icon: Settings, label: 'الإعدادات', title: 'الإعدادات', path: PATHS.admin.settings },
   { key: 'two-factor', label: 'التحقق الثنائي', title: 'التحقق الثنائي', path: PATHS.admin.twoFactor, hidden: true },
   { key: 'profile', label: 'الحساب الشخصي والأمان', title: 'إعدادات الحساب الشخصي والأمان', path: PATHS.admin.profile, hidden: true },
 ];

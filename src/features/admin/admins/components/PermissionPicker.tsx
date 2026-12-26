@@ -2,18 +2,10 @@ import { useTranslation } from 'react-i18next';
 import { Checkbox } from '@/ui';
 import { cx } from '@/ui/lib/cx';
 import type { Permission } from '@/configs/permissions';
-import { ASSIGNABLE_PERMISSIONS, PERMISSION_DEPENDENCIES, PERMISSION_GROUPS } from '../mocks/admins.mock.ts';
-import { usePermissionLabel } from './usePermissionLabel.ts';
-
-const DEPENDENCIES = Object.entries(PERMISSION_DEPENDENCIES) as Array<[Permission, readonly Permission[]]>;
-
-/** الصلاحيات المطلوبة حاليًا بسبب صلاحيات أخرى مختارة (تظهر مختارة ومقفلة) */
-function requiredBy(selected: readonly Permission[]): Set<Permission> {
-  return new Set(DEPENDENCIES.filter(([, deps]) => deps.some((d) => selected.includes(d))).map(([req]) => req));
-}
+import { usePermissionCatalog } from '../hooks/usePermissionCatalog.ts';
 
 /** يضيف الصلاحيات المطلوبة تلقائيًا لأي اختيار */
-function withRequiredPermissions(selected: readonly Permission[]): Permission[] {
+function withRequiredPermissions(selected: readonly Permission[], requiredBy: (s: readonly Permission[]) => Set<Permission>): Permission[] {
   const out = [...selected];
   // التبعيات متسلسلة (معالجة الطلبات ← عرض الطلبات ← عرض المساهمين): نكرر حتى لا يضاف جديد
   for (let changed = true; changed; ) {
@@ -51,23 +43,25 @@ export function PermissionPicker({
   showHeader = true,
 }: PermissionPickerProps) {
   const { t } = useTranslation();
-  const labelOf = usePermissionLabel();
+  const { keys: allKeys, groups, requiredBy, labelOf } = usePermissionCatalog();
   const cards = layout === 'cards';
   const matrix = layout === 'matrix';
   const legendId = `${idPrefix}-legend`;
   const errorId = `${idPrefix}-error`;
 
+  // الصلاحيات المطلوبة حاليًا بسبب صلاحيات أخرى مختارة (تظهر مختارة ومقفلة)
   const locked = requiredBy(value);
 
   function toggle(perm: Permission) {
     if (locked.has(perm)) return;
-    onChange(withRequiredPermissions(value.includes(perm) ? value.filter((p) => p !== perm) : [...value, perm]));
+    onChange(withRequiredPermissions(value.includes(perm) ? value.filter((p) => p !== perm) : [...value, perm], requiredBy));
   }
 
   function toggleGroup(keys: Permission[], allSelected: boolean) {
     onChange(
       withRequiredPermissions(
         allSelected ? value.filter((p) => !keys.includes(p)) : [...value, ...keys.filter((k) => !value.includes(k))],
+        requiredBy,
       ),
     );
   }
@@ -80,27 +74,27 @@ export function PermissionPicker({
             {t('admins.inviteDialog.permissionsLegend')}
           </span>
           <span className="text-xs text-text-muted tabular-nums">
-            {t('admins.inviteDialog.selectedCount', { count: value.length, total: ASSIGNABLE_PERMISSIONS.length })}
+            {t('admins.inviteDialog.selectedCount', { count: value.length, total: allKeys.length })}
           </span>
         </div>
         <div className="grid gap-2.5 sm:grid-cols-2">
-          {ASSIGNABLE_PERMISSIONS.map((perm) => {
-            const isOn = value.includes(perm.key) || locked.has(perm.key);
+          {allKeys.map((perm) => {
+            const isOn = value.includes(perm) || locked.has(perm);
             return (
               <div
-                key={perm.key}
+                key={perm}
                 className={cx(
                   'rounded-md border px-3.5 py-2.5 transition-colors duration-150',
                   error ? 'border-danger' : isOn ? 'border-primary/40 bg-primary-soft/50' : 'border-border bg-surface hover:bg-surface-2/60',
                 )}
               >
                 <Checkbox
-                  id={`${idPrefix}-${perm.key}`}
-                  label={labelOf(perm.key)}
-                  description={locked.has(perm.key) ? t('admins.inviteDialog.requiredHint') : undefined}
+                  id={`${idPrefix}-${perm}`}
+                  label={labelOf(perm)}
+                  description={locked.has(perm) ? t('admins.inviteDialog.requiredHint') : undefined}
                   checked={isOn}
-                  disabled={disabled || locked.has(perm.key)}
-                  onChange={() => toggle(perm.key)}
+                  disabled={disabled || locked.has(perm)}
+                  onChange={() => toggle(perm)}
                 />
               </div>
             );
@@ -122,7 +116,7 @@ export function PermissionPicker({
           {t('admins.inviteDialog.permissionsLegend')}
         </span>
         <span className="text-xs text-text-muted tabular-nums">
-          {t('admins.inviteDialog.selectedCount', { count: value.length, total: ASSIGNABLE_PERMISSIONS.length })}
+          {t('admins.inviteDialog.selectedCount', { count: value.length, total: allKeys.length })}
         </span>
       </div>
 
@@ -133,9 +127,7 @@ export function PermissionPicker({
             : cx('grid gap-x-6 gap-y-4 rounded-md border bg-surface-2 p-4 sm:grid-cols-2', error ? 'border-danger' : 'border-transparent')
         }
       >
-        {PERMISSION_GROUPS.map((group) => {
-          const perms = ASSIGNABLE_PERMISSIONS.filter((p) => p.group === group);
-          const keys = perms.map((p) => p.key);
+        {groups.map(({ key: group, label, keys }) => {
           const picked = keys.filter((k) => value.includes(k)).length;
           const allSelected = picked === keys.length;
           return (
@@ -149,7 +141,7 @@ export function PermissionPicker({
             >
               <div className={cx('flex items-center justify-between gap-2', cards && 'border-b border-border pb-2')}>
                 <span className="inline-flex items-center gap-2 text-[13px] font-semibold text-heading">
-                  {t(`admins.permissionGroups.${group}`)}
+                  {label}
                   {cards && (
                     <span className="rounded-full bg-surface px-1.5 text-[11px]/4.5 font-medium text-text-muted tabular-nums">
                       {picked}/{keys.length}
@@ -166,15 +158,15 @@ export function PermissionPicker({
                 </button>
               </div>
               <div className={cards ? 'grid gap-x-3 sm:grid-cols-2' : 'flex flex-col'}>
-                {perms.map((perm) => (
+                {keys.map((perm) => (
                   <Checkbox
-                    key={perm.key}
-                    id={`${idPrefix}-${perm.key}`}
-                    label={labelOf(perm.key)}
-                    description={locked.has(perm.key) ? t('admins.inviteDialog.requiredHint') : undefined}
-                    checked={value.includes(perm.key) || locked.has(perm.key)}
-                    disabled={disabled || locked.has(perm.key)}
-                    onChange={() => toggle(perm.key)}
+                    key={perm}
+                    id={`${idPrefix}-${perm}`}
+                    label={labelOf(perm)}
+                    description={locked.has(perm) ? t('admins.inviteDialog.requiredHint') : undefined}
+                    checked={value.includes(perm) || locked.has(perm)}
+                    disabled={disabled || locked.has(perm)}
+                    onChange={() => toggle(perm)}
                   />
                 ))}
               </div>

@@ -7,18 +7,14 @@ import { AsyncState } from '@/components';
 import { env } from '@/configs/env';
 import { PATHS, platformCompanyPath } from '@/configs/paths';
 import { usePagination } from '@/hooks/usePagination';
-import { PlatformButton, PlatformTenantRow } from '@/features/platform';
+import { PlatformButton, PlatformTenantRow, TENANT_GRID } from '@/features/platform';
 import { getPlatformCompanies } from '../services/companiesApi.ts';
-import { CARD, Metric, PageHeading } from '../components/CompanyUi.tsx';
+import { CARD, METRICS, Metric, PageHeading } from '../components/CompanyUi.tsx';
 import { clock, shortDate } from '../components/companyFormat.ts';
 import { CompanyPager } from '../components/CompanyPager.tsx';
 import type { PlatformCompany } from '../types/companies.types.ts';
 
-const COLUMNS = env.useMocks
-  ? ['اسم الشركة', 'معرف الشركة', 'المساهمون', 'الأدمن', 'آخر تحديث', 'الحالة', 'الإجراء']
-  : ['اسم الشركة', 'رقم الشركة', 'المساهمون', 'الأدمن', 'آخر تحديث', 'الحالة', 'الإجراء'];
-/** مع الـ API الفعلي لا إنشاء شركات، و«التفاصيل» تفتح أدمن الشركة */
-const detailsPath = env.useMocks ? platformCompanyPath : () => PATHS.platform.admins;
+const COLUMNS = ['اسم الشركة', 'معرف الشركة', 'المساهمون', 'الأدمن', 'آخر تحديث', 'الحالة', 'الإجراء'];
 const CONTROL = 'box-border h-12.5 rounded-[14px] border border-border-control bg-surface px-3.5 text-sm text-text focus:border-primary focus:outline-none';
 const NO_COMPANIES: PlatformCompany[] = [];
 const STATUS_OPTIONS = { '': 'كل الحالات', active: 'نشطة', suspended: 'موقوفة' } as const;
@@ -34,8 +30,7 @@ export function CompaniesPage() {
   const [status, setStatus] = useState<keyof typeof STATUS_OPTIONS>('');
 
   const query = useQuery({
-    // تحت مفتاح الأدمن كي يُحدَّث بعد الإيقاف أو قبول دعوة
-    queryKey: ['admin', 'admins-invitations', 'companies', preview],
+    queryKey: ['platform', 'companies', preview],
     queryFn: () => getPlatformCompanies(preview),
     enabled: preview !== 'loading',
   });
@@ -48,14 +43,19 @@ export function CompaniesPage() {
   const { page, lastPage, total, pageItems, setPage } = usePagination(filtered, { initialPerPage: 16 });
   const isLoading = preview === 'loading' || query.isLoading;
   const today = data?.generatedAt.slice(0, 10);
-  const when = (iso: string) => `${iso.startsWith(today ?? '-') ? 'اليوم' : shortDate(iso)} ${clock(iso)}`;
+  const when = (iso: string | null) => (!iso ? '—' : `${iso.startsWith(today ?? '-') ? 'اليوم' : shortDate(iso)} ${clock(iso)}`);
 
   return (
     <>
       <PageHeading
         title="إدارة الشركات"
         subtitle="عرض الشركات وحالتها ومتابعة بياناتها الإدارية."
-        action={env.useMocks ? <PlatformButton variant="primary" className="w-41.5" onClick={() => navigate(PATHS.platform.newCompany)}>+ إضافة شركة</PlatformButton> : undefined}
+        action={
+          <div className="flex flex-wrap gap-3 max-[479px]:[&>button]:flex-1">
+            <PlatformButton variant="secondary" className="w-45" onClick={() => navigate(PATHS.platform.companyRequests)}>طلبات إنشاء الشركات</PlatformButton>
+            <PlatformButton variant="primary" className="w-41.5" onClick={() => navigate(PATHS.platform.newCompany)}>+ إضافة شركة</PlatformButton>
+          </div>
+        }
       />
       <AsyncState
         isLoading={isLoading}
@@ -66,7 +66,7 @@ export function CompaniesPage() {
       >
         {data && (
           <>
-            <div className="grid gap-5 sm:grid-cols-3">
+            <div className={METRICS}>
               <Metric label="إجمالي الشركات" value={data.totalCompanies} hint={`آخر تحديث اليوم، ${clock(data.generatedAt)}`} />
               <Metric label="الشركات النشطة" value={data.activeCompanies} hint="متاحة للاستخدام" tone="success" />
               <Metric label="الشركات الموقوفة" value={data.suspendedCompanies} hint="تحتاج إلى مراجعة الحالة" tone="danger" />
@@ -79,9 +79,9 @@ export function CompaniesPage() {
                 placeholder="بحث باسم الشركة أو معرفها"
                 value={search}
                 onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-                className={`${CONTROL} min-w-0 flex-[1_1_260px]`}
+                className={`${CONTROL} min-w-0 flex-[1_1_100%] min-[640px]:flex-[1_1_200px]`}
               />
-              <span className="relative w-50">
+              <span className="relative flex-1 min-[640px]:w-50 min-[640px]:flex-none">
                 <select aria-label="حالة الشركة" value={status} onChange={(e) => { setStatus(e.target.value as keyof typeof STATUS_OPTIONS); setPage(1); }} className={`${CONTROL} w-full cursor-pointer appearance-none`}>
                   {Object.entries(STATUS_OPTIONS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                 </select>
@@ -99,9 +99,9 @@ export function CompaniesPage() {
                 <EmptyState title="لا توجد نتائج" description="غيّر كلمة البحث أو حالة التصفية." />
               </div>
             ) : (
-              <div className={`${CARD} overflow-x-auto`}>
+              <div className={`${CARD} @container overflow-hidden`}>
                 <div role="table" aria-label="الشركات">
-                  <div role="row" className="grid h-12 min-w-[820px] grid-cols-[2fr_1.66fr_0.94fr_0.94fr_1fr_1.16fr_1fr] items-center gap-2.5 bg-surface-2 px-4 text-[13px] font-semibold text-text-muted">
+                  <div role="row" className={`hidden h-12 items-center bg-surface-2 px-4 text-[13px] font-semibold text-text-muted @min-[700px]:grid ${TENANT_GRID}`}>
                     {COLUMNS.map((label, i) => (
                       <span key={label} role="columnheader" className={i < 2 ? 'text-start' : 'text-center'}>{label}</span>
                     ))}
@@ -114,9 +114,9 @@ export function CompaniesPage() {
                         slug={c.slug}
                         shareholders={String(c.shareholdersCount ?? '—')}
                         admins={String(c.adminsCount ?? '—')}
-                        updated={c.updatedAt ? when(c.updatedAt) : '—'}
+                        updated={when(c.updatedAt)}
                         active={c.status === 'active'}
-                        onDetails={() => navigate(detailsPath(c.id))}
+                        onDetails={() => navigate(platformCompanyPath(c.id))}
                       />
                     ))}
                   </div>

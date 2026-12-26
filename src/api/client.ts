@@ -1,7 +1,6 @@
 import { env } from '@/configs/env';
 import { getCurrentLanguage } from '@/i18n';
 import { PATHS } from '@/configs/paths';
-import { PERM } from '@/configs/permissions';
 import { useAuthStore } from '@/store/authStore';
 import { ApiError } from './ApiError.ts';
 
@@ -49,16 +48,15 @@ function buildUrl(path: string, query: RequestOptions['query']): string {
 
 /** 401 على طلب محمي: الجلسة انتهت أو أُلغيت. نمسحها محليًا ونحوّل لشاشة انتهاء الجلسة مرة واحدة */
 function handleUnauthorized() {
-  const { token, permissions, logout } = useAuthStore.getState();
+  const { token, logout } = useAuthStore.getState();
   if (!token) return;
   logout();
-  const platform = permissions?.includes(PERM.platformCompaniesView);
-  window.location.hash = `#${platform ? PATHS.platform.sessionExpired : PATHS.admin.sessionExpired}`;
+  window.location.hash = `#${PATHS.admin.sessionExpired}`;
 }
 
 /**
  * طلب موحّد للـ API: يضيف التوكن، يفك الغلاف { data, message, meta }، ويحوّل أي خطأ إلى ApiError.
- * التوكن يبقى في الذاكرة فقط (useAuthStore) ولا يُخزَّن.
+ * التوكن من useAuthStore (sessionStorage: للتبويب الحالي فقط).
  */
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<ApiResponse<T>> {
   const { method = 'GET', body, query, auth = true, idempotencyKey, signal } = options;

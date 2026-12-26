@@ -10,6 +10,7 @@ interface ApiShareholder {
   phone: string;
   joined_at: string;
   status: string;
+  activation_status: string;
   notes: string | null;
   wallets: Array<{ currency: string; capital_balance: string; profit_balance: string }>;
 }
@@ -50,6 +51,7 @@ export async function postShareholder(input: CreateShareholderInput): Promise<Cr
     joined_at: input.joinedAt,
     notes: input.notes?.trim() || null,
     capital: deposits.map((d) => ({ currency: d.currency, amount: d.amount })),
+    send_invitation: input.sendInvitation ?? false,
   };
   const fingerprint = JSON.stringify(body);
   if (unconfirmed?.body !== fingerprint) unconfirmed = { body: fingerprint, key: crypto.randomUUID() };
@@ -60,7 +62,7 @@ export async function postShareholder(input: CreateShareholderInput): Promise<Cr
       body,
     });
     unconfirmed = null;
-    return { shareholder: toRecord(data), initialDeposits: deposits };
+    return { shareholder: toRecord(data), initialDeposits: deposits, invited: data.activation_status === 'invited' };
   } catch (error) {
     if (error instanceof ApiError && error.status > 0 && error.status < 500) unconfirmed = null;
     if (error instanceof ApiError && error.code === 'PHONE_TAKEN') {

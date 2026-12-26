@@ -17,6 +17,8 @@ interface ApiAuditItem {
 }
 
 export interface AuditFilters {
+  actorId?: string;
+  entityType?: string;
   action?: string;
   from?: string;
   to?: string;
@@ -66,9 +68,11 @@ export function toAuditEntry(i: ApiAuditItem): AuditLogEntry {
     occurredAt: toStamp(i.created_at),
     dateOnly: toDateOnly(i.created_at),
     actorName: i.actor.name ?? (i.actor.type === 'system' ? 'النظام' : '—'),
+    actorId: i.actor.id !== null ? String(i.actor.id) : undefined,
     action: i.action,
     actionLabel: i.action_label,
     targetKind: kind,
+    entityType: i.entity.type,
     targetId: i.entity.id !== null ? String(i.entity.id) : undefined,
     targetLabel: i.entity.label ?? i.entity.type,
     targetIsLtr: kind === 'invitation' || /@/.test(i.entity.label ?? ''),
@@ -88,7 +92,7 @@ export async function fetchAuditLogs(filters: AuditFilters = {}): Promise<AuditL
   let total = 0;
   for (let page = 1; page <= MAX_PAGES; page += 1) {
     const res = await apiRequest<ApiAuditItem[]>('/admin/audit-logs', {
-      query: { page, per_page: PER_PAGE, action: filters.action, from: filters.from, to: filters.to },
+      query: { page, per_page: PER_PAGE, actor_id: filters.actorId, entity_type: filters.entityType, action: filters.action, from: filters.from, to: filters.to },
     });
     items.push(...res.data.map(toAuditEntry));
     total = res.meta?.total ?? items.length;

@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowDownToLine, ArrowLeft, FileText, Landmark, Plus, TrendingUp, UserRound, Users } from 'lucide-react';
+import { ArrowDownToLine, ArrowLeft, FileText, Landmark, Mail, Plus, TrendingUp, UserRound, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Amount, AnimatedNumber, Button, EmptyState, StatCard } from '@/ui';
+import { Amount, AnimatedNumber, Button, EmptyState, StatCard, StatusBadge } from '@/ui';
 import { AsyncState } from '@/components';
 import { env } from '@/configs/env';
 import { PATHS } from '@/configs/paths';
@@ -11,7 +11,7 @@ import { PERM } from '@/configs/permissions';
 import { useAdminRequestsSummary } from '@/features/admin/requests';
 import { useCan } from '@/hooks/useCan';
 import { useAuthStore } from '@/store/authStore';
-import { currencyLabel, isoToDMY } from '@/utils';
+import { currencyLabel, hoursLabel, isoToDMY } from '@/utils';
 import { isNewCompany, type DashboardData } from '../types/dashboard.types.ts';
 import type { Money } from '@/types/money';
 import { getDashboard, type DashboardScenario } from '../services/dashboardApi.ts';
@@ -142,6 +142,7 @@ function RequestsOverviewStrip() {
 
 function Content({ data }: { data: DashboardData }) {
   const can = useCan();
+  const showInvites = can(PERM.invitesManage);
   const showOperations = can(PERM.auditView);
   const showRequests = can(PERM.requestsProcess);
   return (
@@ -160,8 +161,23 @@ function Content({ data }: { data: DashboardData }) {
             </li>
           ))}
         </Panel>
-        {showOperations && (
+        {(showInvites || showOperations) && (
           <div className="flex min-w-0 flex-col gap-4">
+            {showInvites && (
+              <Panel title="دعوات بانتظار القبول" linkLabel="الدعوات" linkTo={PATHS.admin.security}>
+                {data.pendingInvites.map((inv) => (
+                  <li key={inv.id} className="flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border px-4 py-3 first:border-t-0 sm:flex-nowrap sm:px-6">
+                    <div className="flex min-w-0 flex-col gap-0.5">
+                      <span className="truncate text-sm font-medium text-heading">{inv.name}</span>
+                      <bdi dir="ltr" className="w-fit max-w-full truncate text-xs text-text-muted">{inv.email}</bdi>
+                    </div>
+                    {inv.status === 'pending'
+                      ? <StatusBadge status="pending" label={`تنتهي خلال ${hoursLabel(inv.expiresInHours ?? 0)}`} />
+                      : <StatusBadge status="expired" label="منتهية · أعد الإرسال" />}
+                  </li>
+                ))}
+              </Panel>
+            )}
             {showOperations && (
               <Panel title="آخر العمليات" linkLabel="سجل التدقيق" linkTo={PATHS.admin.auditLogs}>
                 {data.recentOperations.map((op) => (
@@ -222,6 +238,11 @@ export function DashboardPage() {
           {can(PERM.shareholdersView) && (
             <Button variant="secondary" onClick={() => navigate(PATHS.admin.shareholders)}>
               <UserRound size={16} aria-hidden="true" /> المساهمون
+            </Button>
+          )}
+          {can(PERM.invitesManage) && (
+            <Button variant="secondary" onClick={() => navigate(PATHS.admin.security)}>
+              <Mail size={16} aria-hidden="true" /> دعوة أدمن
             </Button>
           )}
         </div>

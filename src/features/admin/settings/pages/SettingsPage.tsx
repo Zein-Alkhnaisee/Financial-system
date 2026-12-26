@@ -1,10 +1,13 @@
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router-dom';
-import { Tabs } from '@/ui';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Button, Tabs } from '@/ui';
 import { env } from '@/configs/env';
+import { PATHS } from '@/configs/paths';
 import { PERM } from '@/configs/permissions';
 import { ProfilePage, TwoFactorPage } from '@/features/admin/profile';
 import { useCan } from '@/hooks/useCan';
+import { useHeaderActions } from '@/layouts/DashboardLayout';
 import { AppearanceSettingsTab } from '../components/AppearanceSettingsTab.tsx';
 import { CompanySettingsTab } from '../components/CompanySettingsTab.tsx';
 import type { SettingsScenario, SettingsTabKey } from '../types/settings.types.ts';
@@ -20,6 +23,19 @@ export function SettingsPage() {
   const { t } = useTranslation();
   const can = useCan();
   const [params, setParams] = useSearchParams();
+
+  const navigate = useNavigate();
+  const canViewRates = can(PERM.exchangeRatesView);
+  // خارج تبويب الشركة لأن صلاحيتها تُمنح لأدمن عادي لا يرى ذلك التبويب
+  useHeaderActions(
+    useMemo(
+      () =>
+        canViewRates ? (
+          <Button variant="secondary" onClick={() => navigate(PATHS.admin.exchangeRates)}>{t('settings.rates.open')}</Button>
+        ) : null,
+      [canViewRates, navigate, t],
+    ),
+  );
 
   const canManageCompany = can(PERM.securityView);
   const preview = env.useMocks ? params.get('preview') : null;

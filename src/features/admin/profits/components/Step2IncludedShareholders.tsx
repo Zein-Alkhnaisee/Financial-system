@@ -1,6 +1,6 @@
 import { useMemo, useState, type ChangeEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Amount, Button, SearchInput, TextField } from '@/ui';
+import { Amount, Button, SearchInput } from '@/ui';
 import { env } from '@/configs/env';
 import type {
   ActiveShareholderCapital,
@@ -43,7 +43,6 @@ export function Step2IncludedShareholders({
   const selected = new Set(draft.selectedShareholderIds);
   const allFilteredSelected = filtered.length > 0 && filtered.every((sh) => selected.has(sh.id));
   const noneSelected = isSelectedScope && selected.size === 0;
-  const reasonMissing = isSelectedScope && !draft.selectionReason.trim();
 
   const setSelected = (next: Set<string>) => onChange({ selectedShareholderIds: [...next] });
 
@@ -64,7 +63,7 @@ export function Step2IncludedShareholders({
 
   const handleNext = () => {
     setAttempted(true);
-    if (!noneSelected && !reasonMissing) onNext();
+    if (!noneSelected) onNext();
   };
 
   return (
@@ -92,18 +91,6 @@ export function Step2IncludedShareholders({
 
       {isSelectedScope && (
         <div className="flex flex-col gap-3">
-          <TextField
-            id="profit-selection-reason"
-            label={t('profits.step2.reasonLabel')}
-            required
-            maxLength={200}
-            value={draft.selectionReason}
-            error={attempted && reasonMissing ? t('profits.step2.reasonRequired') : undefined}
-            onChange={(e: ChangeEvent<HTMLInputElement>) =>
-              onChange({ selectionReason: e.target.value })
-            }
-          />
-
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div className="w-full sm:max-w-sm [&_[data-rl-field]]:w-full">
               <SearchInput
@@ -133,67 +120,72 @@ export function Step2IncludedShareholders({
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-sm border border-border">
+          <div className="overflow-hidden rounded-md border border-border">
             <table className="w-full border-collapse text-sm/5">
               <thead>
                 <tr className="bg-surface-2 text-xs/5 text-text-muted">
-                  <th className="w-10 px-4 py-2.5">
+                  <th className="w-12 py-3 ps-4 text-start">
                     <input
                       type="checkbox"
                       checked={allFilteredSelected}
                       onChange={toggleAll}
                       aria-label={t('profits.step2.selectAll')}
-                      className="size-4 cursor-pointer accent-primary"
+                      className="block size-4.5 cursor-pointer accent-primary"
                     />
                   </th>
-                  <th className="px-3 py-2.5 text-start font-medium">
-                    {t('profits.step3.columns.shareholder')}
-                  </th>
-                  <th className="px-3 py-2.5 text-start font-medium">
-                    {t('profits.step2.columnCapital')}
-                  </th>
-                  <th className="px-3 py-2.5 text-start font-medium">
-                    {t('profits.step2.columnStatus')}
-                  </th>
+                  <th className="px-3 py-3 text-start font-medium">{t('profits.step3.columns.shareholder')}</th>
+                  <th className="px-3 py-3 text-start font-medium">{t('profits.step2.columnCapital')}</th>
+                  <th className="hidden px-3 py-3 text-start font-medium min-[640px]:table-cell">{t('profits.step2.columnStatus')}</th>
                 </tr>
               </thead>
               <tbody>
                 {filtered.map((sh) => {
+                  const checked = selected.has(sh.id);
                   return (
-                    <tr key={sh.id} className="border-t border-border transition-colors even:bg-row-stripe hover:bg-row-hover">
-                      <td className="px-4 py-3 text-center">
+                    <tr
+                      key={sh.id}
+                      onClick={() => toggle(sh.id)}
+                      className={`cursor-pointer border-t border-border transition-colors ${checked ? 'bg-primary-soft/70' : 'hover:bg-surface-2'}`}
+                    >
+                      <td className="py-3.5 ps-4">
                         <input
                           type="checkbox"
-                          checked={selected.has(sh.id)}
+                          checked={checked}
                           onChange={() => toggle(sh.id)}
+                          onClick={(e) => e.stopPropagation()}
                           aria-label={sh.name}
-                          className="size-4 cursor-pointer accent-primary"
+                          className="block size-4.5 cursor-pointer accent-primary"
                         />
                       </td>
-                      <td className="px-3 py-3">
-                        <span className="font-semibold text-heading">{sh.name}</span>{' '}
-                        <bdi dir="ltr" className="text-xs/4.5 text-text-muted tabular-nums">
-                          ({sh.accountNumber})
-                        </bdi>
+                      <td className="px-3 py-3.5">
+                        <div className="flex items-center gap-3">
+                          <span
+                            aria-hidden="true"
+                            className={`hidden size-10 shrink-0 items-center justify-center rounded-full text-sm/5 font-semibold min-[480px]:inline-flex ${checked ? 'bg-primary text-on-primary' : 'bg-primary-soft text-primary-text'}`}
+                          >
+                            {sh.name.charAt(0)}
+                          </span>
+                          <span className="flex min-w-0 flex-col">
+                            <span className="font-semibold text-heading">{sh.name}</span>
+                            <bdi dir="ltr" className="self-start text-xs/4.5 text-text-muted tabular-nums">{sh.accountNumber}</bdi>
+                          </span>
+                        </div>
                       </td>
-                      <td className="px-3 py-3">
-                        <div className="flex flex-col items-start">
+                      <td className="px-3 py-3.5">
+                        <div className="flex flex-col items-start gap-0.5">
                           <Amount
-                            value={centsToAmountString(
-                              computeShareholderCapitalCents(sh, draft.exchangeRates),
-                            )}
+                            value={centsToAmountString(computeShareholderCapitalCents(sh, draft.exchangeRates))}
                             currency="USD"
                             tone="capital"
+                            className="font-semibold"
                           />
                           {sh.balances.some((b) => b.currency !== 'USD') && (
-                            <span className="flex flex-wrap gap-x-2 text-[11px]/4 text-text-muted">
+                            <span className="flex flex-wrap gap-x-2 text-text-muted">
                               {sh.balances.map((b) => (
                                 <Amount
                                   key={b.currency}
                                   value={b.amount}
-                                  currency={
-                                    b.currency === 'GOLD' ? t('profits.units.goldGram') : b.currency
-                                  }
+                                  currency={b.currency === 'GOLD' ? t('profits.units.goldGram') : b.currency}
                                   className="text-[11px]!"
                                 />
                               ))}
@@ -201,8 +193,9 @@ export function Step2IncludedShareholders({
                           )}
                         </div>
                       </td>
-                      <td className="px-3 py-3">
-                        <span className="rounded-full bg-success-soft px-2.5 py-0.5 text-xs/5 font-medium text-success">
+                      <td className="hidden px-3 py-3.5 min-[640px]:table-cell">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-success-soft px-2.5 py-1 text-xs/4.5 font-medium text-success">
+                          <span aria-hidden="true" className="size-1.5 rounded-full bg-success" />
                           {t('profits.step2.eligible')}
                         </span>
                       </td>

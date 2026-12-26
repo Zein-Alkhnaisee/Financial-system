@@ -106,7 +106,7 @@ export function CapitalShareholdersTable({ currency, rows }: CapitalShareholders
       </div>
 
       <div className="max-md:p-4 max-md:pt-0 md:[&>div]:rounded-none md:[&>div]:border-x-0 md:[&>div]:border-b-0 md:[&>div_th]:rounded-none">
-        <ResponsiveDataTable columns={columns} rows={rows} primaryKey="shareholder" />
+        <ResponsiveDataTable columns={columns} rows={rows} primaryKey="shareholder" tableMinWidth={600} />
       </div>
     </section>
   );

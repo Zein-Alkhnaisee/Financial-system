@@ -4,7 +4,7 @@ import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Amount } from '@/ui';
-import { auditLogPath, shareholderDetailsPath } from '@/configs/paths';
+import { adminDetailsPath, auditLogPath, shareholderDetailsPath } from '@/configs/paths';
 import { currencyLabel } from '@/utils';
 import type { AuditDiffField, AuditLogEntry } from '../types/auditLogs.types.ts';
 
@@ -70,7 +70,9 @@ export function AuditLogDetailDrawer({ entry, onClose }: AuditLogDetailDrawerPro
   const targetHref =
     entry.targetKind === 'shareholder' && entry.targetId
       ? shareholderDetailsPath(entry.targetId)
-      : null;
+      : entry.targetKind === 'admin' && entry.targetId
+        ? adminDetailsPath(entry.targetId)
+        : null;
 
   const drawer = (
     <div

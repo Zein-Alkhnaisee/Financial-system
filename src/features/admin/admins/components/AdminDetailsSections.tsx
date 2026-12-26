@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import {
+  ArrowLeft,
   CalendarPlus,
   Check,
   ChevronDown,
@@ -28,9 +29,8 @@ import {
 import { useTranslation } from 'react-i18next';
 import { Amount, Button, ResponsiveDataTable, StatusBadge } from '@/ui';
 import { cx } from '@/ui/lib/cx';
-import { ASSIGNABLE_PERMISSIONS, PERMISSION_GROUPS } from '../mocks/admins.mock.ts';
+import { usePermissionCatalog } from '../hooks/usePermissionCatalog.ts';
 import type { AdminAccountEvent, AdminAccountEventType, AdminDetails, AdminOperation, AdminOperationType, AdminSession } from '../types/admins.types.ts';
-import { usePermissionLabel } from './usePermissionLabel.ts';
 
 export const DETAILS_CARD = 'rounded-xl border border-border bg-surface shadow-[var(--shadow-card)]';
 
@@ -228,10 +228,10 @@ export function AdminAccountCard({ details }: { details: AdminDetails }) {
 /** ملخّص الصلاحيات: شريط تقدّم ثم مجموعات ✓/✕ */
 export function AdminPermissionsCard({ details }: { details: AdminDetails }) {
   const { t } = useTranslation();
-  const labelOf = usePermissionLabel();
+  const { keys: allKeys, groups, labelOf } = usePermissionCatalog();
   const { admin } = details;
-  const granted = admin.isSuperAdmin ? ASSIGNABLE_PERMISSIONS.map((p) => p.key) : admin.permissions;
-  const total = ASSIGNABLE_PERMISSIONS.length;
+  const granted = admin.isSuperAdmin ? allKeys : admin.permissions;
+  const total = allKeys.length;
   const k = 'admins.detailsPage.permissions';
   const [showMatrix, setShowMatrix] = useState(false);
 
@@ -247,9 +247,9 @@ export function AdminPermissionsCard({ details }: { details: AdminDetails }) {
         }
       />
       <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0" aria-label={t(`${k}.title`)}>
-        {ASSIGNABLE_PERMISSIONS.filter((p) => granted.includes(p.key)).map((p) => (
-          <li key={p.key} className="rounded-full bg-primary-soft px-2.5 py-1 text-xs/4 font-medium text-primary-text">
-            {labelOf(p.key)}
+        {allKeys.filter((p) => granted.includes(p)).map((p) => (
+          <li key={p} className="rounded-full bg-primary-soft px-2.5 py-1 text-xs/4 font-medium text-primary-text">
+            {labelOf(p)}
           </li>
         ))}
         {granted.length === 0 && <li className="text-sm text-text-muted">{t('admins.noPermissions')}</li>}
@@ -267,22 +267,21 @@ export function AdminPermissionsCard({ details }: { details: AdminDetails }) {
 
       {showMatrix && (
       <div className="grid flex-1 gap-3 sm:grid-cols-2">
-        {PERMISSION_GROUPS.map((group) => {
-          const perms = ASSIGNABLE_PERMISSIONS.filter((p) => p.group === group);
-          const count = perms.filter((p) => granted.includes(p.key)).length;
+        {groups.map(({ key: group, label, keys: perms }) => {
+          const count = perms.filter((p) => granted.includes(p)).length;
           return (
             <div key={group} className="flex min-w-0 flex-col gap-2.5 rounded-lg bg-surface-2/60 p-3.5">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="m-0 text-[13px] font-semibold text-heading">{t(`admins.permissionGroups.${group}`)}</h3>
+                <h3 className="m-0 text-[13px] font-semibold text-heading">{label}</h3>
                 <span className="text-[11px] font-medium text-text-muted tabular-nums">
                   {count}/{perms.length}
                 </span>
               </div>
               <ul className="m-0 flex list-none flex-col gap-2 p-0">
                 {perms.map((p) => {
-                  const has = granted.includes(p.key);
+                  const has = granted.includes(p);
                   return (
-                    <li key={p.key} className={cx('flex items-center gap-2 text-sm', has ? 'font-medium text-heading' : 'text-text-muted')}>
+                    <li key={p} className={cx('flex items-center gap-2 text-sm', has ? 'font-medium text-heading' : 'text-text-muted')}>
                       <span
                         className={cx(
                           'inline-flex size-5 shrink-0 items-center justify-center rounded-full',
@@ -292,7 +291,7 @@ export function AdminPermissionsCard({ details }: { details: AdminDetails }) {
                       >
                         {has ? <Check size={12} strokeWidth={3} /> : <X size={11} strokeWidth={2.5} />}
                       </span>
-                      <span>{labelOf(p.key)}</span>
+                      <span>{labelOf(p)}</span>
                       <span className="sr-only">{has ? '✓' : '✕'}</span>
                     </li>
                   );
@@ -415,6 +414,19 @@ export function AccountTimeline({ rows }: { rows: AdminAccountEvent[] }) {
         );
       })}
     </ol>
+  );
+}
+
+export function AuditLink({ href }: { href: string }) {
+  const { t } = useTranslation();
+  return (
+    <a
+      href={href}
+      className="inline-flex w-fit items-center gap-1.5 rounded-md px-1 py-0.5 text-sm font-medium text-primary-text no-underline transition-colors hover:bg-primary-soft"
+    >
+      {t('admins.detailsPage.viewAllAudit')}
+      <ArrowLeft size={15} strokeWidth={2} className="ltr:rotate-180" aria-hidden="true" />
+    </a>
   );
 }
 

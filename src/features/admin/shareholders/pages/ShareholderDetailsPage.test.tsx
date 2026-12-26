@@ -121,15 +121,14 @@ describe('صفحة تفاصيل المساهم (/admin/shareholders/:shareholder
     expect(screen.getAllByText('+60,000.00').length).toBeGreaterThan(0);
   });
 
-  it('تعديل البيانات: ينبّه عند تغيير الهاتف ويرفض رقم مساهم آخر', async () => {
+  it('تعديل البيانات: الهاتف المركزي للقراءة فقط، والاسم يُحفظ', async () => {
     renderDetails('sh-2');
     fireEvent.click(await screen.findByRole('button', { name: 'تعديل البيانات' }));
-    const phone = await screen.findByLabelText('رقم الهاتف');
-    expect(screen.queryByText('تنبيه أمني عند تغيير رقم الهاتف')).toBeNull();
-    fireEvent.change(phone, { target: { value: '944 100 012' } });
-    expect(screen.getByText('تنبيه أمني عند تغيير رقم الهاتف')).toBeInTheDocument();
+    expect(await screen.findByLabelText('الهاتف المركزي (للقراءة فقط)')).toBeDisabled();
+    expect(screen.getByText('استعادة الهوية منفصلة عن تعديل العضوية')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('الاسم الكامل'), { target: { value: 'رنا الحسن المعدل' } });
     fireEvent.click(screen.getByRole('button', { name: 'حفظ التعديلات' }));
-    expect(await screen.findByText(/هذا الرقم مسجّل لمساهم آخر/)).toBeInTheDocument();
+    expect((await screen.findAllByText(/رنا الحسن المعدل/)).length).toBeGreaterThan(0);
   });
 
   it('التسوية اليدوية: ترفض ما يتجاوز المتاح، ثم تسجّل قيدًا سالبًا بعد التأكيد', async () => {

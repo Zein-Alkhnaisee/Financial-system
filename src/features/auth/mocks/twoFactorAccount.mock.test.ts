@@ -36,7 +36,7 @@ describe('حالة التحقق الثنائي لكل حساب (محاكاة)', 
     expect(TEST_ACCOUNTS.map((e) => mockAdminSession(e))).toEqual(before);
     expect(before[0].user.roleLabel).toBe('أدمن');
     expect(before[0].permissions).toHaveLength(3);
-    expect(before[1].user.roleLabel).toBe('مدير المنصة');
+    expect(before[1].user.roleLabel).toBe('سوبر أدمن');
   });
 
   it('حالة مفعّلة محفوظة تُحترم', () => {

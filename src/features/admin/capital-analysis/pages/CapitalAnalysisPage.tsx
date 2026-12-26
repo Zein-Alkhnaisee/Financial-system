@@ -16,8 +16,7 @@ import { CapitalDonutChart } from '../components/CapitalDonutChart.tsx';
 import { CapitalShareholdersTable } from '../components/CapitalShareholdersTable.tsx';
 import { useCapitalAnalysis, useDistributedProfits } from '../hooks/useCapitalAnalysis.ts';
 import type { CapitalAnalysisScenario } from '../types/capitalAnalysis.types.ts';
-import { downloadCsv } from '../utils/exportReport.ts';
-import { currencyLabel } from '@/utils';
+import { currencyLabel, downloadCsv } from '@/utils';
 
 const CURRENCIES: readonly Currency[] = ['USD', 'EUR', 'GOLD'];
 const DEFAULT_FROM = '2026-01-01';
@@ -168,7 +167,7 @@ export function CapitalAnalysisPage() {
       >
         {summary && (
           <div className="flex flex-col gap-5">
-            <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+            <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
               <CapitalDonutChart summary={summary} />
               <CapitalShareholdersTable currency={summary.currency} rows={summary.rows} />
             </div>

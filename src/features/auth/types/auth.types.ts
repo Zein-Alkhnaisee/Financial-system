@@ -6,6 +6,8 @@ export type AuthErrorCode =
   | 'suspended'
   | 'company-suspended'
   | 'invalid-token'
+  | 'invite-expired'
+  | 'invite-used'
   | 'invalid-code'
   | 'invalid-backup-code'
   | 'unknown';

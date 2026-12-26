@@ -13,7 +13,7 @@ export function Header(props) {
         var lastOne = i === crumbs.length - 1;
         return h(React.Fragment, { key: i },
           i > 0 ? h('span', { 'aria-hidden': 'true' }, props.crumbSeparator || '‹') : null,
-          lastOne ? h('span', { 'aria-current': 'page' }, c.label) : h('a', { href: c.href || '#', className: 'text-text-muted no-underline hover:text-primary-text hover:underline' }, c.label));
+          lastOne ? h('span', { 'aria-current': 'page' }, c.label) : !c.href ? h('span', null, c.label) : h('a', { href: c.href, className: 'text-text-muted no-underline hover:text-primary-text hover:underline' }, c.label));
       })) : null,
       h('h1', { className: 'm-0 truncate text-lg/7 font-semibold text-heading sm:text-2xl/8' }, props.title)),
     h('div', { className: 'ms-auto flex shrink-0 flex-wrap items-center justify-end gap-2 sm:flex-nowrap sm:gap-3' },

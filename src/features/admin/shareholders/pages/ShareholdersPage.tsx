@@ -509,6 +509,7 @@ export function ShareholdersPage() {
                   rows={pager.pageItems}
                   primaryKey="name"
                   actionsKey="actions"
+                  tableMinWidth={760}
                   onRowClick={(row) => navigate(shareholderDetailsPath(row.id))}
                   emptyText={t('shareholders.empty.filtered')}
                 />

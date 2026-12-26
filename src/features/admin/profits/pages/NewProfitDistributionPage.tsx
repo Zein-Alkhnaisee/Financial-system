@@ -8,6 +8,7 @@ import { useHeaderActions, useHeaderMeta } from '@/layouts/DashboardLayout';
 import { useAuthStore } from '@/store/authStore';
 import { ApproveDistributionDialog } from '../components/ApproveDistributionDialog.tsx';
 import { DistributionApprovedCard } from '../components/DistributionApprovedCard.tsx';
+import { PrintableDistribution } from '../components/PrintableDistribution.tsx';
 import { Step1DistributionDetails } from '../components/Step1DistributionDetails.tsx';
 import { Step2IncludedShareholders } from '../components/Step2IncludedShareholders.tsx';
 import { Step3PreviewShares } from '../components/Step3PreviewShares.tsx';
@@ -28,10 +29,11 @@ export function NewProfitDistributionPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const userName = useAuthStore((s) => s.user?.name ?? '');
+  const tenantName = useAuthStore((s) => s.user?.tenantName);
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState<ProfitDistributionDraft>(INITIAL_PROFIT_DRAFT);
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const [approvedCode, setApprovedCode] = useState<string | null>(null);
+  const [approved, setApproved] = useState<{ code: string; at: string } | null>(null);
 
   const [preview, setPreview] = useState<{ reference: string; expiresAt: number } | null>(null);
   const [previewExpired, setPreviewExpired] = useState(false);
@@ -112,34 +114,43 @@ export function NewProfitDistributionPage() {
 
   const approve = () => {
     // TODO: POST /admin/profits
-    setApprovedCode(
-      recordDistribution({
-        date: draft.distributionDate,
-        method: draft.capitalMethod,
-        distributed: previewSummary.allocatedToSelected,
-        externalProfit: previewSummary.externalAmount,
-        retained: previewSummary.totalCompanyRemainder,
-        retainedPercent: String(Math.round((100 - Number(draft.distributionPercent)) * 100) / 100),
-        shareholdersCount: previewSummary.selectedCount,
-        approvedBy: userName,
-        periodFrom: MOCK_PREVIOUS_DISTRIBUTION.date,
-        periodTo: draft.distributionDate,
-      }),
-    );
+    const code = recordDistribution({
+      date: draft.distributionDate,
+      method: draft.capitalMethod,
+      distributed: previewSummary.allocatedToSelected,
+      externalProfit: previewSummary.externalAmount,
+      retained: previewSummary.totalCompanyRemainder,
+      retainedPercent: String(Math.round((100 - Number(draft.distributionPercent)) * 100) / 100),
+      shareholdersCount: previewSummary.selectedCount,
+      approvedBy: userName,
+      periodFrom: MOCK_PREVIOUS_DISTRIBUTION.date,
+      periodTo: draft.distributionDate,
+    });
+    setApproved({ code, at: `${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC` });
     setConfirmOpen(false);
   };
 
-  if (approvedCode) {
+  if (approved) {
     return (
-      <DistributionApprovedCard
-        distributionCode={approvedCode}
-        summary={previewSummary}
-        onViewDistribution={() =>
-          navigate(PATHS.admin.profitHistory, { state: { code: approvedCode } })
-        }
-        onOpenStatements={() => navigate(PATHS.admin.statements)}
-        onAllDistributions={() => navigate(PATHS.admin.profitHistory)}
-      />
+      <>
+        <DistributionApprovedCard
+          distributionCode={approved.code}
+          summary={previewSummary}
+          onViewDistribution={() =>
+            navigate(PATHS.admin.profitHistory, { state: { code: approved.code } })
+          }
+          onOpenStatements={() => navigate(PATHS.admin.statements)}
+          onAllDistributions={() => navigate(PATHS.admin.profitHistory)}
+        />
+        <PrintableDistribution
+          code={approved.code}
+          companyName={typeof tenantName === 'string' ? tenantName : t('common.appName')}
+          approvedBy={userName}
+          approvedAt={approved.at}
+          draft={draft}
+          summary={previewSummary}
+        />
+      </>
     );
   }
 

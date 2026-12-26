@@ -1,4 +1,4 @@
-import { create, type StateCreator } from 'zustand';
+import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { env } from '@/configs/env';
 import { queryClient } from '@/configs/queryClient';
@@ -30,24 +30,31 @@ interface AuthState {
 
 const EMPTY = { token: null, role: null, user: null, permissions: [] };
 
-export const MOCK_AUTH_STORAGE_KEY = 'reemlink-mock-auth';
+/** مفتاح لكل وضع، فلا يُرسل توكن تجريبي إلى الخادم */
+export const AUTH_STORAGE_KEY = env.useMocks ? 'reemlink-mock-auth' : 'reemlink-auth';
+/** وقت آخر نشاط (useInactivitySession)، حتى لا يصفّر تحديث الصفحة مهلة الخمول */
+export const ACTIVITY_STORAGE_KEY = 'reemlink-last-activity';
 
-const createAuthState: StateCreator<AuthState> = (set) => ({
-  ...EMPTY,
-  login: ({ token, role, user, permissions = [] }) => set({ token, role, user, permissions }),
-  logout: () => {
-    set(EMPTY);
-    queryClient.clear();
-    (useAuthStore as unknown as { persist?: { clearStorage: () => void } }).persist?.clearStorage();
-  },
-});
-
-export const useAuthStore = env.useMocks
-  ? create<AuthState>()(
-    persist(createAuthState, {
-      name: MOCK_AUTH_STORAGE_KEY,
+/** الجلسة في sessionStorage: تبقى بعد تحديث الصفحة، وتنتهي بإغلاق التبويب */
+export const useAuthStore = create<AuthState>()(
+  persist(
+    (set) => ({
+      ...EMPTY,
+      login: ({ token, role, user, permissions = [] }) => {
+        sessionStorage.removeItem(ACTIVITY_STORAGE_KEY);
+        set({ token, role, user, permissions });
+      },
+      logout: () => {
+        set(EMPTY);
+        queryClient.clear();
+        sessionStorage.removeItem(ACTIVITY_STORAGE_KEY);
+        useAuthStore.persist.clearStorage();
+      },
+    }),
+    {
+      name: AUTH_STORAGE_KEY,
       storage: createJSONStorage(() => sessionStorage),
       partialize: ({ token, role, user, permissions }) => ({ token, role, user, permissions }),
-    }),
-  )
-  : create<AuthState>()(createAuthState);
+    },
+  ),
+);

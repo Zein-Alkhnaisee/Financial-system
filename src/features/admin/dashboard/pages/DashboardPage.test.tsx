@@ -32,18 +32,16 @@ describe('DashboardPage', () => {
   beforeEach(() => useAuthStore.getState().logout());
 
   it('سوبر أدمن: كل الإجراءات والأقسام، والمبالغ لكل عملة على حدة', async () => {
-    renderHome('admin-a@reemlink.test');
+    renderHome('super-a@reemlink.test');
     expect(await screen.findByText('1,780,500.00')).toBeInTheDocument();
     expect(screen.getByText('60,000.00')).toBeInTheDocument();
     expect(screen.getByText('1,250.00')).toBeInTheDocument();
     expect(screen.getAllByText('غرام ذهب').length).toBeGreaterThan(0);
     expect(screen.getByRole('heading', { name: 'أهلًا سامر' })).toBeInTheDocument();
-    ['إضافة مساهم', 'كشف حساب', 'المساهمون'].forEach((n) => expect(screen.getByRole('button', { name: new RegExp(n) })).toBeInTheDocument());
-    // الأدمن والدعوات عند مدير المنصة، لا في لوحة الشركة
-    expect(screen.queryByRole('button', { name: /دعوة أدمن/ })).toBeNull();
-    expect(screen.queryByText('دعوات بانتظار القبول')).toBeNull();
-    expect(screen.queryByRole('link', { name: 'الأدمن والدعوات' })).toBeNull();
-    ['توزيع الأرباح'].forEach((n) => expect(screen.getByRole('link', { name: n })).toBeInTheDocument());
+    ['إضافة مساهم', 'كشف حساب', 'المساهمون', 'دعوة أدمن'].forEach((n) => expect(screen.getByRole('button', { name: new RegExp(n) })).toBeInTheDocument());
+    expect(screen.getByText('دعوات بانتظار القبول')).toBeInTheDocument();
+    expect(screen.getByText('تنتهي خلال 6 ساعات')).toBeInTheDocument();
+    ['الأدمن والدعوات', 'توزيع الأرباح'].forEach((n) => expect(screen.getByRole('link', { name: n })).toBeInTheDocument());
   });
 
   it('أدمن عرض فقط: بلا إضافة ودعوة ولا قسم الدعوات ولا عناصر الأمن والتوزيع', async () => {
@@ -59,26 +57,26 @@ describe('DashboardPage', () => {
   });
 
   it('التحميل: هيكل بدل الأرقام، والإجراءات ظاهرة', () => {
-    renderHome('admin-a@reemlink.test', '?preview=loading');
+    renderHome('super-a@reemlink.test', '?preview=loading');
     expect(document.querySelector('[aria-busy="true"]')).not.toBeNull();
     expect(screen.queryByText('1,780,500.00')).toBeNull();
     expect(screen.getByRole('button', { name: /إضافة مساهم/ })).toBeInTheDocument();
   });
 
-  it('شركة جديدة: خطوتان بدل الأرقام، بلا شريط الإجراءات', async () => {
-    renderHome('admin-a@reemlink.test', '?preview=empty');
-    expect(await screen.findByText('شركتك جاهزة. خطوتان لتبدأ:')).toBeInTheDocument();
+  it('شركة جديدة: ثلاث خطوات بدل الأرقام، بلا شريط الإجراءات', async () => {
+    renderHome('super-a@reemlink.test', '?preview=empty');
+    expect(await screen.findByText('شركتك جاهزة. ثلاث خطوات لتبدأ:')).toBeInTheDocument();
     expect(screen.getByText('أضف أول مساهم')).toBeInTheDocument();
-    expect(screen.queryByText('ادعُ فريقك')).toBeNull();
+    expect(screen.getByText('ادعُ فريقك')).toBeInTheDocument();
     expect(screen.getByText('أصدر أول كشف حساب')).toBeInTheDocument();
     expect(screen.queryByText('إجمالي رأس المال')).toBeNull();
   });
 
   it('الخروج من قائمة المستخدم يطلب تأكيدًا قبل إنهاء الجلسة', async () => {
-    renderHome('admin-a@reemlink.test');
+    renderHome('super-a@reemlink.test');
     await screen.findByText('1,780,500.00');
     fireEvent.click(screen.getByRole('button', { name: 'قائمة الحساب' }));
-    expect(screen.getByText('admin-a@reemlink.test')).toBeInTheDocument();
+    expect(screen.getByText('super-a@reemlink.test')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('menuitem', { name: 'تسجيل الخروج' }));
     expect(screen.getByRole('alertdialog', { name: 'تأكيد تسجيل الخروج' })).toBeInTheDocument();
     expect(useAuthStore.getState().token).not.toBeNull();

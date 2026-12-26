@@ -24,7 +24,7 @@ export function InviteAdminPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const can = useCan();
-  const canManage = can(PERM.invitesManage);
+  const canManage = can(PERM.securityView) && can(PERM.invitesManage);
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -44,21 +44,22 @@ export function InviteAdminPage() {
     mutationFn: inviteAdmin,
     onSuccess: (result) => {
       void queryClient.invalidateQueries({ queryKey: ['admin', 'admins-invitations'] });
-      navigate(PATHS.platform.admins, { state: { invited: result } });
+      navigate(PATHS.admin.security, { state: { invited: result } });
     },
   });
 
   useHeaderMeta({
     title: t('admins.invitePage.title'),
     breadcrumb: [
-      { label: t('nav.security'), href: `#${PATHS.platform.admins}` },
+      { label: t('nav.home'), href: `#${PATHS.admin.home}` },
+      { label: t('nav.security'), href: `#${PATHS.admin.security}` },
       { label: t('admins.invitePage.crumb') },
     ],
   });
 
   const back = useMemo(
     () => (
-      <Button variant="secondary" size="sm" onClick={() => navigate(PATHS.platform.admins)}>
+      <Button variant="secondary" size="sm" onClick={() => navigate(PATHS.admin.security)}>
         {t('admins.invitePage.back')}
       </Button>
     ),
@@ -210,7 +211,7 @@ export function InviteAdminPage() {
           <Button type="submit" variant="primary" loading={loading}>
             {t('admins.invitePage.submit')}
           </Button>
-          <Button variant="secondary" disabled={loading} onClick={() => navigate(PATHS.platform.admins)}>
+          <Button variant="secondary" disabled={loading} onClick={() => navigate(PATHS.admin.security)}>
             {t('admins.invitePage.back')}
           </Button>
         </div>

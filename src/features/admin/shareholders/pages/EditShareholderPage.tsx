@@ -5,20 +5,11 @@ import { useNavigate } from 'react-router-dom';
 import { shareholderDetailsPath } from '@/configs/paths';
 import { PERM } from '@/configs/permissions';
 import { useCan } from '@/hooks/useCan';
-import { Alert, Button, COUNTRIES, PhoneInput, Textarea, TextField } from '@/ui';
+import { Alert, Button, Textarea, TextField } from '@/ui';
 import { ShareholderActionGuard, ShareholderPageState } from '../components/ShareholderPageState.tsx';
 import { useShareholderDetails, useShareholderSubPage } from '../hooks/useShareholderPage.tsx';
-import { DuplicateShareholderPhoneError, updateShareholder } from '../services/shareholdersApi.ts';
+import { updateShareholder } from '../services/shareholdersApi.ts';
 import type { ShareholderRecord } from '../types/shareholders.types.ts';
-
-function splitPhone(raw: string): { dial: string; national: string } {
-  const matched = [...COUNTRIES]
-    .sort((a, b) => b.dial.length - a.dial.length)
-    .find((c) => raw.startsWith(c.dial));
-  return matched
-    ? { dial: matched.dial, national: raw.slice(matched.dial.length).trim() }
-    : { dial: '+963', national: raw };
-}
 
 /** تعديل بيانات المساهم (Figma 02.03) */
 export function EditShareholderPage() {
@@ -59,43 +50,29 @@ function EditForm({
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const initial = splitPhone(shareholder.phone);
   const [name, setName] = useState(shareholder.name);
-  const [dial, setDial] = useState(initial.dial);
-  const [national, setNational] = useState(initial.national);
   const [notes, setNotes] = useState(shareholder.notes ?? '');
   const [nameError, setNameError] = useState<string | undefined>();
-  const [phoneError, setPhoneError] = useState<string | undefined>();
 
-  const phoneChanged = dial !== initial.dial || national.trim() !== initial.national;
   const back = () => navigate(shareholderDetailsPath(shareholder.id));
 
   const mutation = useMutation({
     mutationFn: () =>
       updateShareholder(shareholder.id, {
         name: name.trim(),
-        phone: phoneChanged ? `${dial} ${national.trim()}` : shareholder.phone,
         notes: notes.trim(),
       }),
     onSuccess: async () => {
       await refresh();
       back();
     },
-    onError: (err) => {
-      if (err instanceof DuplicateShareholderPhoneError) {
-        setPhoneError(t('shareholders.addWizard.step1.phoneDuplicate', { name: err.existingName }));
-      }
-    },
   });
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
     const nameOk = name.trim().length >= 2;
-    const digits = national.replace(/\D/g, '');
-    const phoneOk = !phoneChanged || (digits.length >= 7 && digits.length <= 15);
     setNameError(nameOk ? undefined : t('shareholders.editDialog.nameError'));
-    setPhoneError(phoneOk ? undefined : t('shareholders.addWizard.step1.phoneInvalid'));
-    if (nameOk && phoneOk) mutation.mutate();
+    if (nameOk) mutation.mutate();
   }
 
   return (
@@ -125,27 +102,11 @@ function EditForm({
         />
       </div>
 
-      <PhoneInput
-        id="edit-sh-phone"
-        label={t('shareholders.addWizard.step1.phoneLabel')}
-        countryCode={dial}
-        value={national}
-        error={phoneError}
-        onCountryChange={(e) => {
-          setDial(e.target.value);
-          setPhoneError(undefined);
-        }}
-        onChange={(e) => {
-          setNational(e.target.value);
-          setPhoneError(undefined);
-        }}
-      />
-
-      {phoneChanged && (
-        <Alert tone="warning" title={t('shareholders.profile.phoneWarningTitle')}>
-          {t('shareholders.profile.phoneWarningBody')}
-        </Alert>
-      )}
+      <TextField id="edit-sh-phone" label={t('shareholders.profile.phoneReadOnly')} value={shareholder.phone} dir="ltr" readOnly disabled />
+      {/* رقم الهوية المركزية مشترك بين شركات المساهم، فلا يُعدّل مع بيانات العضوية */}
+      <Alert tone="warning" title={t('shareholders.profile.phoneWarningTitle')}>
+        {t('shareholders.profile.phoneWarningBody')}
+      </Alert>
 
       <Textarea
         id="edit-sh-notes"
@@ -156,7 +117,7 @@ function EditForm({
         onChange={(e: ChangeEvent<HTMLTextAreaElement>) => setNotes(e.target.value)}
       />
 
-      {mutation.isError && !(mutation.error instanceof DuplicateShareholderPhoneError) && (
+      {mutation.isError && (
         <Alert tone="danger">{t('shareholders.profile.saveError')}</Alert>
       )}
 

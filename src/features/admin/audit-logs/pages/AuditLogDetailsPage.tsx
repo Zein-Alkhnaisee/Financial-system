@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Alert, Amount, Button } from '@/ui';
 import { AsyncState } from '@/components';
-import { PATHS, shareholderDetailsPath } from '@/configs/paths';
+import { PATHS, adminDetailsPath, shareholderDetailsPath } from '@/configs/paths';
 import { PERM } from '@/configs/permissions';
 import { useCan } from '@/hooks/useCan';
 import { useHeaderActions, useHeaderMeta } from '@/layouts/DashboardLayout';
@@ -93,7 +93,9 @@ export function AuditLogDetailsPage() {
   const targetHref = entry
     ? entry.targetKind === 'shareholder' && entry.targetId
       ? shareholderDetailsPath(entry.targetId)
-      : null
+      : entry.targetKind === 'admin' && entry.targetId
+        ? adminDetailsPath(entry.targetId)
+        : null
     : null;
 
   return (
@@ -114,7 +116,7 @@ export function AuditLogDetailsPage() {
               <Meta label={t('auditLogs.columns.actor')}>{entry.actorName}</Meta>
               <Meta label={t('auditLogs.columns.target')}>
                 {targetHref ? (
-                  <Link to={targetHref} className="text-primary-text no-underline hover:underline">
+                  <Link to={targetHref} state={{ name: entry.targetLabel }} className="text-primary-text no-underline hover:underline">
                     {entry.targetIsLtr ? <bdi dir="ltr">{entry.targetLabel}</bdi> : entry.targetLabel}
                   </Link>
                 ) : entry.targetIsLtr ? (

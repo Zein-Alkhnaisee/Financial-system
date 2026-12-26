@@ -1,9 +1,9 @@
-import { useState } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { ConfirmDialog, Textarea } from '@/ui';
+import { useQueryClient } from '@tanstack/react-query';
+import { isApiError } from '@/api';
 import { PlatformAlert } from '@/features/platform';
 import { changeCompanyStatus } from '../services/companiesApi.ts';
 import type { PlatformCompany } from '../types/companies.types.ts';
+import { ReasonDialog } from './ReasonDialog.tsx';
 
 const COPY = {
   suspended: {
@@ -34,7 +34,7 @@ const COPY = {
 
 export type CompanyStatusAction = keyof typeof COPY;
 
-/** PA04 إيقاف الشركة، PA05 إعادة تفعيلها. تُركَّب عند الفتح فقط فيبدأ السبب فارغًا */
+/** PA04 إيقاف الشركة، PA05 إعادة تفعيلها */
 export function CompanyStatusDialog({ company, action, onClose, onDone }: {
   company: PlatformCompany;
   action: CompanyStatusAction;
@@ -43,48 +43,32 @@ export function CompanyStatusDialog({ company, action, onClose, onDone }: {
 }) {
   const copy = COPY[action];
   const queryClient = useQueryClient();
-  const [reason, setReason] = useState('');
-  const [touched, setTouched] = useState(false);
-  const valid = reason.trim().length > 0;
-  const change = useMutation({
-    mutationFn: () => changeCompanyStatus(company.id, action, reason),
-    onSuccess: (updated) => {
-      queryClient.setQueryData(['platform', 'company', company.id], updated);
-      void queryClient.invalidateQueries({ queryKey: ['platform', 'companies'] });
-      onDone();
-    },
-  });
+  const refreshList = () => void queryClient.invalidateQueries({ queryKey: ['platform', 'companies'] });
 
   return (
-    <ConfirmDialog
-      open
-      showClose
+    <ReasonDialog
       id="company-status"
-      className="rl-status-dialog"
-      confirmClassName={`rl-confirm-wide ${action === 'suspended' ? 'rl-confirm-danger' : ''}`}
       title={copy.title}
+      subject={company.name}
+      label={copy.label}
+      placeholder={copy.placeholder}
       confirmLabel={copy.confirm}
-      cancelLabel="إلغاء"
-      confirmDisabled={!valid}
-      loading={change.isPending}
-      onConfirm={() => change.mutate()}
-      onCancel={onClose}
-    >
-      <div className="flex flex-col gap-4.5 text-text">
-        <strong className="text-[17px] text-heading">{company.name}</strong>
-        <PlatformAlert tone={copy.tone} title={copy.noticeTitle}>{copy.notice}</PlatformAlert>
-        {change.isError && <PlatformAlert title="تعذر تنفيذ الإجراء">لم تتغير حالة الشركة. أعد المحاولة.</PlatformAlert>}
-        <Textarea
-          id="status-reason"
-          label={copy.label}
-          rows={3}
-          placeholder={copy.placeholder}
-          value={reason}
-          onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setReason(e.target.value)}
-          onBlur={() => setTouched(true)}
-          error={touched && !valid ? 'يرجى إدخال سبب واضح قبل المتابعة.' : undefined}
-        />
-      </div>
-    </ConfirmDialog>
+      danger={action === 'suspended'}
+      notice={<PlatformAlert tone={copy.tone} title={copy.noticeTitle}>{copy.notice}</PlatformAlert>}
+      action={(reason) => changeCompanyStatus(company.id, action, reason)}
+      onDone={(updated) => {
+        queryClient.setQueryData(['platform', 'company', company.id], updated);
+        refreshList();
+        onDone();
+      }}
+      onFailed={(error) => {
+        // تغيرت الحالة من مكان آخر: نحدّث الشاشة خلف النافذة
+        if (isApiError(error) && error.code.startsWith('TENANT_ALREADY_')) {
+          void queryClient.invalidateQueries({ queryKey: ['platform', 'company', company.id] });
+          refreshList();
+        }
+      }}
+      onClose={onClose}
+    />
   );
 }
