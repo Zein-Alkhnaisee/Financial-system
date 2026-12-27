@@ -43,7 +43,7 @@ export const adminRoutes = [
               { path: `${PATHS.platform.companyRequests}/:requestId`, lazy: async () => ({ Component: (await import('@/features/admin/companies')).CompanyRequestPage }) },
               { path: `${PATHS.admin.companies}/:companyId`, lazy: async () => ({ Component: (await import('@/features/admin/companies')).CompanyDetailsPage }) },
               { path: `${PATHS.admin.companies}/:companyId/history`, lazy: async () => ({ Component: (await import('@/features/admin/companies')).CompanyHistoryPage }) },
-              { path: `${PATHS.admin.companies}/:companyId/recovery`, lazy: mockOnly(async () => (await import('@/features/admin/companies')).AccessRecoveryPage) },
+              { path: `${PATHS.admin.companies}/:companyId/recovery`, lazy: async () => ({ Component: (await import('@/features/admin/companies')).AccessRecoveryPage }) },
               { path: PATHS.platform.account, lazy: async () => ({ Component: (await import('@/features/platform')).PlatformAccountPage }) },
             ],
           },

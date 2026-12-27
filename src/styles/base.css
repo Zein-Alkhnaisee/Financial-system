@@ -158,3 +158,69 @@
 [dir="rtl"] .rl-drawer-start,
 .rl-drawer-start { animation: rl-slide-from-right 280ms var(--ease-out-expo) both; }
 [dir="ltr"] .rl-drawer-start { animation: rl-slide-from-left 280ms var(--ease-out-expo) both; }
+
+/* شعار الشركة في لوحة الدخول: محيط القطعة ثم فرشاة التعبئة خلفه بقليل، والقطعة الذهبية بعد الزرقاء */
+.rl-logo-top { --start: 0.25s; --time: 1.3s; }
+.rl-logo-leg { --start: 1.3s; --time: 1.7s; }
+.rl-logo-draw { stroke-dasharray: 1 1; animation: rl-logo-draw var(--time) cubic-bezier(0.45, 0.05, 0.3, 1) var(--start) both; }
+.rl-logo-brush { animation-delay: calc(var(--start) + 0.25s); }
+.rl-logo-glint { stroke-dasharray: 0.05 0.95; opacity: 0; animation: rl-logo-glint 11s ease-in-out calc(var(--start) * 2 + 3s) infinite; }
+@keyframes rl-logo-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes rl-logo-glint {
+  0% { stroke-dashoffset: 0; opacity: 0; }
+  6%, 34% { opacity: 0.75; }
+  40%, 100% { stroke-dashoffset: -1; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .rl-logo * { animation: none !important; } }
+
+/* ===== نموذج دخول الأدمن ===== */
+/* حقل باسم داخله يرتفع إلى خط الإطار عند الكتابة، فيبقى النص المكتوب في المنتصف */
+.rl-field { position: relative; border-radius: 16px; }
+.rl-field input {
+  box-sizing: border-box; width: 100%; height: 56px; padding: 0 60px 0 50px;
+  border: 1px solid color-mix(in srgb, var(--primary) 24%, var(--border)); border-radius: 16px; outline: none;
+  background: var(--surface-2); color: var(--text); font: inherit; font-size: 16px;
+  transition: border-color 200ms, background-color 200ms, box-shadow 200ms;
+}
+.rl-field input[dir="ltr"] { text-align: left; }
+.rl-field input:hover { border-color: color-mix(in srgb, var(--primary) 55%, var(--border)); }
+.rl-field input:focus { border-color: var(--primary); background: var(--surface); box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 13%, transparent), 0 14px 24px -18px color-mix(in srgb, var(--primary) 70%, transparent); }
+.rl-field input:autofill { box-shadow: inset 0 0 0 99px var(--surface-2); -webkit-text-fill-color: var(--text); }
+.rl-field label {
+  position: absolute; top: 17px; right: 60px; padding: 0 7px; margin-right: -7px; border-radius: 6px; color: var(--text-muted); font-size: 15px; line-height: 22px; pointer-events: none;
+  transform-origin: right top; transition: transform 220ms var(--ease-out-expo), color 200ms;
+}
+.rl-field input:is(:focus, :autofill, :not(:placeholder-shown)) + label { transform: translate(34px, -26px) scale(0.82); background: linear-gradient(var(--surface) 55%, var(--surface-2) 55%); }
+.rl-field input:focus + label { background: var(--surface); color: var(--primary-text); }
+.rl-field-icon {
+  position: absolute; top: 10px; right: 10px; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px;
+  border-radius: 11px; background: var(--primary-soft); color: var(--primary-text); pointer-events: none;
+  transition: background-color 220ms, color 220ms, transform 320ms var(--ease-out-expo);
+}
+.rl-field input:focus ~ .rl-field-icon { background: var(--primary); color: var(--on-primary); transform: scale(1.06); }
+.rl-field-check { position: absolute; top: 18px; left: 16px; color: var(--success); opacity: 0; transform: scale(0.4); transition: opacity 180ms, transform 320ms var(--ease-out-expo); pointer-events: none; }
+.rl-field input:valid:not(:placeholder-shown, [aria-invalid]) ~ .rl-field-check { opacity: 1; transform: none; }
+.rl-field[data-invalid] { animation: rl-shake 360ms ease-out; }
+.rl-field[data-invalid] input { border-color: var(--danger); }
+.rl-field[data-invalid] input:focus { box-shadow: 0 0 0 4px color-mix(in srgb, var(--danger) 13%, transparent); }
+.rl-field[data-invalid] .rl-field-icon { background: var(--danger-soft) !important; color: var(--danger) !important; }
+@keyframes rl-shake { 20% { transform: translateX(-6px); } 45% { transform: translateX(5px); } 70% { transform: translateX(-3px); } }
+
+/* القفل فوق العنوان */
+.rl-lock { position: relative; display: inline-flex; width: 68px; height: 68px; align-items: center; justify-content: center; }
+.rl-lock > svg { position: absolute; inset: 0; width: 100%; height: 100%; rotate: -90deg; }
+.rl-lock-ring { stroke: var(--primary); transition: stroke-dashoffset 600ms var(--ease-out-expo), stroke 300ms; }
+.rl-lock-face { display: inline-flex; align-items: center; justify-content: center; width: 50px; height: 50px; border-radius: 50%; background: var(--primary-soft); color: var(--primary-text); transition: background-color 300ms, color 300ms; animation: rl-lock-pop 420ms var(--ease-out-expo); }
+.rl-lock[data-open] .rl-lock-ring { stroke: var(--accent); }
+.rl-lock[data-open] .rl-lock-face { background: var(--primary); color: #fff; }
+.rl-lock[data-busy] > svg { animation: rl-lock-spin 1s linear infinite; }
+@keyframes rl-lock-pop { from { transform: scale(0.7) rotate(-14deg); } 60% { transform: scale(1.08) rotate(3deg); } }
+@keyframes rl-lock-spin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+
+/* زر الدخول: لمعة تعبره، وسهمه يتقدّم */
+.rl-auth-button { position: relative; overflow: hidden; }
+.rl-auth-button::after { content: ""; position: absolute; inset: 0 auto 0 -45%; width: 35%; background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.28), transparent); transform: skewX(-18deg); transition: left 0s; pointer-events: none; }
+.rl-auth-button:enabled:hover::after { left: 115%; transition: left 700ms ease-out; }
+.rl-auth-button .lucide-arrow-left { transition: transform 220ms var(--ease-out-expo); }
+.rl-auth-button:enabled:hover .lucide-arrow-left { transform: translateX(-5px); }
+@media (prefers-reduced-motion: reduce) { .rl-field, .rl-lock *, .rl-lock > svg { animation: none !important; } }

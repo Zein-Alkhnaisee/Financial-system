@@ -3,18 +3,19 @@ import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { CircleCheck, Clock, Eye, EyeOff, LogIn, RotateCw, ShieldCheck, Unlink } from 'lucide-react';
+import { CircleCheck, Clock, LogIn, RotateCw, ShieldCheck, Unlink } from 'lucide-react';
 import type { z } from 'zod';
-import { Button, TextField } from '@/ui';
+import { Button } from '@/ui';
 import { PATHS } from '@/configs/paths';
 import { useAuthStore } from '@/store/authStore';
 import { AdminAuthSplit } from '../components/AdminAuthShell.tsx';
+import { AuthField } from '../components/AuthField.tsx';
 import { AuthNotice } from '../components/AuthNotice.tsx';
 import { PasswordStrength } from '../components/PasswordStrength.tsx';
 import { resetPassword, validateResetToken } from '../services/adminAuthService.ts';
 import { noticeForError, type AuthNoticeKey } from '../utils/authNotices.ts';
 import { resetPasswordSchema } from '../schemas/authSchemas.ts';
-import { AUTH_BUTTON, AUTH_CENTER_HEAD, AUTH_FIELDS, AUTH_FLOW_TITLE, AUTH_INPUT, AUTH_PANEL, AUTH_SUBTITLE } from '@/layouts/AuthLayout';
+import { AUTH_BUTTON, AUTH_CENTER_HEAD, AUTH_FIELDS, AUTH_FLOW_TITLE, AUTH_PANEL, AUTH_SUBTITLE } from '@/layouts/AuthLayout';
 
 const PASSWORD_FIELDS = [
   { name: 'password', label: 'كلمة المرور الجديدة' },
@@ -33,7 +34,6 @@ export function AdminResetPasswordPage() {
 
   // وقت نجاح التغيير: وجوده يبدّل النموذج بشاشة النجاح (01.05)
   const [doneAt, setDoneAt] = useState<string | null>(null);
-  const [visible, setVisible] = useState({ password: false, confirm: false });
 
   const account = useQuery({
     queryKey: ['admin', 'reset-token', token],
@@ -123,33 +123,14 @@ export function AdminResetPasswordPage() {
         <>
           {notice && <AuthNotice notice={notice} />}
           <form onSubmit={handleSubmit(onSubmit)} noValidate className={AUTH_FIELDS}>
-            {PASSWORD_FIELDS.map(({ name, label }) => {
-              const shown = visible[name];
-              const Icon = shown ? EyeOff : Eye;
-              return (
-                <Fragment key={name}>
-                  <Controller name={name} control={control} render={({ field, fieldState }) => (
-                    <TextField
-                      id={name} name={name} label={label} type={shown ? 'text' : 'password'} dir="ltr" autoComplete="new-password"
-                      inputClassName={`${AUTH_INPUT} pl-12`} value={field.value} onChange={field.onChange} error={fieldState.error?.message}
-                      adornment={(
-                        <button
-                          type="button"
-                          aria-label={shown ? 'إخفاء المحتوى' : 'إظهار المحتوى'}
-                          aria-controls={name}
-                          aria-pressed={shown}
-                          onClick={() => setVisible((v) => ({ ...v, [name]: !v[name] }))}
-                          className="absolute top-2 left-2 inline-flex size-8 cursor-pointer items-center justify-center rounded-sm border-0 bg-transparent text-text-muted hover:text-text"
-                        >
-                          <Icon size={18} aria-hidden="true" />
-                        </button>
-                      )}
-                    />
-                  )} />
-                  {name === 'password' && <PasswordStrength value={password} />}
-                </Fragment>
-              );
-            })}
+            {PASSWORD_FIELDS.map(({ name, label }) => (
+              <Fragment key={name}>
+                <Controller name={name} control={control} render={({ field, fieldState }) => (
+                  <AuthField id={name} name={name} label={label} kind="password" autoComplete="new-password" value={field.value} onChange={field.onChange} error={fieldState.error?.message} />
+                )} />
+                {name === 'password' && <PasswordStrength value={password} />}
+              </Fragment>
+            ))}
             <Button type="submit" className={AUTH_BUTTON} loading={isSubmitting} loadingText="جارٍ الحفظ…">حفظ كلمة المرور الجديدة</Button>
           </form>
         </>

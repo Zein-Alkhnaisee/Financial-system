@@ -1,88 +1,26 @@
-import { useId } from 'react';
 import { cx } from '../../lib/cx.ts';
+import { LOGO_SHAPES } from './logoShapes.ts';
 
 export interface BrandMarkProps {
   /** حجم الشعار: sm (28px) | md (36px) | lg (44px) */
   size?: 'sm' | 'md' | 'lg';
+  /** فوق خلفية فاتحة: أزرق الشعار الأصلي. الافتراضي أزرق أفتح يظهر فوق الكحلي */
+  onLight?: boolean;
   className?: string;
 }
 
 const SIZE_CLASS = {
-  sm: 'size-7 rounded-[8px]',
-  md: 'size-9 rounded-[10px]',
-  lg: 'size-11 rounded-[12px]',
+  sm: 'size-7',
+  md: 'size-9',
+  lg: 'size-11',
 } as const;
 
-/**
- * شعار ريملينك الهندسي (Interlocking Link Prism):
- * حلقتان هندسيتان مترابطتان بتدرّج ذهبي معدني داخل إطار أزرق ملكي، يعكس معنى الترابط والثروة.
- */
-export function BrandMark({ size = 'md', className }: BrandMarkProps) {
-  const uid = useId();
-  const bgId = `${uid}-bg`;
-  const goldA = `${uid}-ga`;
-  const goldB = `${uid}-gb`;
-
+/** شعار الشركة (حرف R) بلا خلفية */
+export function BrandMark({ size = 'md', onLight = false, className }: BrandMarkProps) {
   return (
-    <span
-      aria-hidden="true"
-      className={cx(
-        'relative inline-flex flex-none items-center justify-center overflow-hidden border border-accent/45 shadow-[0_6px_16px_-4px_rgba(247,188,70,0.38),inset_0_1px_0_rgba(255,255,255,0.28)]',
-        SIZE_CLASS[size],
-        className,
-      )}
-    >
-      <svg viewBox="0 0 36 36" className="size-full" fill="none">
-        <defs>
-          <linearGradient id={bgId} x1="4" y1="2" x2="32" y2="34" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#1A4FA3" />
-            <stop offset="55%" stopColor="#133D82" />
-            <stop offset="100%" stopColor="#0C2A5C" />
-          </linearGradient>
-          <linearGradient id={goldA} x1="7" y1="7" x2="29" y2="29" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#FDD974" />
-            <stop offset="50%" stopColor="#F7BC46" />
-            <stop offset="100%" stopColor="#C98F1F" />
-          </linearGradient>
-          <linearGradient id={goldB} x1="29" y1="7" x2="7" y2="29" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#FDD974" />
-            <stop offset="60%" stopColor="#F7BC46" />
-            <stop offset="100%" stopColor="#B8801A" />
-          </linearGradient>
-        </defs>
-
-        <rect width="36" height="36" fill={`url(#${bgId})`} />
-
-        {/* الحلقة الماسية الخلفية (الربط العلوي) */}
-        <rect
-          x="10.5"
-          y="7.5"
-          width="11.5"
-          height="11.5"
-          rx="3.2"
-          transform="rotate(45 16.25 13.25)"
-          stroke={`url(#${goldA})`}
-          strokeWidth="2.4"
-        />
-
-        {/* الحلقة الماسية الأمامية المتداخلة (الربط السفلي) */}
-        <rect
-          x="14"
-          y="14"
-          width="11.5"
-          height="11.5"
-          rx="3.2"
-          transform="rotate(45 19.75 19.75)"
-          stroke={`url(#${goldB})`}
-          strokeWidth="2.4"
-        />
-
-        {/* نواة ماسية مضيئة في نقطة الترابط */}
-        <path
-          d="M18 14.4 L20.1 16.5 L18 18.6 L15.9 16.5 Z"
-          fill="#FDD974"
-        />
-      </svg>
-    </span>
+    <svg viewBox="15 22 268 272" aria-hidden="true" className={cx('flex-none', SIZE_CLASS[size], className)}>
+      <path d={LOGO_SHAPES.top} fill={onLight ? '#4E8DF7' : '#7DB0FF'} />
+      <path d={LOGO_SHAPES.leg} fill="#F6BC4A" />
+    </svg>
   );
 }

@@ -6,6 +6,8 @@ import { AuthArt, type AuthArtName } from './AuthArt.tsx';
 import { BACKUP_CODES_TOTAL } from '../mocks/twoFactorAccount.mock.ts';
 
 const BARS = [28, 36, 44, 52, 66, 88];
+/** ذهب يصعد من أسفل العمود بقدر share، والباقي أبيض شفاف: يزيد من عمود لآخر */
+const goldFill = (share: number) => `linear-gradient(to top, rgb(247 188 70 / ${0.35 + share * 0.6}), rgb(253 217 116 / ${0.25 + share * 0.65}) ${share * 100}%, rgb(255 255 255 / 0.28) ${share * 100 + 22}%)`;
 
 interface VisualRow {
   icon?: LucideIcon;
@@ -140,19 +142,19 @@ const SCREENS = {
   },
 } satisfies Record<string, Screen>;
 
-/** البطاقة المسطّحة في لوحة دخول الأدمن كما في الفيغما (زخرفي فقط) */
+/** بطاقة زجاجية مائلة للأبيض، يظهر شعار الشركة مموّهًا خلفها (زخرفي فقط) */
 function AdminControlVisual({ rows = DEFAULT_ROWS, market = true, chip = true, chipText = '2FA · سجل تدقيق كامل', title }: Partial<Pick<Screen, 'rows' | 'market' | 'chip' | 'chipText' | 'title'>>) {
   return (
     <div className={`relative mx-auto w-full max-w-96 select-none ${chip ? 'pb-4' : ''}`} aria-hidden="true">
-      <div className={`flex flex-col gap-3 rounded-[20px] border border-on-sidebar/15 bg-on-sidebar/6 p-5 ${chip ? 'pb-10' : ''}`}>
+      <div className={`flex flex-col gap-3 rounded-[20px] border border-white/40 bg-linear-to-b from-white/28 to-white/18 backdrop-blur-[2px] p-5 ${chip ? 'pb-10' : ''}`}>
         {title && (
-          <div className="flex items-center gap-3 border-b border-on-sidebar/10 pb-3">
+          <div className="flex items-center gap-3 border-b border-white/20 pb-3">
             <span className="inline-flex size-11 items-center justify-center rounded-[14px] border border-accent/40 bg-accent/14 text-accent">
               <Smartphone size={18} />
             </span>
             <span className="flex flex-col">
               <span className="text-sm/5 font-semibold text-on-sidebar">{title.label}</span>
-              <bdi dir="ltr" className="self-start text-[11px]/4 text-on-sidebar-muted">{title.caption}</bdi>
+              <bdi dir="ltr" className="self-start text-[11px]/4 text-on-sidebar/85">{title.caption}</bdi>
             </span>
           </div>
         )}
@@ -160,15 +162,15 @@ function AdminControlVisual({ rows = DEFAULT_ROWS, market = true, chip = true, c
           <>
         {/* شارات العملات الثلاث */}
         <div dir="ltr" className="grid grid-cols-3 gap-2.5">
-          <div className="flex flex-col gap-1.5 rounded-[14px] border border-on-sidebar/10 px-3 py-3">
-            <span className="text-[11px]/4 text-on-sidebar-muted">USD</span>
-            <bdi dir="ltr" className="text-sm/5 font-semibold text-on-sidebar-muted tabular-nums">$840K</bdi>
+          <div className="flex flex-col gap-1.5 rounded-[14px] border border-white/20 px-3 py-3">
+            <span className="text-[11px]/4 text-on-sidebar/85">USD</span>
+            <bdi dir="ltr" className="text-sm/5 font-semibold text-on-sidebar/85 tabular-nums">$840K</bdi>
           </div>
-          <div className="flex flex-col gap-1.5 rounded-[14px] border border-on-sidebar/10 px-3 py-3">
-            <span className="text-[11px]/4 text-on-sidebar-muted">EUR</span>
+          <div className="flex flex-col gap-1.5 rounded-[14px] border border-white/20 px-3 py-3">
+            <span className="text-[11px]/4 text-on-sidebar/85">EUR</span>
             <bdi dir="ltr" className="text-sm/5 font-semibold text-on-sidebar tabular-nums">€215K</bdi>
           </div>
-          <div className="flex flex-col gap-1.5 rounded-[14px] border border-accent/40 bg-accent/14 px-3 py-3">
+          <div className="flex flex-col gap-1.5 rounded-[14px] border border-accent/50 bg-[#0A1F51]/45 px-3 py-3">
             <span className="flex items-center justify-between gap-1 text-[11px]/4 text-accent">
               GOLD <Link2 size={14} />
             </span>
@@ -177,14 +179,12 @@ function AdminControlVisual({ rows = DEFAULT_ROWS, market = true, chip = true, c
         </div>
 
         {/* أعمدة الأداء المصغّرة */}
-        <div className="flex h-20 items-end justify-between gap-2.5 rounded-[14px] border border-on-sidebar/10 px-3.5 py-3.5">
+        <div className="flex h-20 items-end [@media(max-height:700px)]:hidden justify-between gap-2.5 rounded-[14px] border border-white/20 px-3.5 py-3.5">
           {BARS.map((pct, i) => (
             <span
               key={i}
-              className={`w-full origin-bottom rounded-[6px] animate-bar-grow ${
-                i === BARS.length - 1 ? 'bg-gradient-to-t from-accent to-[#FDD974]' : 'bg-on-sidebar-muted/30'
-              }`}
-              style={{ height: `${pct}%`, animationDelay: `${i * 70}ms` }}
+              className="w-full origin-bottom rounded-[6px] animate-bar-grow"
+              style={{ height: `${pct}%`, animationDelay: `${i * 70}ms`, backgroundImage: goldFill((i + 1) / BARS.length) }}
             />
           ))}
         </div>
@@ -195,12 +195,12 @@ function AdminControlVisual({ rows = DEFAULT_ROWS, market = true, chip = true, c
         {rows.length > 0 && (
           <div className="mt-1 flex flex-col gap-2 text-[13px]/5">
             {rows.map(({ icon: Icon, iconClass, label, value, valueClass }) => (
-              <div key={label} className="flex items-center justify-between gap-2 rounded-[14px] border border-on-sidebar/10 px-3.5 py-2.5">
+              <div key={label} className="flex items-center justify-between gap-2 rounded-[14px] border border-white/20 px-3.5 py-2.5">
                 <span className="inline-flex items-center gap-2 text-on-sidebar">
                   {Icon && <Icon size={14} className={iconClass} />}
                   {label}
                 </span>
-                <span className={`text-xs/4.5 ${valueClass ?? 'text-on-sidebar-muted'}`}>{value}</span>
+                <span className={`text-xs/4.5 ${valueClass ?? 'text-on-sidebar/85'}`}>{value}</span>
               </div>
             ))}
           </div>
@@ -208,7 +208,7 @@ function AdminControlVisual({ rows = DEFAULT_ROWS, market = true, chip = true, c
       </div>
 
       {/* شارة الأمان: أسفل يسار البطاقة */}
-      {chip && <div className="absolute bottom-0 left-5 flex items-center gap-2 rounded-full border border-accent/30 bg-[#0A1F51] px-4 py-2 text-xs/5 text-on-sidebar">
+      {chip && <div className="absolute bottom-0 left-5 flex items-center gap-2 rounded-full border border-accent/30 bg-[#0A1F51]/90 px-4 py-2 text-xs/5 text-on-sidebar">
         <ShieldCheck size={14} className="text-accent" />
         <span>{chipText}</span>
       </div>}

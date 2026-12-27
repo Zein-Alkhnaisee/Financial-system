@@ -5,7 +5,6 @@ import type { CompanyRequest, CompanyRequestsPageData, CompanyRequestStatus, Cre
 
 /** طلبات إنشاء الشركات ودعوة السوبر أدمن. وضع المعاينة: بريد يبدأ بـ fail ← تفشل خطوة الدعوة */
 
-export const REQUESTS_PER_PAGE = 20;
 /** كل كم نسأل عن طلب لم ينتهِ */
 export const POLL_MS = env.useMocks ? 1000 : 3000;
 export const isRunning = (status?: CompanyRequestStatus) => status === 'queued' || status === 'provisioning';
@@ -64,14 +63,14 @@ export async function createCompany(input: CreateCompanyInput): Promise<CompanyR
   return structuredClone(created);
 }
 
-export async function getCompanyRequests(status: CompanyRequestStatus | '', page: number): Promise<CompanyRequestsPageData> {
-  if (!env.useMocks) return fetchRequests(status, page, REQUESTS_PER_PAGE);
+export async function getCompanyRequests(status: CompanyRequestStatus | '', page: number, perPage: number): Promise<CompanyRequestsPageData> {
+  if (!env.useMocks) return fetchRequests(status, page, perPage);
   await wait();
   const matching = requests.filter((r) => !status || r.status === status);
   return {
-    requests: structuredClone(matching.slice((page - 1) * REQUESTS_PER_PAGE, page * REQUESTS_PER_PAGE)),
+    requests: structuredClone(matching.slice((page - 1) * perPage, page * perPage)),
     total: matching.length,
-    lastPage: Math.max(1, Math.ceil(matching.length / REQUESTS_PER_PAGE)),
+    lastPage: Math.max(1, Math.ceil(matching.length / perPage)),
   };
 }
 

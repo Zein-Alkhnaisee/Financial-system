@@ -1,5 +1,5 @@
 /* هوية لوحة مدير المنصة. تعيد تعريف التوكنات داخل نطاقها فقط. التصميم فاتح فقط.
-   القاعدة: عنصر أزرق واحد بارز في كل صفحة (المنحنى أو البطاقة)، والباقي أبيض، والذهبي للإجراء الأهم */
+   القاعدة: لوح تنقل كحلي، ومحتوى أبيض بأزرق #2563EB، والكحلي لزر الإجراء الأهم، والذهبي لمسة فقط */
 .rl-platform {
   --bg: #EDF2FA;
   --surface: #FFFFFF;
@@ -9,21 +9,24 @@
   --text: #1B2B4D;
   --heading: #0B1E42;
   --text-muted: #54637F;
-  --primary: #1551AC;
-  --primary-hover: #124690;
-  --primary-text: #1551AC;
-  --primary-soft: #E6EFFC;
-  --focus-ring: #1551AC;
+  --primary: #2563EB;
+  --primary-hover: #1D4ED8;
+  --primary-text: #2563EB;
+  --primary-soft: #E8F0FE;
+  --focus-ring: #2563EB;
+  --row-stripe: #F3F7FF;
+  --row-line: #E1E7F2;
+  --row-hover: #E5E8ED;
   --accent: #F7BC46;
-  --on-royal: #D3E2FA;
+  --navy: #0B3D85;
   --success: #0B7350;
   --success-soft: #E4F5EE;
   --warning: #855700;
   --warning-soft: #FFF4D9;
   --danger: #BE2F3F;
   --danger-soft: #FDECEE;
-  --info: #1551AC;
-  --info-soft: #DCE8FC;
+  --info: #1D4ED8;
+  --info-soft: #E2ECFD;
   --radius-sm: 12px;
   --radius-md: 24px;
   --shadow-card: 0 1px 2px rgb(11 30 66 / 0.05), 0 14px 28px -24px rgb(11 30 66 / 0.22);
@@ -34,24 +37,38 @@
 
 /* ===== الأسطح ===== */
 .rl-tile { border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card); }
-.rl-royal { background: radial-gradient(46rem 22rem at 0 0, #2E7BE0, transparent 66%), linear-gradient(200deg, #1551AC 12%, #0B3179 92%); color: #fff; }
-.rl-royal :focus-visible, .rl-night :focus-visible { outline-color: #fff; }
-.rl-night { background: linear-gradient(200deg, #12367A, #081B40 72%); color: #fff; }
+/* البطاقة الأبرز: درجة بين أزرق المحتوى وكحلي القائمة */
+.rl-featured { background: linear-gradient(135deg, #1E4DB7, #15357F); }
+/* التنقل: ألوان السايد بار في لوحة الشركة، ثابتة حتى لو كان الجهاز على الوضع الداكن */
+.rl-night, .rl-platform .rl-sidebar-surface { background: linear-gradient(180deg, #11265C, #0A1738) !important; border: 0 !important; color: #fff; }
+.rl-platform .rl-sidebar-surface { --radius-sm: 10px; --sidebar-hover: #2563EB; --on-sidebar: #FFFFFF; }
+.rl-night :focus-visible { outline-color: #fff; }
 
 /* ===== بطاقة الشركة: سطح بطاقة مصرفية يتبع لونه الحالة ===== */
 .rl-bank-card {
-  --face: linear-gradient(135deg, #2B74DB, #1551AC 40%, #0A2A66);
+  --face: linear-gradient(135deg, #4C86F5, #2563EB 45%, #1D4ED8);
   position: relative;
   overflow: hidden;
   background: radial-gradient(120% 100% at 8% -20%, rgb(255 255 255 / 0.28), transparent 60%), var(--face);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.36), 0 16px 26px -20px rgb(10 42 102 / 0.8);
   color: #fff;
 }
-.rl-bank-card[data-state="night"] { --face: linear-gradient(135deg, #1D4A97, #0B2659 48%, #050F2B); }
+.rl-bank-card[data-state="night"] { --face: linear-gradient(135deg, #2563EB, #1D4ED8 55%, #1E40AF); }
 .rl-bank-card[data-state="suspended"] { --face: linear-gradient(135deg, #4C5971, #434F67 48%, #2F3A52); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 16px 26px -20px rgb(35 47 72 / 0.7); }
 /* لم تُنشأ بعد: بطاقة فارغة بإطار متقطع */
 .rl-bank-card[data-state="blank"] { background: linear-gradient(135deg, #FBFDFF, #E3EDFD); box-shadow: none; outline: 1.5px dashed #8FB0E2; outline-offset: -1.5px; color: var(--primary); }
 .rl-bank-card[data-state="blank"]:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+/* رمز الشركة في القوائم: دائرة بأول حرف، بألوان بطاقتها نفسها */
+.rl-company-mark {
+  display: inline-flex; flex: none; align-items: center; justify-content: center;
+  width: 42px; height: 42px; border-radius: 50%;
+  background: linear-gradient(145deg, #5B93F8, #2563EB 55%, #1D4ED8);
+  box-shadow: 0 0 0 3px #fff, 0 0 0 4px #C9DBFB, 0 8px 14px -8px rgb(29 78 216 / 0.7);
+  color: #fff; font-size: 17px; font-weight: 700; line-height: 1;
+}
+.rl-company-mark[data-state="suspended"] { background: linear-gradient(145deg, #8A94A8, #56627A); box-shadow: 0 0 0 3px #fff, 0 0 0 4px #D3D9E4; }
+.rl-company-mark[data-state="blank"] { background: #fff; box-shadow: none; outline: 1.5px dashed #8FB0E2; outline-offset: 2px; color: var(--primary); }
 
 .rl-chip { position: relative; display: block; overflow: hidden; border-radius: 7px; background: linear-gradient(135deg, #FFE9AE, #F7BC46 46%, #B77E14); }
 .rl-chip::before, .rl-chip::after { content: ""; position: absolute; border: 0 solid rgb(120 78 6 / 0.45); }
@@ -64,7 +81,7 @@
 /* لمعة تمر على البطاقة أثناء تجهيز الشركة */
 @keyframes rl-issue { from { transform: translateX(-120%) skewX(-18deg); } to { transform: translateX(320%) skewX(-18deg); } }
 .rl-bank-card[data-live]::before { content: ""; position: absolute; inset: -10% auto -10% 0; width: 38%; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent); animation: rl-issue 2.2s ease-in-out infinite; }
-.rl-bank-card[data-state="blank"][data-live]::before { background: linear-gradient(90deg, transparent, rgb(21 81 172 / 0.16), transparent); }
+.rl-bank-card[data-state="blank"][data-live]::before { background: linear-gradient(90deg, transparent, rgb(37 99 235 / 0.16), transparent); }
 
 /* من قائمة الشركات إلى صفحة شركة: بطاقتها نفسها تكبر من مكانها */
 ::view-transition-group(company-card) { animation-duration: 460ms; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
@@ -74,12 +91,88 @@
   .rl-bank-card[data-live]::before { display: none; }
 }
 
-/* ===== الرسم البياني: ينكشف من اليسار ===== */
-@keyframes rl-reveal { from { clip-path: inset(-24px 100% -24px -24px); } to { clip-path: inset(-24px); } }
-/* التوهج على svg كله لا على المسار، لأن إحداثيات المسار ممطوطة */
-.rl-glow { filter: drop-shadow(0 7px 9px rgb(150 200 255 / 0.85)); }
-.rl-reveal { animation: rl-reveal 1s cubic-bezier(0.22, 1, 0.36, 1) both; }
-@keyframes rl-ping { 0% { transform: scale(1); opacity: 0.5; } 70%, 100% { transform: scale(2.6); opacity: 0; } }
+/* ===== الرسم البياني: أعمدة ترتفع بالتتابع. الفاتح ما سبق، والقوي ما أُضيف ===== */
+.rl-col { background: linear-gradient(180deg, #A9C7FC, #D9E6FE); }
+.rl-col-new { background: linear-gradient(180deg, #2563EB, #1D4ED8); }
+.rl-col-in { transform-origin: bottom; animation: rl-col-in 700ms cubic-bezier(0.22, 1, 0.36, 1) calc(200ms + var(--i, 0) * 45ms) backwards; }
+@keyframes rl-col-in { from { transform: scaleY(0); } }
+/* حلقات الإحصائيات: تمتلئ عند الفتح */
+.rl-ring { animation: rl-ring 900ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@keyframes rl-ring { from { stroke-dasharray: 0 1; } }
+
+/* ===== مسار الصفحة: أزرار متتالية تنزلق عند الدخول ===== */
+.rl-crumb { animation: rl-crumb 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes rl-crumb { from { opacity: 0; transform: translateX(14px); } }
+@media (prefers-reduced-motion: reduce) { .rl-crumb { animation: none; } }
+
+/* ===== الحركة: دخول متتابع، ثم تجاوب هادئ مع المرور =====
+   backwards لا both: لا يبقى transform بعد الدخول فيكسر النوافذ الثابتة */
+@keyframes rl-rise { from { opacity: 0; transform: translateY(16px); } }
+@keyframes rl-pop { from { opacity: 0; transform: scale(0); } }
+@keyframes rl-grow { from { transform: scaleX(0); } }
+@keyframes rl-row { from { opacity: 0; transform: translateX(12px); } }
+.rl-stage > :not(.rl-stage, :has(> [role="alertdialog"])) { animation: rl-rise 560ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) backwards; }
+.rl-stage > :nth-child(2) { --d: calc(var(--from, 0ms) + 80ms); }
+.rl-stage > :nth-child(3) { --d: calc(var(--from, 0ms) + 160ms); }
+.rl-stage > :nth-child(n + 4) { --d: calc(var(--from, 0ms) + 240ms); }
+.rl-stage > :first-child { --d: var(--from, 0ms); }
+.rl-row-in { animation: rl-row 420ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i, 0) * 35ms) backwards; }
+.rl-pop { animation: rl-pop 420ms cubic-bezier(0.34, 1.4, 0.64, 1) var(--at, 0ms) backwards; }
+/* الأشرطة تنمو من بداية قراءتها */
+.rl-bar { transform-origin: right; animation: rl-grow 800ms cubic-bezier(0.22, 1, 0.36, 1) calc(160ms + var(--i, 0) * 35ms) backwards; }
+/* يوم في سجل النشاط */
+.rl-day-on { background: linear-gradient(180deg, #5B93F8, #1D4ED8); }
+.rl-day { transition: scale 200ms; animation: rl-day 520ms cubic-bezier(0.22, 1, 0.36, 1) calc(250ms + var(--i, 0) * 18ms) backwards; }
+.rl-day:hover { scale: 1 1.14; }
+@keyframes rl-day { from { opacity: 0; transform: scaleY(0.15); } }
+
+/* مؤشر طلب إنشاء الشركة: قوس يدور أثناء التنفيذ، ثم دائرة مكتملة بلون النتيجة */
+.rl-orbit { --tone: var(--primary); position: relative; display: inline-grid; width: 120px; height: 120px; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--tone) 7%, #fff); color: var(--tone); transition: background-color 400ms, color 400ms; }
+.rl-orbit::before, .rl-orbit::after { content: ""; position: absolute; inset: 0; border-radius: 50%; }
+.rl-orbit::before { border: 6px solid color-mix(in srgb, var(--tone) 14%, #fff); }
+.rl-orbit::after { border: 6px solid var(--tone); }
+.rl-orbit[data-state="completed"] { --tone: var(--success); }
+.rl-orbit[data-state="failed"] { --tone: var(--danger); }
+.rl-orbit[data-state="cancelled"] { --tone: #6B7890; }
+.rl-orbit[data-state="running"]::after { border: 0; background: conic-gradient(transparent 12%, var(--tone) 78%, transparent 78%); mask: radial-gradient(closest-side, transparent calc(100% - 6px), #000 calc(100% - 5.5px)); animation: rl-orbit 1.15s linear infinite; }
+@keyframes rl-orbit { to { rotate: 360deg; } }
+/* الوصلة بين مرحلتين: تمتلئ عند الاكتمال، ويعبرها ضوء أثناء التنفيذ */
+.rl-track { height: 3px; overflow: hidden; border-radius: 3px; background: var(--border); }
+.rl-track::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--primary); transform: scaleX(0); transform-origin: right; transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1); }
+.rl-track[data-state="done"]::after, .rl-track[data-state="failed"]::after { transform: scaleX(1); }
+.rl-track[data-state="running"]::after { width: 45%; transform: none; animation: rl-track 1.4s ease-in-out infinite; }
+@keyframes rl-track { from { right: -45%; left: auto; } to { right: 100%; left: auto; } }
+
+/* لمعة تعبر السطح مع المرور. data-greet: ومرة عند فتح الصفحة */
+.rl-sheen { position: relative; overflow: hidden; }
+.rl-sheen::after { content: ""; position: absolute; inset: -10% auto -10% 0; width: 34%; transform: translateX(-120%) skewX(-18deg); background: linear-gradient(90deg, transparent, rgb(255 255 255 / var(--sheen, 0.2)), transparent); pointer-events: none; }
+.rl-sheen:enabled:hover::after, div.rl-sheen:hover::after { transform: translateX(420%) skewX(-18deg); transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1); }
+.rl-sheen[data-greet]::after { animation: rl-greet 1.3s ease-in-out 900ms; }
+@keyframes rl-greet { from { transform: translateX(-120%) skewX(-18deg); } to { transform: translateX(420%) skewX(-18deg); } }
+
+.rl-lift { transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 320ms; }
+.rl-lift .rl-dial { transition: rotate 900ms cubic-bezier(0.22, 1, 0.36, 1); }
+.rl-press { transition: color 200ms, background-color 200ms, border-color 200ms, box-shadow 200ms, scale 160ms; }
+/* زوج الأزرار: الكحلي والأبيض. المرور يعكس الإطار: أبيض داخل الكحلي، وكحلي حول الأبيض */
+.rl-btn-navy:enabled { border-color: var(--navy); background: linear-gradient(to bottom, #0B3D85, #062E68) border-box; }
+.rl-btn-navy:enabled:hover { border-color: #fff; box-shadow: 0 0 0 1.5px var(--navy), 0 10px 18px -10px rgb(6 46 104 / 0.6); }
+.rl-btn-white:enabled:hover { border-color: var(--navy); color: var(--navy); box-shadow: 0 0 0 0.5px var(--navy), 0 10px 18px -10px rgb(6 46 104 / 0.35); }
+.rl-press:enabled:active { scale: 0.97; }
+.rl-press .lucide-plus { transition: rotate 360ms cubic-bezier(0.22, 1, 0.36, 1); }
+.rl-company-mark { transition: scale 280ms cubic-bezier(0.22, 1, 0.36, 1); }
+@media (hover: hover) {
+  .rl-lift:hover { transform: translateY(-3px); box-shadow: 0 1px 2px rgb(11 30 66 / 0.05), 0 22px 32px -22px rgb(11 30 66 / 0.38); }
+  .rl-lift:hover .rl-dial { rotate: 270deg; }
+  .rl-press:hover .lucide-plus { rotate: 90deg; }
+  .group:hover .rl-company-mark { scale: 1.07; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rl-stage > *, .rl-row-in, .rl-pop, .rl-bar, .rl-ring, .rl-col-in, .rl-day { animation: none !important; }
+  .rl-sheen::after { display: none; }
+  .rl-orbit::after, .rl-track::after { animation: none !important; transition: none; }
+  .rl-lift, .rl-lift .rl-dial, .rl-press .lucide-plus, .rl-company-mark { transition: none; }
+  .rl-lift:hover { transform: none; }
+}
 
 /* ===== النوافذ ===== */
 .rl-platform div:has(> [role="alertdialog"]) { background: rgb(6 22 54 / 0.55); backdrop-filter: blur(3px); }
@@ -90,7 +183,8 @@
 .rl-platform [role="alertdialog"] [data-dialog-close] { width: 36px; height: 36px; min-width: 36px; padding: 0; background: var(--surface-2); }
 .rl-platform [role="alertdialog"] button:disabled:not([data-dialog-close]) { opacity: 1; border-color: transparent; background: #E4E9F2; color: #6B7890; }
 .rl-platform [role="alertdialog"] .rl-confirm-danger:enabled { border-color: var(--danger); background: var(--danger); color: #fff; }
-.rl-platform [role="alertdialog"] .rl-confirm-accent:enabled { border-color: transparent; background: var(--accent); color: var(--heading); }
+.rl-platform [role="alertdialog"] .rl-confirm-accent:enabled { border-color: var(--navy); background: linear-gradient(to bottom, #0B3D85, #062E68) border-box; color: #fff; }
+.rl-platform [role="alertdialog"] .rl-confirm-accent:enabled:hover { border-color: #fff; box-shadow: 0 0 0 1.5px var(--navy); }
 .rl-platform [role="alertdialog"] .rl-confirm-wide { flex: 1 1 200px; }
 
 /* ===== الحقول ===== */

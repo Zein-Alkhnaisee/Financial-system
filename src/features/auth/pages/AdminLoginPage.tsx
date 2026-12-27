@@ -1,30 +1,25 @@
 import { useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import type { z } from 'zod';
-import { Button, TextField } from '@/ui';
+import { ArrowLeft } from 'lucide-react';
+import { Button } from '@/ui';
 import { PATHS } from '@/configs/paths';
 import { env } from '@/configs/env';
 import { PERM, can } from '@/configs/permissions';
 import { useAuthStore } from '@/store/authStore';
 import { AdminAuthSplit } from '../components/AdminAuthShell.tsx';
+import { AuthField } from '../components/AuthField.tsx';
 import { AuthNotice } from '../components/AuthNotice.tsx';
 import { FirstLoginFlow } from '../components/FirstLoginFlow.tsx';
+import { LoginLock } from '../components/LoginLock.tsx';
 import { TwoFactorChallenge } from '../components/TwoFactorChallenge.tsx';
 import { loginAdmin } from '../services/adminAuthService.ts';
 import type { AdminSession } from '../types/auth.types.ts';
 import { noticeForError, readNotice, type AuthNoticeKey } from '../utils/authNotices.ts';
 import { loginSchema } from '../schemas/authSchemas.ts';
-import { AUTH_BUTTON, AUTH_CENTER_HEAD, AUTH_FIELDS, AUTH_FLOW_TITLE, AUTH_INPUT, AUTH_SUBTITLE } from '@/layouts/AuthLayout';
-
-/** أزرار معاينة حالات الدخول (01). تظهر في وضع المحاكاة فقط */
-const PREVIEW_STATES: { label: string; notice: AuthNoticeKey }[] = [
-  { label: 'بيانات خاطئة', notice: 'invalid' },
-  { label: 'تجاوز المحاولات (5/15)', notice: 'rate-limited' },
-  { label: 'حساب موقوف', notice: 'suspended' },
-  { label: 'شركة موقوفة', notice: 'company-suspended' },
-];
+import { AUTH_BUTTON, AUTH_CENTER_HEAD, AUTH_FIELDS, AUTH_FLOW_TITLE, AUTH_SUBTITLE } from '@/layouts/AuthLayout';
 
 export function AdminLoginPage() {
   const navigate = useNavigate();
@@ -41,6 +36,9 @@ export function AdminLoginPage() {
     resolver: zodResolver(loginSchema),
     defaultValues: { email: '', password: '' },
   });
+  const [email, password] = useWatch({ control, name: ['email', 'password'] });
+  const ready = Number(loginSchema.shape.email.safeParse(email.trim()).success) + Number(password.length >= 8);
+  const progress = ready === 2 ? 1 : ready === 1 ? 0.5 : 0;
 
   if (token && role === 'admin') {
     const landing = can(permissions, PERM.platformCompaniesView)
@@ -98,18 +96,22 @@ export function AdminLoginPage() {
   return (
     <AdminAuthSplit variant="login">
       <div className={AUTH_CENTER_HEAD}>
+        <LoginLock progress={progress} busy={isSubmitting} />
         <h1 className={AUTH_FLOW_TITLE}>تسجيل الدخول</h1>
         <p className={AUTH_SUBTITLE}>ادخل بحساب الأدمن الذي وصلك في الدعوة.</p>
       </div>
       {notice && <AuthNotice notice={notice} />}
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className={AUTH_FIELDS}>
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className={`${AUTH_FIELDS} rl-stagger`}>
         <Controller name="email" control={control} render={({ field, fieldState }) => (
-          <TextField id="email" name="email" label="البريد الإلكتروني" type="email" dir="ltr" autoComplete="username" inputClassName={AUTH_INPUT} value={field.value} onChange={field.onChange} error={fieldState.error?.message} />
+          <AuthField id="email" name="email" label="البريد الإلكتروني" kind="email" autoComplete="username" value={field.value} onChange={field.onChange} error={fieldState.error?.message} />
         )} />
         <Controller name="password" control={control} render={({ field, fieldState }) => (
-          <TextField id="password" name="password" label="كلمة المرور" type="password" dir="ltr" autoComplete="current-password" inputClassName={AUTH_INPUT} hint="الحد الأدنى 8 أحرف، تتضمن حرفًا ورقمًا على الأقل." value={field.value} onChange={field.onChange} error={fieldState.error?.message} />
+          <AuthField id="password" name="password" label="كلمة المرور" kind="password" autoComplete="current-password" hint="الحد الأدنى 8 أحرف، تتضمن حرفًا ورقمًا على الأقل." value={field.value} onChange={field.onChange} error={fieldState.error?.message} />
         )} />
-        <Button type="submit" className={AUTH_BUTTON} loading={isSubmitting} loadingText="جارٍ الدخول…">دخول</Button>
+        <Button type="submit" className={AUTH_BUTTON} loading={isSubmitting} loadingText="جارٍ الدخول…">
+          دخول
+          <ArrowLeft size={18} aria-hidden="true" />
+        </Button>
       </form>
       <div className="mt-5 flex flex-wrap items-center justify-between gap-2 text-sm/5">
         <Link to={PATHS.admin.forgotPassword} className="font-medium text-primary-text no-underline hover:underline">نسيت كلمة المرور؟</Link>
@@ -128,23 +130,6 @@ export function AdminLoginPage() {
           </button>
         )}
       </div>
-      {env.useMocks && (
-        <div className="mt-5 flex flex-col items-center gap-3 border-t border-border pt-4">
-          <span className="text-xs/5 text-text-muted">معاينة حالات الدخول في النموذج التفاعلي:</span>
-          <div className="flex flex-wrap justify-center gap-2">
-            {PREVIEW_STATES.map((state) => (
-              <button
-                key={state.notice}
-                type="button"
-                className="cursor-pointer rounded-full border border-border bg-surface-2 px-3 py-1 text-xs/5 text-text-muted hover:border-primary/40 hover:text-text"
-                onClick={() => setNotice(state.notice)}
-              >
-                {state.label}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
     </AdminAuthSplit>
   );
 }

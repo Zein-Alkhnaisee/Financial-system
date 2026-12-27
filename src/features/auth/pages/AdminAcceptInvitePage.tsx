@@ -5,16 +5,17 @@ import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { CircleCheck, Clock, Unlink } from 'lucide-react';
 import type { z } from 'zod';
-import { Button, TextField } from '@/ui';
+import { Button } from '@/ui';
 import { PATHS } from '@/configs/paths';
 import { useAuthStore } from '@/store/authStore';
 import { AdminAuthSplit } from '../components/AdminAuthShell.tsx';
+import { AuthField } from '../components/AuthField.tsx';
 import { AuthNotice } from '../components/AuthNotice.tsx';
 import { acceptAdminInvite, validateInviteToken } from '../services/adminAuthService.ts';
 import { acceptInviteSchema } from '../schemas/authSchemas.ts';
 import { AuthApiError } from '../types/auth.types.ts';
 import { noticeForError, type AuthNoticeKey } from '../utils/authNotices.ts';
-import { AUTH_BUTTON, AUTH_CENTER_HEAD, AUTH_FIELDS, AUTH_FLOW_TITLE, AUTH_INPUT, AUTH_SUBTITLE } from '@/layouts/AuthLayout';
+import { AUTH_BUTTON, AUTH_CENTER_HEAD, AUTH_FIELDS, AUTH_FLOW_TITLE, AUTH_SUBTITLE } from '@/layouts/AuthLayout';
 
 /** دعوة لا يمكن قبولها (SA-A12 / A13 / A14). الداعي سوبر أدمن الشركة، أو مدير المنصة إن كان المدعو هو السوبر أدمن */
 const DEAD_INVITE = {
@@ -119,13 +120,13 @@ export function AdminAcceptInvitePage() {
           </dl>
           <form onSubmit={handleSubmit(onSubmit)} noValidate className={AUTH_FIELDS}>
             <Controller name="name" control={control} render={({ field, fieldState }) => (
-              <TextField id="invite-name" name="name" label="الاسم الكامل" autoComplete="name" inputClassName={AUTH_INPUT} value={field.value} onChange={field.onChange} error={fieldState.error?.message} />
+              <AuthField id="invite-name" name="name" label="الاسم الكامل" kind="name" autoComplete="name" value={field.value} onChange={field.onChange} error={fieldState.error?.message} />
             )} />
             <Controller name="password" control={control} render={({ field, fieldState }) => (
-              <TextField id="invite-password" name="password" label="كلمة المرور (8+ أحرف، حرف ورقم)" type="password" dir="ltr" autoComplete="new-password" inputClassName={AUTH_INPUT} value={field.value} onChange={field.onChange} error={fieldState.error?.message} />
+              <AuthField id="invite-password" name="password" label="كلمة المرور (8+ أحرف، حرف ورقم)" kind="password" autoComplete="new-password" value={field.value} onChange={field.onChange} error={fieldState.error?.message} />
             )} />
             <Controller name="confirm" control={control} render={({ field, fieldState }) => (
-              <TextField id="invite-confirm" name="confirm" label="تأكيد كلمة المرور" type="password" dir="ltr" autoComplete="new-password" inputClassName={AUTH_INPUT} value={field.value} onChange={field.onChange} error={fieldState.error?.message} />
+              <AuthField id="invite-confirm" name="confirm" label="تأكيد كلمة المرور" kind="password" autoComplete="new-password" value={field.value} onChange={field.onChange} error={fieldState.error?.message} />
             )} />
             <Button type="submit" className={AUTH_BUTTON} loading={isSubmitting} loadingText="جارٍ التفعيل…">تفعيل الحساب والمتابعة</Button>
           </form>

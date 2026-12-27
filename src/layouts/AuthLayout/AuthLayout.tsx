@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
 import { BrandMark } from '@/ui';
+import { LogoDrawing } from './LogoDrawing.tsx';
 
 function Logo({ brand, tagline, small = false, onLight = false }: { brand: string; tagline?: string; small?: boolean; onLight?: boolean }) {
   return (
     <div className={`inline-flex items-center gap-3 font-semibold ${small ? 'text-base/7' : 'text-xl/7'} ${onLight ? 'text-heading' : 'text-on-sidebar'}`}>
-      <BrandMark size={small ? 'sm' : 'md'} />
+      <BrandMark size={small ? 'sm' : 'md'} onLight={onLight} />
       {tagline ? (
         <span className="flex flex-col">
           <span>{brand}</span>
@@ -44,24 +45,26 @@ export function AuthSplitLayout({ brand = 'ريملينك', tagline, headline, h
         <br />
         <span className="text-accent">{highlight}</span>
       </h2>
-      <p className="mt-4 mb-0 max-w-80 text-[15px]/6 text-on-sidebar-muted">{description}</p>
+      <p className={`mb-0 text-[15px]/6 text-on-sidebar-muted ${balanced ? 'mt-4 max-w-80' : 'mt-2.5'}`}>{description}</p>
     </div>
   );
   return (
     <div className={`grid min-h-full grid-cols-[minmax(0,1fr)] ${balanced ? 'bg-[#F4F7FF] lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]' : 'bg-surface lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]'}`}>
-      <main className="flex flex-col items-center justify-center gap-6 px-4 py-8 sm:gap-8 sm:px-8 sm:py-10 lg:px-12">
+      <main className="flex flex-col items-center justify-center gap-6 px-4 py-8 sm:gap-8 sm:px-8 sm:py-10 lg:px-12 lg:[@media(max-height:760px)]:py-4">
         <div className="self-stretch lg:hidden"><Logo brand={brand} tagline={tagline} onLight /></div>
         <div className="flex w-full max-w-[440px] flex-col animate-page-in">{children}</div>
       </main>
       <aside
         style={{
-          // لوحة الأدمن تدرّج صافٍ كما في الفيغما؛ بوابة المساهم تحتفظ بالتوهج والشبكة
+          // لوحة الأدمن تدرّج صافٍ يُرسم فوقه شعار الشركة؛ بوابة المساهم تحتفظ بالتوهج والشبكة
           backgroundImage: !balanced
             ? 'linear-gradient(155deg, #1750A9 0%, #123A85 50%, #0A1F51 100%)'
             : 'radial-gradient(circle at 18% 14%, rgba(247,188,70, 0.16) 0%, transparent 42%), radial-gradient(circle at 86% 82%, rgba(21,83,179, 0.34) 0%, transparent 48%), linear-gradient(155deg, #0F2F66 0%, #1344AB 48%, #0B2147 100%)',
         }}
         className="relative hidden flex-col justify-between gap-8 overflow-hidden bg-sidebar p-10 text-on-sidebar lg:flex xl:p-12"
       >
+        {/* خلفية خافتة بعرض اللوحة، حوافها كاملة، تبدأ تحت الترويسة وتخفت خلف النص */}
+        {!balanced && <LogoDrawing className="absolute top-[max(3rem,6.5%)] right-0 opacity-48 w-[max(104%,52vh)] max-w-none mask-[linear-gradient(black_62%,rgb(0_0_0/0.45)_88%)]" />}
         {balanced && (
           <>
         {/* شبكة معمارية دقيقة متلاشية بدل النقاط التقليدية */}
@@ -89,8 +92,8 @@ export function AuthSplitLayout({ brand = 'ريملينك', tagline, headline, h
         )}
         <div className="relative flex items-center justify-between gap-4">
           <Logo brand={brand} tagline={tagline} />
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-on-sidebar/15 bg-on-sidebar/8 px-3 py-1 text-[11px] font-medium text-on-sidebar-muted backdrop-blur-md">
-            <span className="size-1.5 rounded-full bg-success animate-status-pulse" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-on-sidebar/25 bg-on-sidebar/12 px-3 py-1 text-xs font-medium text-on-sidebar/95 backdrop-blur-md">
+            <span className="size-1.5 rounded-full bg-[#4ADE80] animate-status-pulse" aria-hidden="true" />
             {badge}
           </span>
         </div>

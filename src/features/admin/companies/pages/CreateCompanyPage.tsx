@@ -45,7 +45,7 @@ export function CreateCompanyPage() {
     onSuccess: (request) => {
       queryClient.setQueryData(['platform', 'request', request.id], request);
       void queryClient.invalidateQueries({ queryKey: ['platform', 'requests'] });
-      navigate(platformCompanyRequestPath(request.id), { replace: true });
+      navigate(platformCompanyRequestPath(request.id), { replace: true, state: { fresh: true } });
     },
     onError: (error) => serverFieldErrors(error).forEach(([field, message]) => setError(field, { message })),
   });

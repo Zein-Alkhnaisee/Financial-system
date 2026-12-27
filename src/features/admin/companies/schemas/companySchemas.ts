@@ -19,3 +19,11 @@ export const inviteSchemas = {
   replace: z.object({ superAdminName: adminName, superAdminEmail: requiredEmail }),
   first: z.object({ superAdminName: adminName.min(1, 'أدخل الاسم الكامل'), superAdminEmail: requiredEmail }),
 };
+
+/** استعادة حساب السوبر أدمن: السبب 3–500 كما في الخادم، والإقرار شرط في الواجهة */
+export const recoverySchema = z.object({
+  newEmail: requiredEmail,
+  reason: z.string().trim().min(3, 'اكتب كيف تم التحقق (3 أحرف على الأقل)').max(500, '500 حرف على الأكثر'),
+  verified: z.boolean().refine(Boolean, 'لا يمكن متابعة الاستعادة قبل إتمام التحقق الموثوق.'),
+});
+export type RecoveryForm = z.infer<typeof recoverySchema>;

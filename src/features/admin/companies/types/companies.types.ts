@@ -76,3 +76,11 @@ export interface SuperAdminInvitation {
   email: string;
   expiresAt: string;
 }
+
+/** نتيجة نقل حساب السوبر أدمن إلى بريد جديد */
+export interface SuperAdminRecovery {
+  name: string;
+  email: string;
+  /** آخر صلاحية رابط تعيين كلمة المرور */
+  linkExpiresAt: string;
+}

@@ -1,14 +1,7 @@
-import { BrandMark } from '@/ui';
+import { cx } from '@/ui';
+import logo from '@/assets/reemlink-logo.png';
 
-/** شعار «ريملينك · إدارة المنصة» على الخلفية الكحلية */
-export function PlatformBrand() {
-  return (
-    <span className="flex items-center gap-3 text-white">
-      <BrandMark size="lg" />
-      <span className="flex flex-col leading-[1.35]">
-        <span className="text-xl font-bold">ريملينك</span>
-        <span className="text-xs font-medium text-(--on-royal)">إدارة المنصة</span>
-      </span>
-    </span>
-  );
+/** شعار ريملينك الكامل بلا خلفية، بأزرق فاتح يظهر فوق الكحلي. في السايد بار والشريط العلوي على الجوال */
+export function PlatformBrand({ className }: { className?: string }) {
+  return <img src={logo} alt="ريملينك" width={895} height={271} className={cx('block h-auto', className)} />;
 }

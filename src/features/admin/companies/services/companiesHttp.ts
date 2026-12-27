@@ -1,7 +1,7 @@
 import { apiRequest, toStamp } from '@/api';
 import type {
   CompanyRequest, CompanyRequestsPageData, CompanyRequestStatus, CompanyStatusEvent, CreateCompanyInput,
-  PlatformCompany, PlatformCompanyStatus, SuperAdminInvitation, SuperAdminInvitee,
+  PlatformCompany, PlatformCompanyStatus, SuperAdminInvitation, SuperAdminInvitee, SuperAdminRecovery,
 } from '../types/companies.types.ts';
 
 /** الاتصال الفعلي (/platform/tenants، لمدير المنصة فقط) */
@@ -145,6 +145,15 @@ export async function postSuperAdminInvitation(companyId: string, name: string, 
     body: { ...(name && { admin_name: name }), ...(email && { admin_email: email }) },
   });
   return { name: data.admin_name, email: data.admin_email, expiresAt: local(data.expires_at) };
+}
+
+/** ينقل حساب السوبر أدمن نفسه إلى بريد جديد، ويلغي كلمة مروره وجلساته */
+export async function postSuperAdminRecovery(companyId: string, newEmail: string, reason: string): Promise<SuperAdminRecovery> {
+  const { data } = await apiRequest<{ admin_name: string; admin_email: string; reset_link_expires_at: string }>(`/platform/tenants/${encodeURIComponent(companyId)}/super-admin-recovery`, {
+    method: 'POST',
+    body: { new_email: newEmail, reason: reason.trim() },
+  });
+  return { name: data.admin_name, email: data.admin_email, linkExpiresAt: local(data.reset_link_expires_at) };
 }
 
 /** الخادم لا يعيد الدعوة مع الشركة: نأخذ المدعو من طلب إنشائها. null لشركة بلا طلب */

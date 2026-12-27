@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, X } from 'lucide-react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Building2, Check, Inbox, Mail, X, type LucideIcon } from 'lucide-react';
+import { useLocation, useNavigate, useNavigationType, useParams } from 'react-router-dom';
 import { ConfirmDialog, TextField, cx } from '@/ui';
 import { AsyncState } from '@/components';
 import { isApiError } from '@/api';
@@ -22,6 +22,10 @@ export function CompanyRequestPage() {
   const { requestId = '' } = useParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  // قادم للتو من نموذج الإنشاء. تحديث الصفحة أو الرجوع إليها لا يعيد العرض
+  const { state } = useLocation();
+  const arrivedBy = useNavigationType();
+  const fresh = arrivedBy !== 'POP' && !!(state as { fresh?: boolean } | null)?.fresh;
   const query = useQuery({
     queryKey: ['platform', 'request', requestId],
     queryFn: () => getCompanyRequest(requestId),
@@ -38,7 +42,7 @@ export function CompanyRequestPage() {
     if (companyId) void queryClient.invalidateQueries({ queryKey: ['platform', 'companies'] });
   }, [status, companyId, queryClient]);
 
-  if (query.data) return <RequestView key={`${query.data.id}-${query.data.status}`} request={query.data} onBack={toList} />;
+  if (query.data) return <RequestView key={query.data.id} request={query.data} fresh={fresh} onBack={toList} />;
   if (notFound) return <MissingPage crumb="طلبات إنشاء الشركات" title="طلب الإنشاء غير موجود" description="تحقق من الرابط أو ارجع إلى الطلبات." backLabel="العودة إلى الطلبات" onBack={toList} />;
   return (
     <PlatformPage crumbs={CRUMBS} title="تفاصيل طلب الإنشاء">
@@ -47,34 +51,88 @@ export function CompanyRequestPage() {
   );
 }
 
-function RequestView({ request, onBack }: { request: CompanyRequest; onBack: () => void }) {
-  const { status, companyId } = request;
+/** المرحلة التي بلغها الطلب: 0 الاستلام، 1 تهيئة الشركة، 2 الدعوة، 3 اكتمل */
+const stepOf = ({ status, companyId }: CompanyRequest) =>
+  status === 'completed' ? 3 : companyId ? 2 : status === 'provisioning' || status === 'failed' ? 1 : 0;
+
+const STEP_MS = 1100;
+
+/** الخادم قد ينهي أكثر من مرحلة بين قراءتين: نعرضها واحدة تلو الأخرى حتى نبلغ الحالة الفعلية */
+function usePacedRequest(request: CompanyRequest, fresh: boolean): CompanyRequest {
+  const actual = stepOf(request);
+  const [step, setStep] = useState(fresh ? 0 : actual);
+  useEffect(() => {
+    if (step === actual) return;
+    const timer = setTimeout(() => setStep(step < actual ? step + 1 : actual), step < actual ? STEP_MS : 0);
+    return () => clearTimeout(timer);
+  }, [step, actual]);
+  return step < actual ? { ...request, status: step === 0 ? 'queued' : 'provisioning', companyId: step === 2 ? request.companyId : null } : request;
+}
+
+function RequestView({ request, fresh, onBack }: { request: CompanyRequest; fresh: boolean; onBack: () => void }) {
+  const shown = usePacedRequest(request, fresh);
+  const { status } = shown;
   return (
     <PlatformPage
       crumbs={CRUMBS}
       title={request.name}
       badge={<CompanyRequestStatus pill status={status} />}
-      subtitle={<>طلب الإنشاء رقم <bdi dir="ltr">{request.id}</bdi>{!companyId && (status === 'cancelled' ? '، ولم تُنشأ الشركة لأن الطلب ملغى.' : '، ولم تُنشأ الشركة بعد.')}</>}
+      subtitle={<>طلب الإنشاء رقم <bdi dir="ltr">{request.id}</bdi></>}
       actions={<PlatformButton variant="secondary" onClick={onBack}>العودة إلى الطلبات</PlatformButton>}
-      card={<BankCard title={request.name} code={request.slug} label={status !== 'completed' && REQUEST_STATUS_LABELS[status]} footLabel="السوبر أدمن" foot={request.superAdminName} {...requestCard(request)} />}
+      card={<BankCard title={request.name} code={request.slug} label={status !== 'completed' && REQUEST_STATUS_LABELS[status]} footLabel="السوبر أدمن" foot={request.superAdminName} {...requestCard(shown)} />}
       aside={
         // رقم التواصل والمبلغ المدفوع في التصميم لا يعيدهما الخادم
         <Tile title="بيانات الطلب">
           <Facts rows={[
-            ['تاريخ تقديم الطلب', <bdi key="at" dir="ltr">{shortDate(request.createdAt)} {clock(request.createdAt)}</bdi>],
-            ['مقدم الطلب', request.requestedBy ?? '—'],
-            ['عدد المحاولات', request.attempts],
-            ['السوبر أدمن المدعو', request.superAdminName],
+            ['السوبر أدمن', request.superAdminName],
             ['البريد الإلكتروني', <bdi key="email" dir="ltr" className="break-all">{request.superAdminEmail}</bdi>],
+            ['مقدم الطلب', request.requestedBy ?? '—'],
+            ['تاريخ التقديم', <bdi key="at" dir="ltr">{shortDate(request.createdAt)} {clock(request.createdAt)}</bdi>],
+            ...(status === 'completed' && request.completedAt ? [['تاريخ الاكتمال', <bdi key="done" dir="ltr">{shortDate(request.completedAt)} {clock(request.completedAt)}</bdi>] as [string, ReactNode]] : []),
+            ...(request.attempts > 1 ? [['عدد المحاولات', request.attempts] as [string, ReactNode]] : []),
           ]} />
         </Tile>
       }
     >
-      <Tile title="مراحل الطلب">
-        <Stages request={request} />
-        <div className="mt-6 border-t border-border pt-6"><Outcome request={request} /></div>
+      <Tile>
+        <Progress request={shown} />
+        <Stages request={shown} />
+        {shown === request && <Actions key={status} request={request} />}
       </Tile>
     </PlatformPage>
+  );
+}
+
+const STAGE_ICONS: LucideIcon[] = [Inbox, Building2, Mail];
+
+/** أين وصل الطلب الآن: مؤشر دائري كبير وجملة واحدة */
+function Progress({ request }: { request: CompanyRequest }) {
+  const { status, companyId, error } = request;
+  const view: { title: string; text: ReactNode } = {
+    queued: { title: 'تم استلام الطلب', text: 'يبدأ التنفيذ عند توفر الدور.' },
+    provisioning: companyId
+      ? { title: 'جارٍ إصدار دعوة السوبر أدمن', text: 'أُنشئت الشركة، ونرسل الدعوة إلى بريد السوبر أدمن.' }
+      : { title: 'جارٍ تهيئة الشركة', text: 'ننشئ قاعدة بيانات الشركة وإعداداتها وعملة USD.' },
+    completed: { title: 'تم إنشاء الشركة وإصدار الدعوة', text: 'يُنشأ حساب السوبر أدمن بعد قبول الدعوة، وهي صالحة 48 ساعة.' },
+    failed: companyId
+      ? { title: 'الشركة منشأة، وتعذر إصدار الدعوة', text: 'تُعاد محاولة خطوة الدعوة فقط، ولا يمكن إلغاء الطلب بعد إنشاء الشركة.' }
+      : { title: 'لم تنجح تهيئة الشركة', text: 'يمكنك إعادة المحاولة، أو إلغاء الطلب قبل إنشاء الشركة.' },
+    cancelled: { title: 'تم إلغاء الطلب', text: request.cancelledReason ? `سبب الإلغاء: ${request.cancelledReason}` : 'يمكن استخدام معرّف الشركة في طلب جديد.' },
+  }[status];
+  const running = isRunning(status);
+  const Icon = status === 'completed' ? Check : running ? STAGE_ICONS[stepOf(request)] : X;
+
+  return (
+    <div className="flex flex-col items-center pt-3 text-center">
+      <span aria-hidden="true" data-state={running ? 'running' : status} className="rl-orbit">
+        <Icon key={view.title} size={40} strokeWidth={status === 'completed' ? 2.6 : 1.8} className="rl-pop" />
+      </span>
+      <div role="status" className="mt-6 min-h-[66px]">
+        <h2 className="m-0 text-[22px] leading-[1.55] font-bold text-heading">{view.title}</h2>
+        <p className="m-0 mt-1 max-w-[56ch] text-[15px]/7 text-text-muted">{status === 'failed' && error && <>السبب: {error.message}. </>}{view.text}</p>
+      </div>
+      {running && <p className="m-0 text-[13px] text-text-muted">تتحدث الحالة تلقائيًا، ويمكنك مغادرة الصفحة دون أن يتوقف الطلب.</p>}
+    </div>
   );
 }
 
@@ -82,77 +140,49 @@ type StageState = 'done' | 'running' | 'failed' | 'waiting';
 
 const STAGE: Record<StageState, { label: string; text: string; dot: string }> = {
   done: { label: 'مكتمل', text: 'text-success', dot: 'bg-primary text-white' },
-  running: { label: 'قيد التنفيذ', text: 'text-primary-text', dot: 'bg-primary-soft text-primary-text' },
+  running: { label: 'قيد التنفيذ', text: 'text-primary-text', dot: 'bg-primary-soft text-primary-text ring-2 ring-primary' },
   failed: { label: 'متعذر', text: 'text-danger', dot: 'bg-danger text-white' },
   waiting: { label: 'بانتظار', text: 'text-text-muted', dot: 'bg-surface-2 text-text-muted' },
 };
 
-/** المرحلتان تُستنتجان من وجود الشركة: قبلها قاعدة البيانات، وبعدها الدعوة */
-function Stages({ request: { status, companyId } }: { request: CompanyRequest }) {
-  const current: StageState = status === 'failed' ? 'failed' : status === 'provisioning' ? 'running' : 'waiting';
-  const stages: Array<[string, string, StageState]> = [
-    ['تهيئة الشركة', 'إنشاء قاعدة الشركة وإعداداتها وعملة USD', companyId ? 'done' : current],
-    ['دعوة السوبر أدمن', 'الدعوة بالبريد الإلكتروني دون إظهار رابط أو كلمة مرور', status === 'completed' ? 'done' : companyId ? current : 'waiting'],
-  ];
+/** المراحل بالترتيب. تُستنتج من وجود الشركة: قبلها قاعدة البيانات، وبعدها الدعوة */
+function Stages({ request }: { request: CompanyRequest }) {
+  const { status } = request;
+  const at = stepOf(request);
+  const stages = ['استلام الطلب', 'تهيئة الشركة', 'دعوة السوبر أدمن'].map((title, i) => {
+    // الاستلام تم بمجرد وجود الطلب
+    const state: StageState = i === 0 || i < at ? 'done' : i > at ? 'waiting' : status === 'failed' ? 'failed' : 'running';
+    return { title, state };
+  });
   return (
-    <ol className="m-0 flex list-none flex-col p-0">
-      {stages.map(([title, text, state], i) => (
-        <li key={title} className="relative flex gap-4 pb-7 last:pb-0">
-          {i < stages.length - 1 && <span aria-hidden="true" className={cx('absolute start-5.25 top-11 bottom-0 w-0.5', state === 'done' ? 'bg-primary' : 'bg-border')} />}
-          <span aria-hidden="true" className={cx('relative inline-flex size-11 flex-none items-center justify-center rounded-full text-base font-bold', STAGE[state].dot)}>
-            {state === 'done' ? <Check size={20} /> : state === 'failed' ? <X size={20} /> : i + 1}
-            {state === 'running' && <span className="absolute inset-0 animate-spin rounded-full motion-reduce:animate-none border-[2.5px] border-primary/20 border-t-primary" />}
+    <ol className="m-0 mt-7 grid list-none grid-cols-3 border-t border-border p-0 pt-7">
+      {stages.map(({ title, state }, i) => (
+        <li key={title} className="relative flex flex-col items-center px-1 text-center">
+          {i > 0 && <span aria-hidden="true" data-state={state} className="rl-track absolute start-[calc(-50%+28px)] end-[calc(50%+28px)] top-[17px]" />}
+          <span aria-hidden="true" className={cx('inline-flex size-9 items-center justify-center rounded-full text-sm font-bold transition-colors duration-300', STAGE[state].dot)}>
+            {state === 'done' ? <Check size={18} className="rl-pop" /> : state === 'failed' ? <X size={18} /> : i + 1}
           </span>
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-              <h3 className="m-0 text-base font-bold text-heading">{title}</h3>
-              <span className={cx('text-sm font-semibold', STAGE[state].text)}>{state === 'waiting' && status === 'cancelled' ? 'لم تبدأ' : STAGE[state].label}</span>
-            </div>
-            <p className="m-0 text-sm/6 text-text-muted">{text}</p>
-          </div>
+          <h3 className="m-0 mt-2.5 text-sm/6 font-bold text-heading min-[640px]:text-[15px]/6">{title}</h3>
+          <span className={cx('text-[13px]/5 font-semibold', STAGE[state].text)}>{state === 'waiting' && status === 'cancelled' ? 'لم تبدأ' : STAGE[state].label}</span>
         </li>
       ))}
     </ol>
   );
 }
 
-const TONE = { info: 'text-primary-text', success: 'text-success', danger: 'text-danger' } as const;
-
-/** خلاصة الحالة وإجراءاتها */
-function Outcome({ request }: { request: CompanyRequest }) {
+/** ما يمكن فعله في الحالة الحالية */
+function Actions({ request }: { request: CompanyRequest }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [dialog, setDialog] = useState<'retry' | 'cancel' | null>(null);
   const update = (next: CompanyRequest) => queryClient.setQueryData(['platform', 'request', next.id], next);
   const refresh = () => void queryClient.invalidateQueries({ queryKey: ['platform', 'request', request.id] });
   const { status, companyId } = request;
-  const inviteFailed = status === 'failed' && !!companyId;
-  const reason = request.error?.message;
-
-  const view: { tone: keyof typeof TONE; title: string; text: ReactNode } = {
-    queued: { tone: 'info' as const, title: 'تم استلام الطلب', text: 'سيبدأ تنفيذ الطلب عند توفر الدور. يمكنك مغادرة الصفحة ومتابعة الحالة من قائمة الطلبات.' },
-    provisioning: companyId
-      ? { tone: 'info' as const, title: 'جارٍ إصدار دعوة السوبر أدمن', text: 'أُنشئت الشركة. يمكنك متابعة الحالة من قائمة الطلبات.' }
-      : { tone: 'info' as const, title: 'جارٍ تهيئة الشركة', text: 'لا يمكن إلغاء الطلب أثناء التنفيذ. يمكنك متابعة الحالة من قائمة الطلبات.' },
-    completed: { tone: 'success' as const, title: 'تم إنشاء الشركة وإصدار الدعوة', text: 'يُنشأ حساب السوبر أدمن فقط بعد قبول الدعوة، وهي صالحة 48 ساعة.' },
-    failed: { tone: 'danger' as const, title: 'لم تنجح تهيئة الشركة', text: 'يمكنك إعادة المحاولة أو إلغاء الطلب قبل إنشاء الشركة.' },
-    cancelled: { tone: 'info' as const, title: 'تم إلغاء الطلب', text: request.cancelledReason ? `سبب الإلغاء: ${request.cancelledReason}` : 'يمكن استخدام معرّف الشركة في طلب جديد.' },
-  }[status];
 
   return (
     <>
-      {inviteFailed ? (
-        <PlatformAlert title="الشركة منشأة، وتعذر إصدار الدعوة">
-          {reason && <>السبب: {reason}. </>}تُعاد محاولة خطوة الدعوة فقط، ولا يمكن إلغاء الطلب بعد إنشاء الشركة.
-        </PlatformAlert>
-      ) : (
-        <div role="status">
-          <h3 className={`m-0 text-lg leading-[1.55] font-bold ${TONE[view.tone]}`}>{view.title}</h3>
-          <p className="m-0 max-w-[70ch] text-[15px]/7 text-text-muted">{status === 'failed' && reason && <>السبب: {reason}. </>}{view.text}</p>
-        </div>
-      )}
-      <div className="mt-5 flex flex-wrap gap-3 empty:hidden max-[479px]:[&>button]:w-full">
-        {status === 'failed' && <PlatformButton variant="primary" onClick={() => setDialog('retry')}>{inviteFailed ? 'إعادة محاولة الدعوة' : 'إعادة المحاولة'}</PlatformButton>}
+      <div className="mt-8 flex flex-wrap justify-center gap-3 empty:hidden max-[479px]:[&>button]:w-full">
+        {status === 'failed' && <PlatformButton variant="primary" onClick={() => setDialog('retry')}>{companyId ? 'إعادة محاولة الدعوة' : 'إعادة المحاولة'}</PlatformButton>}
         {companyId && !isRunning(status) && <PlatformButton variant={status === 'completed' ? 'primary' : 'secondary'} onClick={() => navigate(platformCompanyPath(companyId))}>عرض تفاصيل الشركة</PlatformButton>}
         {isCancellable(request) && <PlatformButton variant="danger" onClick={() => setDialog('cancel')}>إلغاء الطلب</PlatformButton>}
       </div>

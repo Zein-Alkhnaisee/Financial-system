@@ -4,15 +4,16 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Info, Mail, MailCheck, RotateCcwKey, RotateCw } from 'lucide-react';
 import type { z } from 'zod';
-import { Button, TextField } from '@/ui';
+import { Button } from '@/ui';
 import { env } from '@/configs/env';
 import { PATHS } from '@/configs/paths';
 import { AdminAuthSplit } from '../components/AdminAuthShell.tsx';
+import { AuthField } from '../components/AuthField.tsx';
 import { AuthNotice } from '../components/AuthNotice.tsx';
 import { requestPasswordReset } from '../services/adminAuthService.ts';
 import { noticeForError, type AuthNoticeKey } from '../utils/authNotices.ts';
 import { forgotPasswordSchema } from '../schemas/authSchemas.ts';
-import { AUTH_BACK_CENTER, AUTH_BUTTON, AUTH_CENTER_HEAD, AUTH_FIELDS, AUTH_FLOW_TITLE, AUTH_ICON, AUTH_INPUT, AUTH_PANEL, AUTH_SUBTITLE } from '@/layouts/AuthLayout';
+import { AUTH_BACK_CENTER, AUTH_BUTTON, AUTH_CENTER_HEAD, AUTH_FIELDS, AUTH_FLOW_TITLE, AUTH_ICON, AUTH_PANEL, AUTH_SUBTITLE } from '@/layouts/AuthLayout';
 
 /** سياسة رابط الاستعادة المعروضة (الفيغما 01.03). للعرض فقط، والخادم هو من يفرضها */
 const LINK_POLICY = [
@@ -116,7 +117,7 @@ export function AdminForgotPasswordPage() {
       {notice && <AuthNotice notice={notice} />}
       <form onSubmit={handleSubmit(onSubmit)} noValidate className={AUTH_FIELDS}>
         <Controller name="email" control={control} render={({ field, fieldState }) => (
-          <TextField id="email" name="email" label="البريد الإلكتروني" type="email" dir="ltr" autoComplete="username" inputClassName={AUTH_INPUT} value={field.value} onChange={field.onChange} error={fieldState.error?.message} />
+          <AuthField id="email" name="email" label="البريد الإلكتروني" kind="email" autoComplete="username" value={field.value} onChange={field.onChange} error={fieldState.error?.message} />
         )} />
         <p className={`${AUTH_PANEL} m-0 flex gap-2.5 text-[13px]/5 text-text-muted`}>
           <Info size={16} className="mt-0.5 flex-none text-primary-text" aria-hidden="true" />

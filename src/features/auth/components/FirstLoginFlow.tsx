@@ -14,6 +14,7 @@ import { AuthApiError, type AdminSession } from '../types/auth.types.ts';
 import { noticeForError, type AuthNoticeKey } from '../utils/authNotices.ts';
 import { buildOtpAuthUri, formatSecret, isValidTotpCode } from '../utils/twoFactor.ts';
 import { AdminAuthSplit } from './AdminAuthShell.tsx';
+import { AuthField } from './AuthField.tsx';
 import { AuthNotice } from './AuthNotice.tsx';
 import { BackupCodesPanel } from './BackupCodesPanel.tsx';
 import { QrCode } from './QrCode.tsx';
@@ -69,7 +70,7 @@ export function FirstLoginFlow({ email, challengeId, onComplete }: Props) {
       <form onSubmit={handleSubmit(changePassword)} noValidate className={AUTH_FIELDS}>
         {PASSWORD_FIELDS.map(({ name, label, autoComplete }) => (
           <Controller key={name} name={name} control={control} render={({ field, fieldState }) => (
-            <TextField id={name} name={name} label={label} type="password" dir="ltr" autoComplete={autoComplete} inputClassName={AUTH_INPUT} value={field.value} onChange={field.onChange} error={fieldState.error?.message} />
+            <AuthField id={name} name={name} label={label} kind="password" autoComplete={autoComplete} value={field.value} onChange={field.onChange} error={fieldState.error?.message} />
           )} />
         ))}
         <p className="m-0 flex gap-2.5 rounded-md border border-primary/15 bg-primary-soft p-4 text-[13px]/5 text-text-muted">

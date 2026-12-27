@@ -1,8 +1,8 @@
 import { env } from '@/configs/env';
 import { ApiError } from '@/api';
 import { MOCK_COMPANIES } from '../mocks/companies.mock.ts';
-import { changeTenantStatus, fetchTenant, fetchTenants } from './companiesHttp.ts';
-import type { CreateCompanyInput, PlatformCompaniesOverview, PlatformCompany } from '../types/companies.types.ts';
+import { changeTenantStatus, fetchTenant, fetchTenants, postSuperAdminRecovery } from './companiesHttp.ts';
+import type { CreateCompanyInput, PlatformCompaniesOverview, PlatformCompany, SuperAdminRecovery } from '../types/companies.types.ts';
 
 /** وقت آخر تحديث للبيانات التجريبية */
 export const REPORTED_AT = '2026-12-23T09:42';
@@ -84,9 +84,18 @@ export async function changeCompanyStatus(id: string, action: 'suspended' | 'rea
   return structuredClone(company);
 }
 
-/** توثيق مساعدة استعادة وصول السوبر أدمن (لا يوجد في الـ API بعد). وضع المعاينة: ملاحظة تبدأ بـ fail ← تعذّر */
-export async function requestAccessRecovery(id: string, notes: string): Promise<void> {
-  if (!env.useMocks) throw new Error('استعادة الوصول غير موصولة بعد');
+/** نقل حساب السوبر أدمن إلى بريد جديد بعد تحقق موثوق. وضع المعاينة: سبب يبدأ بـ fail ← تعذّر */
+export async function recoverSuperAdmin(id: string, newEmail: string, reason: string): Promise<SuperAdminRecovery> {
+  if (!env.useMocks) return postSuperAdminRecovery(id, newEmail, reason);
   await wait();
-  if (!store.some((c) => c.id === id) || notes.trim().toLowerCase().startsWith('fail')) throw mockError('SERVER_ERROR', 'تعذر تنفيذ الإجراء', 500);
+  const company = store.find((c) => c.id === id);
+  const email = newEmail.toLowerCase();
+  if (!company) throw mockError('NOT_FOUND', 'الشركة غير موجودة', 404);
+  if (company.status === 'suspended') throw mockError('TENANT_SUSPENDED_FOR_RECOVERY', 'الشركة موقوفة. أعد تفعيلها أولًا');
+  if (!company.adminsCount) throw mockError('SUPER_ADMIN_NOT_FOUND', 'لا يوجد سوبر أدمن مفعّل لهذه الشركة');
+  if (store.some((c) => c.superAdminEmail.toLowerCase() === email)) throw mockError('EMAIL_TAKEN', 'البريد الإلكتروني مسجل لحساب آخر');
+  if (reason.trim().toLowerCase().startsWith('fail')) throw mockError('SERVER_ERROR', 'تعذر تنفيذ الإجراء', 500);
+  company.superAdminEmail = email;
+  const expires = new Date(Date.now() + 3600_000 - new Date().getTimezoneOffset() * 60_000);
+  return { name: company.superAdminName, email, linkExpiresAt: expires.toISOString().slice(0, 16) };
 }

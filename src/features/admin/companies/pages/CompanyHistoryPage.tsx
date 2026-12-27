@@ -5,7 +5,8 @@ import { PATHS, platformCompanyPath } from '@/configs/paths';
 import { PlatformButton, PlatformPage, Tile } from '@/features/platform';
 import { CompanyCard } from '../components/CompanyCard.tsx';
 import { MissingPage } from '../components/CompanyUi.tsx';
-import { StatusStrip, StatusTimeline } from '../components/StatusHistory.tsx';
+import { ActivityPanel } from '../components/ActivityPanel.tsx';
+import { StatusTimeline } from '../components/StatusHistory.tsx';
 import { useCompany } from '../components/useCompany.ts';
 import { reportedDay } from '../services/companiesApi.ts';
 
@@ -36,7 +37,7 @@ export function CompanyHistoryPage() {
       card={<CompanyCard company={company} />}
     >
       <Tile>
-        <StatusStrip company={company} today={reportedDay()} />
+        <ActivityPanel company={company} today={reportedDay()} />
         <div className="mt-6 border-t border-border pt-6">
           {events.length > 0
             ? <StatusTimeline detailed events={events} />

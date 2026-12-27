@@ -18,6 +18,10 @@ export default defineConfig({
   root: ROOT,
   server: {
     proxy: { '/api': { target: API_PROXY_TARGET, changeOrigin: true, secure: true } },
+    watch: {
+      ignored: ['**/node_modules/**', '**/dist/**', '**/dist-electron/**', '**/.git/**'],
+      usePolling: false,
+    },
   },
   plugins: [react(), tailwindcss()],
   resolve: {

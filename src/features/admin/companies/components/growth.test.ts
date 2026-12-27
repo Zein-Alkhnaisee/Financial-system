@@ -1,14 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { countTicks, growthPoints, smoothPath, timeTicks } from './growth.ts';
+import { countTicks, growthBars } from './growth.ts';
 
 const at = (iso: string) => new Date(iso).getTime();
 
-describe('منحنى نمو الشركات', () => {
-  it('يعدّ الشركات المنشأة حتى كل لحظة، ومعها السابقة لبداية المدة', () => {
-    const points = growthPoints(['2026-01-05T10:00', '2026-03-10T10:00', '2026-03-20T10:00'], at('2026-02-01T00:00'), at('2026-04-01T00:00'), 4);
-    expect(points).toHaveLength(5);
-    expect(points[0].count).toBe(1);
-    expect(points[4]).toEqual({ at: at('2026-04-01T00:00'), count: 3 });
+describe('نمو الشركات', () => {
+  it('عمود لكل شهر: الإجمالي في نهايته وما أُنشئ خلاله، مع احتساب ما سبق المدة', () => {
+    const bars = growthBars(['2025-01-05T10:00', '2026-02-10T10:00', '2026-02-20T10:00', '2026-04-01T00:00'], at('2026-04-15T09:00'), 6);
+    expect(bars).toHaveLength(6);
+    expect(bars.map((b) => b.total)).toEqual([1, 1, 1, 3, 3, 4]);
+    expect(bars.map((b) => b.added)).toEqual([0, 0, 0, 2, 0, 1]);
+    expect(bars[5].from).toBe(at('2026-04-01T00:00'));
+  });
+
+  it('منذ البداية: 6 أشهر على الأقل، وتُجمع الأشهر فلا تزيد الأعمدة على 12', () => {
+    expect(growthBars(['2026-04-02T10:00'], at('2026-04-15T09:00'))).toHaveLength(6);
+    const bars = growthBars(['2024-01-05T10:00', '2026-04-02T10:00'], at('2026-04-15T09:00'));
+    expect(bars).toHaveLength(10);
+    expect([bars[9].from, bars[9].to]).toEqual([at('2026-02-01T00:00'), at('2026-04-01T00:00')]);
+    expect(bars.reduce((sum, b) => sum + b.added, 0)).toBe(2);
   });
 
   it('محور العدد يبدأ من الصفر بأعداد صحيحة ويغطي الأكبر', () => {
@@ -21,22 +30,5 @@ describe('منحنى نمو الشركات', () => {
       expect(ticks.every(Number.isInteger)).toBe(true);
       expect(ticks[ticks.length - 1]).toBeGreaterThanOrEqual(max);
     }
-  });
-
-  it('محور الزمن: أشهر للمدة الطويلة وأيام للقصيرة، داخل المدة', () => {
-    const [from, to] = [at('2025-12-23T09:42'), at('2026-12-23T09:42')];
-    const months = timeTicks(from, to);
-    expect(months.map((t) => t.label)).toEqual(['يناير', 'مارس', 'مايو', 'يوليو', 'سبتمبر', 'نوفمبر']);
-    const days = timeTicks(at('2026-12-01T00:00'), at('2026-12-21T00:00'));
-    expect(days).toHaveLength(4);
-    expect(days.every((t) => t.at > at('2026-12-01T00:00') && t.at < at('2026-12-21T00:00'))).toBe(true);
-  });
-
-  it('المنحنى يمر بالنقاط ولا يهبط بين عددين متساويين', () => {
-    const path = smoothPath([[0, 50], [50, 50], [100, 10]]);
-    expect(path.startsWith('M0 50')).toBe(true);
-    expect(path.endsWith('100 10')).toBe(true);
-    // نقاط التحكم للجزء المستوي على الخط نفسه
-    expect(path.split('C')[1].split(' ').filter((_, i) => i % 2 === 1).map(Number)).toEqual([50, 50, 50]);
   });
 });

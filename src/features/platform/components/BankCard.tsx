@@ -51,12 +51,7 @@ export function BankCard({ title, code, state = 'active', label, footLabel, foot
 /** أول حرف من الاسم دون «شركة» و«ال» */
 const initial = (name: string) => name.trim().replace(/^شركة\s+/, '').replace(/^ال(?=.)/, '').charAt(0).toUpperCase();
 
-/** البطاقة مصغّرة بجانب اسم الشركة في القوائم */
-export function BankCardMini({ name, state = 'active', className }: { name: string; state?: BankCardState; className?: string }) {
-  return (
-    <span aria-hidden="true" data-state={state} className={cx('rl-bank-card inline-flex h-8.5 w-13 flex-none items-center rounded-lg px-2 text-sm font-bold', className)}>
-      {initial(name)}
-      <span className="rl-chip absolute! end-2 top-2.5 h-2 w-2.5 rounded-[2px]! before:hidden after:hidden" />
-    </span>
-  );
+/** رمز دائري بأول حرف من الاسم، بجانب اسم الشركة في القوائم */
+export function CompanyMark({ name, state = 'active' }: { name: string; state?: BankCardState }) {
+  return <span aria-hidden="true" data-state={state} className="rl-company-mark">{initial(name)}</span>;
 }

@@ -3,15 +3,16 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { Skeleton } from '@/ui';
 import { AsyncState } from '@/components';
-import { env } from '@/configs/env';
 import { PATHS, platformCompanyHistoryPath, platformCompanyRecoveryPath } from '@/configs/paths';
-import { Figure, PlatformAlert, PlatformButton, PlatformPage, Tile } from '@/features/platform';
+import { PlatformAlert, PlatformButton, PlatformPage, Tile } from '@/features/platform';
 import { CompanyCard } from '../components/CompanyCard.tsx';
+import { CompanyFigures } from '../components/CompanyFigures.tsx';
 import { CompanyStatus, MissingPage, awaitsSuperAdmin } from '../components/CompanyUi.tsx';
 import { clock, shortDate } from '../components/companyFormat.ts';
 import { useCompany } from '../components/useCompany.ts';
 import { CompanyStatusDialog, type CompanyStatusAction } from '../components/CompanyStatusDialog.tsx';
-import { StatusStrip, StatusTimeline } from '../components/StatusHistory.tsx';
+import { ActivityPanel } from '../components/ActivityPanel.tsx';
+import { StatusTimeline } from '../components/StatusHistory.tsx';
 import { reportedDay } from '../services/companiesApi.ts';
 import { getInvitee } from '../services/provisioningApi.ts';
 import { AwaitingSuperAdmin } from '../components/AwaitingSuperAdmin.tsx';
@@ -50,7 +51,6 @@ function Details({ company, historyLoading, onBack }: { company: PlatformCompany
   const inviteeKey = ['platform', 'invitee', company.id];
   // بعد إرسال دعوة نحفظ ما ردّ به الخادم، فهو أحدث من طلب الإنشاء
   const invitee = useQuery({ queryKey: inviteeKey, queryFn: () => getInvitee(company.id), enabled: awaiting, staleTime: Infinity });
-  const countHint = company.updatedAt ? 'وفق آخر تحديث' : 'لم يُحسب بعد';
   const today = reportedDay();
 
   return (
@@ -68,12 +68,12 @@ function Details({ company, historyLoading, onBack }: { company: PlatformCompany
           {!active && !company.adminsCount && (
             <p className="m-0 mt-4 text-sm/6 text-text-muted">لم يُفعّل السوبر أدمن حسابه بعد. أعد تفعيل الشركة أولًا لتتمكن من إرسال الدعوة.</p>
           )}
-          {/* استعادة الوصول لا endpoint لها بعد */}
-          {env.useMocks && !awaiting && (
+          {/* لحساب مفعّل فقط، وقبل التفعيل تكفي الدعوة. والخادم يرفضها لشركة موقوفة */}
+          {!!company.adminsCount && (
             <div className="mt-6 border-t border-border pt-5">
               <h3 className="m-0 text-[15px] font-bold text-heading">استعادة حساب السوبر أدمن</h3>
-              <p className="m-0 mb-4 text-sm/6 text-text-muted">مساعدة استثنائية بعد التحقق الموثوق من ممثل الشركة المخول.</p>
-              <PlatformButton variant="secondary" className="w-full" onClick={() => navigate(platformCompanyRecoveryPath(company.id))}>مساعدة في استعادة الوصول</PlatformButton>
+              <p className="m-0 mb-4 text-sm/6 text-text-muted">{active ? 'نقل الحساب إلى بريد جديد بعد تحقق موثوق من ممثل الشركة المخول.' : 'متاحة بعد إعادة تفعيل الشركة.'}</p>
+              <PlatformButton variant="secondary" className="w-full" disabled={!active} onClick={() => navigate(platformCompanyRecoveryPath(company.id))}>مساعدة في استعادة الوصول</PlatformButton>
             </div>
           )}
         </Tile>
@@ -100,17 +100,10 @@ function Details({ company, historyLoading, onBack }: { company: PlatformCompany
 
       {awaiting && <AwaitingSuperAdmin invitee={invitee.data ?? null} loading={invitee.isLoading} onInvite={(mode) => { setDone(null); setInvitation(null); setInviting(mode); }} />}
 
-      <Tile>
-        <dl className="m-0 mb-6 grid grid-cols-3 gap-4">
-          <Figure label="عدد المساهمين" value={company.shareholdersCount ?? '—'} hint={countHint} />
-          <Figure label="عدد الأدمن" value={company.adminsCount ?? '—'} hint={countHint} />
-          <Figure
-            label="آخر تحديث"
-            value={company.updatedAt ? <bdi dir="ltr">{clock(company.updatedAt)}</bdi> : '—'}
-            hint={company.updatedAt ? `${company.updatedAt.slice(0, 10) === today ? 'اليوم' : shortDate(company.updatedAt)}، آخر قيمة موثوقة` : 'لم يُحسب بعد'}
-          />
-        </dl>
-        {historyLoading ? <Skeleton height={38} radius={8} /> : <StatusStrip company={company} today={today} />}
+      <CompanyFigures company={company} today={today} />
+
+      <Tile title="استمرارية الشركة">
+        {historyLoading ? <Skeleton height={150} radius={12} /> : <ActivityPanel company={company} today={today} />}
       </Tile>
 
       <Tile

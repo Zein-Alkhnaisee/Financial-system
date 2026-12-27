@@ -14,11 +14,8 @@
     "jsx": "react-jsx",
     "strict": false,
     "noImplicitAny": false,
-    "allowSyntheticDefaultImports": true,
-    "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
-    "baseUrl": ".",
-    "paths": { "@/*": ["src/*"] },
+    "paths": { "@/*": ["./src/*"] },
     "types": ["vite/client", "vitest/globals", "node"]
   },
   "include": ["src", "vite.config.ts", "electron.vite.config.ts", "electron"]

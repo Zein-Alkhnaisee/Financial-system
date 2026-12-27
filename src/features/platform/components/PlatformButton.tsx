@@ -3,9 +3,9 @@ import { cx } from '@/ui';
 
 const VARIANT = {
   /** الإجراء الأهم في الصفحة، مرة واحدة */
-  primary: 'border-transparent bg-accent text-heading enabled:hover:bg-[#FFCB61]',
+  primary: 'rl-btn-navy rl-sheen [--sheen:0.22] border-transparent text-white',
   blue: 'border-transparent bg-primary text-white enabled:hover:bg-primary-hover',
-  secondary: 'border-border-control bg-surface text-heading enabled:hover:border-primary enabled:hover:text-primary-text',
+  secondary: 'rl-btn-white border-border-control bg-surface text-heading',
   danger: 'border-danger/35 bg-surface text-danger enabled:hover:border-danger enabled:hover:bg-danger enabled:hover:text-white',
 } as const;
 
@@ -24,7 +24,7 @@ export function PlatformButton({ variant = 'blue', loading = false, disabled, cl
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={cx(
-        'inline-flex h-11.5 cursor-pointer items-center justify-center gap-2 rounded-sm border px-5 text-[15px] font-semibold whitespace-nowrap transition-colors duration-200 disabled:cursor-not-allowed disabled:border-transparent disabled:bg-[#E4E9F2] disabled:text-[#6B7890]',
+        'inline-flex h-11.5 cursor-pointer items-center justify-center gap-2 rounded-sm border px-5 text-[15px] font-semibold whitespace-nowrap rl-press disabled:cursor-not-allowed disabled:border-transparent disabled:bg-[#E4E9F2] disabled:text-[#6B7890]',
         VARIANT[variant],
         className,
       )}

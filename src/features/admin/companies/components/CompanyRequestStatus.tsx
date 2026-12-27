@@ -5,8 +5,8 @@ import { REQUEST_STATUS_LABELS } from './companyFormat.ts';
 
 const KIND: Record<Status, PlatformStatusKind> = { queued: 'pending', provisioning: 'running', completed: 'active', failed: 'stopped', cancelled: 'neutral' };
 
-export function CompanyRequestStatus({ status, pill }: { status: Status; pill?: boolean }) {
-  return <PlatformStatus kind={KIND[status]} label={REQUEST_STATUS_LABELS[status]} pill={pill} />;
+export function CompanyRequestStatus({ status, ...look }: { status: Status; pill?: boolean; cell?: boolean }) {
+  return <PlatformStatus kind={KIND[status]} label={REQUEST_STATUS_LABELS[status]} {...look} />;
 }
 
 /** بطاقة الطلب: فارغة حتى تُنشأ الشركة، ورمادية إن أُلغي */

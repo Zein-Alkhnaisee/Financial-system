@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { Link, MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PlatformLayout } from '@/layouts/PlatformLayout';
 import { AdminLayout } from '@/layouts/AdminLayout';
@@ -25,6 +25,7 @@ function renderApp(path: string, email = 'platform@reemlink.test') {
     <QueryClientProvider client={qc}>
       <MemoryRouter initialEntries={[path]}>
         <Routes>
+          <Route path="/go" element={<Link to="/admin/companies/requests/1" state={{ fresh: true }}>go</Link>} />
           <Route element={<PlatformLayout />}>
             <Route path="/admin/companies" element={<CompaniesPage />} />
             <Route path="/admin/companies/new" element={<CreateCompanyPage />} />
@@ -52,12 +53,12 @@ describe('شركات مدير المنصة', () => {
 
   it('تعرض الأعداد وتصفّي بالبحث والحالة، ويُعاد مدير المنصة إليها من لوحة الشركة', async () => {
     renderApp('/admin/home');
-    expect(await screen.findByText('الصفحة 1 من 4 • 64 شركة')).toBeTruthy();
+    expect((await screen.findByRole('navigation', { name: 'الصفحات' })).textContent).toContain('1–10 من 64');
     expect(within(screen.getByLabelText('حالة الشركات')).getByText('60')).toBeTruthy();
-    expect(screen.getByRole('img', { name: /^نمو عدد الشركات من 8 .* إلى 64 / })).toBeTruthy();
+    expect(screen.getByRole('img', { name: /^نمو عدد الشركات من 9 قبل يناير 2026 إلى 64 / })).toBeTruthy();
     fill('البحث في الشركات', 'الأفق');
     fireEvent.click(screen.getByRole('button', { name: 'موقوفة' }));
-    expect(screen.getByText('عرض شركة واحدة')).toBeTruthy();
+    expect(screen.getByRole('navigation', { name: 'الصفحات' }).textContent).toContain('1–1 من 1');
     expect(screen.queryByText('شركة الأمان')).toBeNull();
     // تفتح الشركة من صفها ببيانات القائمة فورًا، ثم يصل سجل حالتها
     fireEvent.click(screen.getByRole('button', { name: 'عرض تفاصيل شركة الأفق' }));
@@ -100,6 +101,22 @@ describe('شركات مدير المنصة', () => {
     fill('البريد الإلكتروني الجديد *', 'new.super@example.test');
     fireEvent.click(screen.getByRole('button', { name: 'استبدال وإرسال الدعوة' }));
     expect(await screen.findByText('أُرسلت دعوة السوبر أدمن')).toBeTruthy();
+  }, 15000);
+
+  it('طلب أنهاه الخادم قبل فتح الصفحة: تظهر مراحله بالتتابع بعد الإنشاء فقط', async () => {
+    renderApp('/go');
+    fireEvent.click(screen.getByRole('link', { name: 'go' }));
+    expect(await screen.findByText('تم استلام الطلب')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'إلغاء الطلب' })).toBeNull();
+    expect(await screen.findByText('جارٍ تهيئة الشركة', {}, { timeout: 2500 })).toBeTruthy();
+    expect(await screen.findByText('جارٍ إصدار دعوة السوبر أدمن', {}, { timeout: 2500 })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'عرض تفاصيل الشركة' }, { timeout: 2500 })).toBeTruthy();
+  }, 12000);
+
+  it('فتح طلب مكتمل من رابطه يعرض نتيجته مباشرة', async () => {
+    renderApp('/admin/companies/requests/1');
+    expect(await screen.findByText('تم إنشاء الشركة وإصدار الدعوة')).toBeTruthy();
+    expect(screen.queryByText('تم استلام الطلب')).toBeNull();
   });
 
   it('PA10: طلب فاشل يُعاد من نافذة، ثم يُلغى طلب آخر بسبب إلزامي', async () => {
@@ -132,7 +149,7 @@ describe('شركات مدير المنصة', () => {
     renderApp('/admin/companies/cmp-7/recovery');
     await screen.findByRole('link', { name: 'شركة الرواد' });
     const crumbs = within(screen.getByRole('navigation', { name: 'مسار الصفحة' }));
-    expect(crumbs.getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['#/admin/companies', '#/admin/companies', '#/admin/companies/cmp-7']);
+    expect(crumbs.getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/admin/companies', '/admin/companies', '/admin/companies/cmp-7']);
     expect(crumbs.getByText('الاستعادة').getAttribute('aria-current')).toBe('page');
   });
 
@@ -169,13 +186,27 @@ describe('شركات مدير المنصة', () => {
     expect(await screen.findByText('تمت إعادة تفعيل الشركة بنجاح')).toBeTruthy();
   });
 
-  it('لا تتابع استعادة الوصول دون إقرار التحقق، ثم توثّقها بعد التأكيد', async () => {
+  it('استعادة السوبر أدمن: تشترط الإقرار والبريد والسبب، وترفض بريدًا مستخدمًا، ثم تنقل الحساب', async () => {
     renderApp('/admin/companies/cmp-1/recovery');
     const next = (await screen.findByRole('button', { name: 'متابعة الاستعادة' })) as HTMLButtonElement;
     expect(next.disabled).toBe(true);
     fireEvent.click(screen.getByRole('checkbox'));
     fireEvent.click(next);
-    fireEvent.click(screen.getByRole('button', { name: 'تأكيد المتابعة' }));
-    expect(await screen.findByText('تم توثيق إجراء المساعدة')).toBeTruthy();
+    expect(await screen.findByText('أدخل البريد الإلكتروني')).toBeTruthy();
+    fill('البريد الإلكتروني الجديد للسوبر أدمن *', 'admin@al-rowad.example');
+    fill('سبب الاستعادة وكيف تم التحقق *', 'مكالمة موثقة مع ممثل الشركة');
+    fireEvent.click(next);
+    fireEvent.click(await screen.findByRole('button', { name: 'تأكيد نقل الحساب' }));
+    expect(await screen.findByText('البريد الإلكتروني مستخدم في حساب إداري. اختر بريدًا آخر.')).toBeTruthy();
+    fill('البريد الإلكتروني الجديد للسوبر أدمن *', 'new.owner@al-aman.example');
+    fireEvent.click(screen.getByRole('button', { name: 'متابعة الاستعادة' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'تأكيد نقل الحساب' }));
+    expect(await screen.findByText('تم نقل حساب السوبر أدمن')).toBeTruthy();
+    expect(screen.getAllByText('new.owner@al-aman.example').length).toBeGreaterThan(0);
+  });
+
+  it('لا استعادة لشركة موقوفة', async () => {
+    renderApp('/admin/companies/cmp-3/recovery');
+    expect(await screen.findByText('الاستعادة غير متاحة الآن')).toBeTruthy();
   });
 });

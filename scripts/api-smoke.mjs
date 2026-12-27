@@ -98,6 +98,9 @@ if (!EMAIL || !PASSWORD) {
         r = await call('GET', `${TENANTS}/provisioning-requests/${request.id}`);
         check('GET /platform/tenants/provisioning-requests/{id}', r.status === 200 && r.json?.data?.id === request.id, short(r));
       } else skip('GET /platform/tenants/provisioning-requests/{id}', 'لا توجد طلبات');
+      // معرّف غير موجود: يثبت المسار دون تغيير أي حساب
+      r = await call('POST', `${TENANTS}/999999999/super-admin-recovery`, { body: { new_email: 'nobody-smoke@example.com', reason: 'smoke test' } });
+      check('POST /platform/tenants/{id}/super-admin-recovery (غير موجودة) ← 404', r.status === 404, short(r));
       skip('إنشاء شركة وإيقافها ودعوة السوبر أدمن', 'لا تُحذف من الخادم، جرّبها من الواجهة');
       await call('POST', '/admin/auth/logout');
       console.log(`\nالنتيجة: ${pass} نجح · ${fail} فشل · ${skipped} تخطّي`);

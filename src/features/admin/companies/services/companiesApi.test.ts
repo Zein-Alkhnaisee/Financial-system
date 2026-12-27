@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { changeCompanyStatus, getPlatformCompanies, getPlatformCompany } from './companiesApi.ts';
+import { changeCompanyStatus, getPlatformCompanies, getPlatformCompany, recoverSuperAdmin } from './companiesApi.ts';
 import { cancelCompanyRequest, createCompany, getCompanyRequests, getInvitee, inviteSuperAdmin, retryCompanyRequest } from './provisioningApi.ts';
 
 const api = vi.hoisted(() => ({ request: vi.fn() }));
@@ -36,6 +36,14 @@ describe('الشركات (API فعلي)', () => {
     expect(api.request).toHaveBeenLastCalledWith('/platform/tenants/1/suspend', { method: 'POST', body: { reason: 'مراجعة' } });
   });
 
+  it('استعادة السوبر أدمن ترسل البريد الجديد والسبب وتقرأ صلاحية الرابط', async () => {
+    api.request.mockResolvedValue({ data: { tenant_id: 4, admin_id: 9, admin_name: 'ليث حداد', admin_email: 'new@company-d.com', reset_link_expires_at: '2026-11-10T09:30:00Z' } });
+    const moved = await recoverSuperAdmin('4', 'new@company-d.com', '  تحقق هاتفي  ');
+    expect(moved).toMatchObject({ name: 'ليث حداد', email: 'new@company-d.com' });
+    expect(moved.linkExpiresAt).toMatch(/^2026-11-10T\d\d:30$/);
+    expect(api.request).toHaveBeenLastCalledWith('/platform/tenants/4/super-admin-recovery', { method: 'POST', body: { new_email: 'new@company-d.com', reason: 'تحقق هاتفي' } });
+  });
+
   it('طلبات الإنشاء ودعوة السوبر أدمن ترسل ما يطلبه الخادم وتقرأ رده', async () => {
     const raw = {
       id: 12, name: 'شركة د', slug: 'company-d', admin_name: 'ليث حداد', admin_email: 'super-d@company-d.com', status: 'failed', step: 'super_admin_invitation',
@@ -54,7 +62,7 @@ describe('الشركات (API فعلي)', () => {
     expect(api.request).toHaveBeenLastCalledWith('/platform/tenants/provisioning-requests/12', { method: 'DELETE', body: { reason: 'طلب مكرر' } });
 
     api.request.mockResolvedValueOnce({ data: [raw], meta: { total: 21, last_page: 2 } });
-    expect(await getCompanyRequests('failed', 1)).toMatchObject({ total: 21, lastPage: 2 });
+    expect(await getCompanyRequests('failed', 1, 20)).toMatchObject({ total: 21, lastPage: 2 });
     expect(api.request).toHaveBeenLastCalledWith('/platform/tenants/provisioning-requests', { query: { status: 'failed', page: 1, per_page: 20 } });
 
     // المدعو يُستخرج من طلب الإنشاء ولو كان في صفحة لاحقة

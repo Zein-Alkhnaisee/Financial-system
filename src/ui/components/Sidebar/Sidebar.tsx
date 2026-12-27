@@ -7,7 +7,8 @@ export function Sidebar(props) {
   var items = props.items || [];
   var brand = props.brand || 'ريملينك';
   return h('nav', { className: 'rl-sidebar-surface box-border flex min-h-full w-[272px] flex-col gap-1.5 px-3.5 py-6 text-on-sidebar', 'aria-label': 'القائمة الرئيسية' },
-    h('div', { className: 'flex items-center gap-3 px-2.5 pb-4' },
+    // logo: شعار كامل بدل الرمز والاسم
+    props.logo ? h('div', { className: 'flex justify-center px-2.5 pb-6' }, props.logo) : h('div', { className: 'flex items-center gap-3 px-2.5 pb-4' },
       h(BrandMark, { size: 'md' }),
       h('div', { className: 'flex min-w-0 flex-col' },
         h('div', { className: 'truncate text-[17px]/6 font-semibold text-on-sidebar' }, brand),

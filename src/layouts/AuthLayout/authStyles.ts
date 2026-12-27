@@ -13,8 +13,9 @@ export const AUTH_BACK = 'mb-6 inline-flex items-center gap-1 self-start text-sm
 export const AUTH_CENTER_HEAD = 'mb-6 flex flex-col items-center text-center';
 export const AUTH_ICON = 'mb-6 inline-flex size-12 items-center justify-center rounded-md border';
 export const AUTH_FLOW_TITLE = 'm-0 text-[26px]/9 font-semibold text-heading';
-export const AUTH_INPUT = 'h-12 rounded-md';
-export const AUTH_BUTTON = 'h-12 w-full justify-center gap-2 rounded-md text-[15px]/6';
+/** إطار أفتح وخلفية ناعمة تبيضّ عند الكتابة */
+export const AUTH_INPUT = 'h-12 rounded-md [--border-control:color-mix(in_srgb,var(--primary)_30%,var(--border))] not-focus:bg-surface-2! placeholder:text-text-muted/55 autofill:shadow-[inset_0_0_0_99px_var(--surface-2)]';
+export const AUTH_BUTTON = 'rl-auth-button h-12 w-full justify-center gap-2 rounded-md text-base/6 font-semibold! shadow-[0_10px_22px_-10px_color-mix(in_srgb,var(--primary)_60%,transparent)]!';
 export const AUTH_BACK_CENTER = 'mt-6 inline-flex items-center gap-2 self-center text-sm/5 font-medium text-primary-text no-underline hover:underline';
 export const AUTH_PANEL = 'rounded-md border border-border bg-surface-2 p-4';
 export const AUTH_FOOTNOTE = 'mt-4 mb-0 text-[13px]/5 text-text-muted';
