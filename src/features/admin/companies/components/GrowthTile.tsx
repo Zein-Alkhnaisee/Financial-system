@@ -41,7 +41,8 @@ function GrowthChart({ bars }: { bars: GrowthBar[] }) {
   const [active, setActive] = useState<number | null>(null);
   const last = bars.length - 1;
   const ticks = countTicks(bars[last].total);
-  const top = ticks[ticks.length - 1];
+  // فراغ فوق أعلى عمود يتسع لرقمه، فلا يصعد فوق عنوان اللوحة
+  const top = Math.max(ticks[ticks.length - 1], bars[last].total * 1.18);
   const height = (count: number) => `${(count / top) * 100}%`;
   const centre = (i: number) => ((i + 0.5) / bars.length) * 100;
   const shown = active === null ? null : bars[active];
