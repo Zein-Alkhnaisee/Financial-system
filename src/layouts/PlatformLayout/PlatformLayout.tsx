@@ -30,7 +30,7 @@ export function PlatformLayout() {
     <div className="rl-platform flex min-h-full flex-col bg-bg min-[1024px]:flex-row">
       <div className="sticky top-0 hidden h-dvh flex-none overflow-y-auto min-[1024px]:block">
         <Sidebar
-          logo={<PlatformBrand className="w-[156px]" />}
+          logo={<PlatformBrand className="w-[140px]" />}
           items={PLATFORM_NAV.map(({ key, label, path, Icon }) => ({ key, label, href: `#${path}`, icon: <Icon size={20} strokeWidth={1.75} /> }))}
           activeKey={activeKey}
           onSelect={(key: string) => navigate(PLATFORM_NAV.find((item) => item.key === key)!.path)}
